@@ -56,6 +56,23 @@ headlines in its SLIDES table). Upload `play-store-screenshots/phone`,
 `tablet-7in` and `tablet-10in` (8 each, in file order).
 
 ## Translations
-Play Console → Store listings → Manage translations → "Translate with Google"
-for the top markets (Bangladesh/English already; add hi, id, pt-BR, es-419,
-tr, vi, ru, ar). Machine translations are labelled as such by Play.
+Live since 2026-12-11 (sent for review that day): ar, hi-IN, id, pt-BR,
+es-419, tr-TR, vi, ru-RU. The text is in `play_listing_translations.json`
+(hand-translated, not Play's machine translation; game names such as modes,
+Overdrive, Strike Command stay in English like the app, and each ends with a
+"the game is in English" note). Play Console has no machine-translate
+button on the listing any more, only an AI file import. To change the
+English text, update every language too. Graphics fall back to the default
+(English) ones. Declared "Don't label assets" in the AI asset declaration
+(owner's choice).
+
+## App icon
+Since 2026-12-11: the player's ship diving up-right with twin lasers on
+violet (concept A in `marketing/icon-options/`, drawn by
+`tools/marketing/render_icon_options.py`; `--export` writes the store icon
+and every launcher layer into `assets/branding/`). It replaced the rocket on
+near-black, which vanished at search-result size.
+**Measure it:** before the change (28 days to 2026-12-10), 4.2K store
+impressions → 73 listing visitors (1.7%). Compare impressions → visitors
+for the 4 weeks after the new icon goes live (Play Console → Grow users →
+Store performance). The launcher icon ships in 3.7.1+30.

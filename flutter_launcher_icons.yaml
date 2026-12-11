@@ -1,4 +1,5 @@
-# Launcher icons — Prism Noir rocket mark. Sources live in assets/branding/
+# Launcher icons — the player's ship diving through space with twin lasers
+# (drawn by tools/marketing/render_icon_options.py --export; Dec 2026). Sources live in assets/branding/
 # (NOT bundled into the app).
 # Regenerate with: dart run flutter_launcher_icons
 flutter_launcher_icons:
@@ -9,12 +10,11 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "assets/branding/ic_launcher_foreground-1024.png"
   adaptive_icon_background: "assets/branding/ic_launcher_background-1024.png"
   adaptive_icon_monochrome: "assets/branding/ic_launcher_monochrome-1024.png"
-  # The kit art already carries its own padding; 8% (not the default 16%)
-  # keeps the rocket large while its nose stays inside circular masks.
-  adaptive_icon_foreground_inset: 8
+  # The foreground is already drawn inside the 72/108 dp safe zone.
+  adaptive_icon_foreground_inset: 0
   remove_alpha_ios: true
   background_color_ios: "#0A0A0D"
-  # iOS 18 dark + tinted appearances: the rocket on transparent (the system
+  # iOS 18 dark + tinted appearances: the ship on transparent (the system
   # supplies the dark ground); tinted is derived from it in grayscale.
   image_path_ios_dark_transparent: "assets/branding/icon-ios-dark-1024.png"
   image_path_ios_tinted_grayscale: "assets/branding/icon-ios-tinted-1024.png"

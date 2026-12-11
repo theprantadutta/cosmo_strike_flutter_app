@@ -361,10 +361,15 @@ no Directives / level-clear shots. Mirror Play on the Mac:
    and keywords (space shooter, shoot em up, arcade, shmup, offline, boss,
    bullet, galaxy, spaceship — no competitor names). Keep Marketing/Support/
    Privacy URLs as in "Releasing a new version" above.
-5. **iOS-only items:** the house-ad creative for iOS is in
+5. **App icon + translations (Dec 2026):** the iOS icon set was regenerated
+   with the new ship icon (ships with the next iOS build). Play's listing is
+   now in 8 more languages (`docs/store/play_listing_translations.json`);
+   add the same localizations on App Store Connect (name/subtitle/
+   description/keywords).
+6. **iOS-only items:** the house-ad creative for iOS is in
    `marketing/house-ads/` (App Store link); the "More games" card spec is
    `marketing/cross-promo/MORE_GAMES_SPEC.md`.
-6. Commit raws + renders. Never git tags.
+7. Commit raws + renders. Never git tags.
 
 ## Workflow
 - **Profiling / demo mode:** `flutter build apk --release
@@ -394,7 +399,9 @@ no Directives / level-clear shots. Mirror Play on the Mac:
   Icon/splash config lives in the standalone `flutter_launcher_icons.yaml` and
   `flutter_native_splash.yaml` files at the app root (these override pubspec —
   keep config ONLY there, never duplicated in pubspec.yaml).
-  Brand mark = the prism rocket; icon/splash sources in `assets/branding/`
+  Brand mark = the prism rocket (splash, in-app art); the **app icon** is the
+  ship + lasers since 3.7.1 (`tools/marketing/render_icon_options.py --export`).
+  Icon/splash sources in `assets/branding/`
   (not bundled); in-app brand art in `assets/images/brand/`.
 - ⚠️ `.env` ships as a Flutter asset; AGP 9 drops dot-files from release
   APK/AABs unless `androidResources.ignoreAssetsPattern` (app
