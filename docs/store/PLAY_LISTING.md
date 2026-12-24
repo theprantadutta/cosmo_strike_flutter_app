@@ -67,7 +67,13 @@ English text, update every language too. Graphics fall back to the default
 (owner's choice).
 
 ## App icon
-Since 2026-12-11: the player's ship diving up-right with twin lasers on
+**New icon, 2026-12-24 (owner's pick F):** the in-game silver ship in front of
+the prism sun, `assets/branding/icon-512.png`, drawn by
+`tools/marketing/render_logo_options.py --export`. The launcher, splash and
+in-app mark are the same drawing. The measuring below restarts from the day it
+goes live on Play.
+
+Before that, from 2026-12-11: the player's ship diving up-right with twin lasers on
 violet (concept A in `marketing/icon-options/`, drawn by
 `tools/marketing/render_icon_options.py`; `--export` writes the store icon
 and every launcher layer into `assets/branding/`). It replaced the rocket on

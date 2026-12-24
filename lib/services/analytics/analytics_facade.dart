@@ -525,13 +525,14 @@ class AnalyticsFacade implements AnalyticsClient {
   Future<void> trackNextGoalTapped({required String kind}) =>
       trackEvent('next_goal_tapped', {'kind': kind});
 
-  /// One step of the Play in-app update flow (`InAppUpdateService`).
+  /// One step of the Play in-app update flow (`InAppUpdateService`). Not
+  /// `app_update`: Firebase reserves that name and logEvent throws on it.
   /// [stage]: `offered` / `accepted` / `snoozed` / `urgent` /
   /// `flexible_fallback` / `immediate_result` / `auto_completed`.
   /// [result]: `AppUpdateResult` name or `error` (immediate_result),
   /// `home` (auto_completed).
   Future<void> trackAppUpdate({required String stage, String? result}) =>
-      trackEvent('app_update', {
+      trackEvent('play_update', {
         'stage': stage,
         'result': ?result,
       });

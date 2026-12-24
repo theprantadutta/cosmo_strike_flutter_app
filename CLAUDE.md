@@ -68,7 +68,7 @@ put sign-in, privacy, notifications or setup choices in front of the first run.
   refuses immediate. Never offered before the install's first run (unless
   urgent). A finished flexible download installs at the next launch on Home
   while Home is on top, never on background/resume (ads and paused runs
-  background the app; the install kills the process). Event `app_update`.
+  background the app; the install kills the process). Event `play_update`.
 - **Notifications**: `NotificationService.initialize()` never shows the OS
   dialog; only `NotificationSoftAsk` → `requestPermissionFlow()` does.
   When the OS prompt is blocked, `NotificationSettingsOpener` (native
@@ -144,6 +144,19 @@ word lists from Snake Classic.
   (`ReviewService.noteInterruption`), never in DemoMode. Native in-app
   review API only — **never add a "Do you like the game?" pre-dialog**
   (filtering unhappy players violates Play policy).
+
+## ⚠️ Startup: Home first, everything else behind it
+- `main.dart` runs Firebase, DB + DI and `.env` side by side. Home opens on what
+  is on the device: a returning player's cached profile
+  (`canFastResume` in `unified_user_service.dart`), local stats and settings.
+- Never await on the way to Home: the network (sign-in refresh, leaderboards,
+  sync drain; `AppDataCache._preloadNetworkGroup` runs them behind Home), audio
+  loading, or the ad SDK. Screens showing on-device data wait for
+  `isLocalDataLoaded`, never `isFullyLoaded`.
+- Offers that need a rewarded ad must listen to `AdService.rewardedReadiness`:
+  the ad arrives after Home does.
+- Interstitials only on "Fly again", never on the way Home; rewarded ads share
+  their cool-down.
 
 ## Stack & conventions
 - **State management:** `flutter_bloc` Cubits/Blocs in `lib/presentation/bloc/`
@@ -336,6 +349,13 @@ Android shipped 3.4.0 / 3.5.0 from Windows; iOS hasn't been built since.
   Supply Drop shows once per launch and stays closed; the HUD/pause/quit
   confirm look right.
 
+### macOS: check the animated splash (new, Dec 2026)
+`LaunchOverlay` in `ios/Runner/SceneDelegate.swift` was written on Windows and
+has never been compiled or run. Build it and check on an iPhone and an iPad:
+the sun doesn't jump when the overlay takes over from the storyboard, the ship
+flies in while loading, the ring opens onto Home, taps work right after, and
+Reduce Motion gives a plain fade.
+
 ### macOS: App Store listing + screenshots refresh (to do, from Nov 2026)
 Google Play got a refreshed listing on 2026-11-23 (in review then). The App
 Store still shows the Nov 13 iOS shots: old 10-item text nav on Home, old HUD,
@@ -362,7 +382,7 @@ no Directives / level-clear shots. Mirror Play on the Mac:
    bullet, galaxy, spaceship — no competitor names). Keep Marketing/Support/
    Privacy URLs as in "Releasing a new version" above.
 5. **App icon + translations (Dec 2026):** the iOS icon set was regenerated
-   with the new ship icon (ships with the next iOS build). Play's listing is
+   with the ship-and-sun icon (ships with the next iOS build). Play's listing is
    now in 8 more languages (`docs/store/play_listing_translations.json`);
    add the same localizations on App Store Connect (name/subtitle/
    description/keywords).
@@ -382,11 +402,19 @@ no Directives / level-clear shots. Mirror Play on the Mac:
   installs over the store build. Never ship with the define.
 - Run `flutter analyze <file>` after edits and fix until **"No issues found!"**
   before committing.
-- ⚠️ **`dart run flutter_native_splash:create` rewrites AndroidManifest.xml and
-  STRIPS `android:screenOrientation="sensorLandscape"` from MainActivity** —
-  after every icon/splash regeneration, re-add it or the app boots in portrait.
-  It also rewrites `res/values*/styles.xml` and drops the edge-to-edge items
-  (transparent `statusBarColor`/`navigationBarColor`) — re-add those too.
+- ⚠️ **Never run `dart run flutter_native_splash:create`** (since Dec 2026): it
+  would overwrite the animated splash (styles, LaunchImage), strip
+  `android:screenOrientation="sensorLandscape"` from MainActivity and drop the
+  edge-to-edge style items. The package stays only for `preserve()`/`remove()`.
+- **Animated native splash:** the sun shows at once, the ship flies in, and when
+  Home has drawn it blasts off while a prism ring opens onto Home. Android 12+:
+  the system plays `drawable-v31/splash_launch.xml` (generated), then
+  `LaunchOverlay.kt` plays the exit; Android 7-11: still `launch_background`,
+  then the same exit. iOS: `LaunchScreen.storyboard` (sun + wordmark), then
+  `LaunchOverlay` in `SceneDelegate.swift` (Core Animation). It never adds
+  loading time; `AdService` starts 1.1 s after Home so it doesn't stutter.
+  Shapes/timing live in three places: change `render_logo_options.py`,
+  `LaunchOverlay.kt` and `SceneDelegate.swift` together.
 - **Edge-to-edge (Play Console):** `MainActivity` calls
   `WindowCompat.enableEdgeToEdge(window)` and hides the bars via
   `WindowInsetsControllerCompat`. Never pass bar colours to
@@ -396,11 +424,12 @@ no Directives / level-clear shots. Mirror Play on the Mac:
   `-keep class <sdk>.** { *; }` (SDKs ship consumer rules; blanket keeps
   disable optimization and Play flags it). After any R8/dependency change,
   release-test sign-in, purchases, ads and notifications.
-  Icon/splash config lives in the standalone `flutter_launcher_icons.yaml` and
-  `flutter_native_splash.yaml` files at the app root (these override pubspec —
-  keep config ONLY there, never duplicated in pubspec.yaml).
-  Brand mark = the prism rocket (splash, in-app art); the **app icon** is the
-  ship + lasers since 3.7.1 (`tools/marketing/render_icon_options.py --export`).
+  Launcher icon config lives in `flutter_launcher_icons.yaml` at the app root
+  (it overrides pubspec; never duplicate it there).
+  **One brand mark everywhere** (Dec 2026): the in-game silver ship in front of
+  the prism sun, for the store icon, launcher, splash and Home. Regenerate all
+  of it with `python tools/marketing/render_logo_options.py --export`, then
+  `dart run flutter_launcher_icons`.
   Icon/splash sources in `assets/branding/`
   (not bundled); in-app brand art in `assets/images/brand/`.
 - ⚠️ `.env` ships as a Flutter asset; AGP 9 drops dot-files from release

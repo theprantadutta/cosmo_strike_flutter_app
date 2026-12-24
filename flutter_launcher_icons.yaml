@@ -1,5 +1,5 @@
-# Launcher icons — the player's ship diving through space with twin lasers
-# (drawn by tools/marketing/render_icon_options.py --export; Dec 2026). Sources live in assets/branding/
+# Launcher icons — the in-game silver ship in front of the prism sun
+# (drawn by tools/marketing/render_logo_options.py --export; Dec 2026). Sources live in assets/branding/
 # (NOT bundled into the app).
 # Regenerate with: dart run flutter_launcher_icons
 flutter_launcher_icons:

@@ -41,6 +41,11 @@ class ApiService {
   factory ApiService() => _instance;
   ApiService._internal();
 
+  /// One client for the whole app, so requests reuse open connections. The
+  /// top-level `http.get` / `http.post` open and close a client per call,
+  /// which costs every request a fresh TCP + TLS handshake.
+  static final http.Client _http = http.Client();
+
   static const String _tokenKey = 'jwt_access_token';
   static const String _userIdKey = 'backend_user_id';
 
@@ -153,11 +158,19 @@ class ApiService {
     if (_accessToken != null) 'Authorization': 'Bearer $_accessToken',
   };
 
+  /// A 401 clears only the JWT it was sent with: a slow request that left with
+  /// the old token must not throw away one that was minted meanwhile.
+  void _onRejectedToken(http.Response response) {
+    final sent = response.request?.headers['Authorization'];
+    if (sent != null && sent != 'Bearer $_accessToken') return;
+    clearToken();
+    onUnauthorized?.call();
+  }
+
   Map<String, dynamic>? _handleResponse(http.Response response) {
     if (response.statusCode == 401) {
       AppLogger.error('Unauthorized - token may be expired');
-      clearToken();
-      onUnauthorized?.call();
+      _onRejectedToken(response);
       return null;
     }
 
@@ -193,7 +206,7 @@ class ApiService {
       // AuthenticateWithFirebaseCommandHandler.
       final tzOffsetMinutes = DateTime.now().timeZoneOffset.inMinutes;
 
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/auth/firebase'),
             headers: {'Content-Type': 'application/json'},
@@ -229,7 +242,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> getCurrentUser() async {
     try {
-      final response = await http
+      final response = await _http
           .get(Uri.parse('$baseUrl/auth/me'), headers: _authHeaders)
           .timeout(_timeout);
 
@@ -245,7 +258,7 @@ class ApiService {
   /// must NOT tear down local state on failure, so the user can retry.
   Future<bool> deleteAccount() async {
     try {
-      final response = await http
+      final response = await _http
           .delete(Uri.parse('$baseUrl/users/me'), headers: _authHeaders)
           .timeout(_timeout);
       return _handleResponse(response) != null;
@@ -257,7 +270,7 @@ class ApiService {
 
   Future<bool> logout() async {
     try {
-      await http
+      await _http
           .post(Uri.parse('$baseUrl/auth/logout'), headers: _authHeaders)
           .timeout(_timeout);
 
@@ -274,7 +287,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> getUserProfile(String userId) async {
     try {
-      final response = await http
+      final response = await _http
           .get(Uri.parse('$baseUrl/users/$userId'), headers: _authHeaders)
           .timeout(_timeout);
 
@@ -287,7 +300,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> updateProfile(Map<String, dynamic> data) async {
     try {
-      final response = await http
+      final response = await _http
           .put(
             Uri.parse('$baseUrl/users/me'),
             headers: _authHeaders,
@@ -304,7 +317,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> checkUsername(String username) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/users/username/check'),
             headers: _authHeaders,
@@ -324,7 +337,7 @@ class ApiService {
     int count = 5,
   }) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/users/username/suggest'),
             headers: _authHeaders,
@@ -348,7 +361,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> setUsername(String username) async {
     try {
-      final response = await http
+      final response = await _http
           .put(
             Uri.parse('$baseUrl/users/username'),
             headers: _authHeaders,
@@ -373,7 +386,7 @@ class ApiService {
     String? purchaseToken,
   }) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/purchases/verify'),
             headers: _authHeaders,
@@ -400,7 +413,7 @@ class ApiService {
     List<Map<String, dynamic>> purchases,
   ) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/purchases/verify-batch'),
             headers: _authHeaders,
@@ -417,7 +430,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> getPremiumContent() async {
     try {
-      final response = await http
+      final response = await _http
           .get(
             Uri.parse('$baseUrl/purchases/premium-content'),
             headers: _authHeaders,
@@ -440,7 +453,7 @@ class ApiService {
     String? themeId,
   }) async {
     try {
-      final response = await http
+      final response = await _http
           .put(
             Uri.parse('$baseUrl/purchases/equipped-cosmetics'),
             headers: _authHeaders,
@@ -505,7 +518,7 @@ class ApiService {
   /// request fails or there's no active season.
   Future<Map<String, dynamic>?> getCurrentSeasonRemote() async {
     try {
-      final response = await http
+      final response = await _http
           .get(
             Uri.parse('$baseUrl/battle-pass/current-season'),
             headers: _authHeaders,
@@ -544,7 +557,7 @@ class ApiService {
   /// Backend route shape mirrors daily-challenges.
   Future<Map<String, dynamic>?> getCurrentWeeklyQuestsRemote() async {
     try {
-      final response = await http
+      final response = await _http
           .get(
             Uri.parse('$baseUrl/weekly-quests/current'),
             headers: _authHeaders,
@@ -565,7 +578,7 @@ class ApiService {
     List<Map<String, dynamic>> updates,
   ) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/weekly-quests/progress/batch'),
             headers: _authHeaders,
@@ -587,7 +600,7 @@ class ApiService {
     String questId,
   ) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/weekly-quests/claim/$questId'),
             headers: _authHeaders,
@@ -608,7 +621,7 @@ class ApiService {
   /// `challenges` through `setChallengesFromBackend` after a refresh.
   Future<Map<String, dynamic>?> getTodaysChallengesRemote() async {
     try {
-      final response = await http
+      final response = await _http
           .get(Uri.parse('$baseUrl/daily-challenges'), headers: _authHeaders)
           .timeout(_timeout);
       return _handleResponse(response);
@@ -627,7 +640,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> getFriendsList() async {
     try {
-      final response = await http
+      final response = await _http
           .get(Uri.parse('$baseUrl/social/friends'), headers: _authHeaders)
           .timeout(_timeout);
       return _handleResponse(response);
@@ -639,7 +652,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> getFriendRequestsList() async {
     try {
-      final response = await http
+      final response = await _http
           .get(Uri.parse('$baseUrl/social/requests'), headers: _authHeaders)
           .timeout(_timeout);
       return _handleResponse(response);
@@ -657,7 +670,7 @@ class ApiService {
   }) async {
     if (friendUserId == null && friendUsername == null) return null;
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/social/friends/request'),
             headers: _authHeaders,
@@ -678,7 +691,7 @@ class ApiService {
     String requestId,
   ) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/social/friends/accept/$requestId'),
             headers: _authHeaders,
@@ -695,7 +708,7 @@ class ApiService {
     String requestId,
   ) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/social/friends/reject/$requestId'),
             headers: _authHeaders,
@@ -710,7 +723,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> removeFriendRemote(String friendUserId) async {
     try {
-      final response = await http
+      final response = await _http
           .delete(
             Uri.parse('$baseUrl/social/friends/$friendUserId'),
             headers: _authHeaders,
@@ -734,7 +747,7 @@ class ApiService {
       final uri = Uri.parse(
         '$baseUrl/users/search',
       ).replace(queryParameters: {'query': query, 'limit': '$limit'});
-      final response = await http
+      final response = await _http
           .get(uri, headers: _authHeaders)
           .timeout(_timeout);
       return _handleResponse(response);
@@ -753,7 +766,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> getActiveTournaments() async {
     try {
-      final response = await http
+      final response = await _http
           .get(Uri.parse('$baseUrl/tournaments/active'), headers: _authHeaders)
           .timeout(_timeout);
       return _handleResponse(response);
@@ -777,7 +790,7 @@ class ApiService {
       final uri = Uri.parse(
         '$baseUrl/tournaments',
       ).replace(queryParameters: query);
-      final response = await http
+      final response = await _http
           .get(uri, headers: _authHeaders)
           .timeout(_timeout);
       return _handleResponse(response);
@@ -789,7 +802,7 @@ class ApiService {
 
   Future<Map<String, dynamic>?> getTournament(String id) async {
     try {
-      final response = await http
+      final response = await _http
           .get(Uri.parse('$baseUrl/tournaments/$id'), headers: _authHeaders)
           .timeout(_timeout);
       return _handleResponse(response);
@@ -807,7 +820,7 @@ class ApiService {
       final uri = Uri.parse(
         '$baseUrl/tournaments/$id/leaderboard',
       ).replace(queryParameters: {'limit': '$limit'});
-      final response = await http
+      final response = await _http
           .get(uri, headers: _authHeaders)
           .timeout(_timeout);
       return _handleResponse(response);
@@ -821,7 +834,7 @@ class ApiService {
   /// the updated tournament DTO on 2xx, null on failure.
   Future<Map<String, dynamic>?> joinTournamentRemote(String id) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/tournaments/$id/join'),
             headers: _authHeaders,
@@ -840,7 +853,7 @@ class ApiService {
   /// server never touches the coin balance — it's client-authoritative).
   Future<Map<String, dynamic>?> claimTournamentPrizeRemote(String id) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/tournaments/$id/claim-prize'),
             headers: _authHeaders,
@@ -863,7 +876,7 @@ class ApiService {
     String? idempotencyKey,
   }) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/tournaments/$tournamentId/score'),
             headers: _authHeaders,
@@ -968,7 +981,7 @@ class ApiService {
       final uri = Uri.parse(
         '$baseUrl/leaderboard/$boardPath',
       ).replace(queryParameters: query);
-      final response = await http
+      final response = await _http
           .get(uri, headers: _authHeaders)
           .timeout(_timeout);
       return _handleResponse(response);
@@ -984,7 +997,7 @@ class ApiService {
   /// the engine retries later.
   Future<Map<String, dynamic>?> pullSyncSnapshot() async {
     try {
-      final response = await http
+      final response = await _http
           .get(Uri.parse('$baseUrl/sync/pull'), headers: _authHeaders)
           .timeout(_timeout);
 
@@ -1058,7 +1071,7 @@ class ApiService {
   ) async {
     http.Response response;
     try {
-      response = await http
+      response = await _http
           .post(Uri.parse(url), headers: _authHeaders, body: jsonEncode(body))
           .timeout(_timeout);
     } catch (e) {
@@ -1070,8 +1083,7 @@ class ApiService {
 
     if (code == 401) {
       AppLogger.error('Unauthorized POST $label - token may be expired');
-      clearToken();
-      onUnauthorized?.call();
+      _onRejectedToken(response);
       return SyncOutcome.transient(statusCode: code);
     }
 
@@ -1127,7 +1139,7 @@ class ApiService {
         body['time_zone_offset_minutes'] = timezoneOffsetMinutes;
       }
 
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/users/register-token'),
             headers: _authHeaders,
@@ -1153,7 +1165,7 @@ class ApiService {
   /// backend has on file for the caller. Returns true on success.
   Future<bool> sendTestPushToMe({String? title, String? body}) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/test/send-to-me'),
             headers: _authHeaders,
@@ -1173,7 +1185,7 @@ class ApiService {
   /// high_score_nudge) or null when no variant applies / user has no tokens.
   Future<String?> previewDailyReminderViaBackend() async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/test/preview-daily-reminder'),
             headers: _authHeaders,
@@ -1200,7 +1212,7 @@ class ApiService {
     String? body,
   }) async {
     try {
-      final response = await http
+      final response = await _http
           .post(
             Uri.parse('$baseUrl/test/schedule'),
             headers: _authHeaders,
@@ -1227,7 +1239,7 @@ class ApiService {
   /// that).
   Future<bool> cancelScheduledTestNotification(String jobId) async {
     try {
-      final response = await http
+      final response = await _http
           .delete(
             Uri.parse('$baseUrl/test/schedule/$jobId'),
             headers: _authHeaders,

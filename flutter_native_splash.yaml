@@ -1,4 +1,8 @@
-# Native splash — the ONLY splash. The prism rocket centred on #0A0A0D with
+# ⚠️ DO NOT run `dart run flutter_native_splash:create` any more: the splash is
+# animated natively (LaunchOverlay.kt, SceneDelegate.swift) and its files come
+# from tools/marketing/render_logo_options.py --export. Kept for reference.
+#
+# Native splash — the ONLY splash. The brand mark centred on #0A0A0D with
 # the COSMO/STRIKE wordmark as branding at the bottom.
 #
 # Like the ai-persona app: main() calls FlutterNativeSplash.preserve() and the
@@ -11,7 +15,6 @@
 #  - android_12.image: 1152x1152 with everything inside the centred 768px
 #    circle (Android 12 crops to it).
 #  - branding: EXACTLY 800x320 (200x80dp), wordmark composed inside it.
-# Regenerate with: dart run flutter_native_splash:create
 # ⚠️ The create command rewrites AndroidManifest.xml and STRIPS
 #    android:screenOrientation="sensorLandscape" from MainActivity —
 #    re-add it after every regeneration (see CLAUDE.md).

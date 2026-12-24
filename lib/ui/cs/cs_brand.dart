@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/cosmo_theme.dart';
 
-/// The prism rocket mark. Uses the flat (no glow) art below 48px.
+/// The ship-and-sun mark. Uses the flat (no glow) art below 48px.
 class CsLogoMark extends StatelessWidget {
   const CsLogoMark({super.key, this.size = 26});
   final double size;

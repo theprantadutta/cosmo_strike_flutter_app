@@ -10,6 +10,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cosmo_strike_flutter_app/data/database/app_database.dart';
 import 'package:cosmo_strike_flutter_app/services/api_service.dart';
+import 'package:cosmo_strike_flutter_app/services/connectivity_service.dart';
 import 'package:cosmo_strike_flutter_app/services/notification_service.dart';
 import 'package:cosmo_strike_flutter_app/services/storage_service.dart';
 import 'package:cosmo_strike_flutter_app/services/sync/sync_engine.dart';
@@ -180,6 +181,28 @@ class UnifiedUser {
   }
 }
 
+/// Whether a cold start may open Home on the cached profile and refresh the
+/// account in the background. Every condition must hold:
+/// - [jwtValid]: the stored JWT has 5+ minutes left;
+/// - the cache is owned by this Firebase account and describes the account the
+///   JWT was minted for, so profile and token can't be two different players;
+/// - [firstPullSettled]: the one-time cloud restore is done (or doesn't apply,
+///   for anonymous accounts). Otherwise its blocking overlay would appear on
+///   top of Home or a run.
+bool canFastResume({
+  required bool jwtValid,
+  required String firebaseUid,
+  required String? cachedOwnerUid,
+  required String? cachedUserId,
+  required String? jwtUserId,
+  required bool firstPullSettled,
+}) =>
+    jwtValid &&
+    firstPullSettled &&
+    cachedOwnerUid == firebaseUid &&
+    jwtUserId != null &&
+    cachedUserId == jwtUserId;
+
 class UnifiedUserService extends ChangeNotifier {
   static final UnifiedUserService _instance = UnifiedUserService._internal();
   factory UnifiedUserService() => _instance;
@@ -189,6 +212,12 @@ class UnifiedUserService extends ChangeNotifier {
 
   // Storage keys for offline session persistence
   static const String _cachedUserKey = 'cached_unified_user';
+
+  /// Firebase UID the cached profile belongs to. The profile's own `uid` is
+  /// the BACKEND id once it was loaded from the server, so comparing that with
+  /// the Firebase UID never matched and an offline launch rebuilt a signed-in
+  /// player under a new random name.
+  static const String _cachedUserOwnerKey = 'cached_unified_user_firebase_uid';
 
   UnifiedUserService._internal() {
     // Initialize Google Sign-In with client ID
@@ -265,6 +294,7 @@ class UnifiedUserService extends ChangeNotifier {
         _handleAuthStateChange,
       );
       AppLogger.success('Auth state listener set up');
+      _watchConnectivityForPendingLoad();
 
       // Check if user is already signed in
       final currentFirebaseUser = _auth.currentUser;
@@ -272,7 +302,11 @@ class UnifiedUserService extends ChangeNotifier {
         'Current Firebase user: ${currentFirebaseUser?.uid ?? "null"}',
       );
 
-      if (currentFirebaseUser != null) {
+      if (currentFirebaseUser != null &&
+          await _tryFastResume(currentFirebaseUser)) {
+        // Returning player: Home opens on the cached profile now, the usual
+        // backend load runs behind it.
+      } else if (currentFirebaseUser != null) {
         AppLogger.user('Found existing user: ${currentFirebaseUser.uid}');
         _isInitializing = true;
         try {
@@ -338,6 +372,77 @@ class UnifiedUserService extends ChangeNotifier {
     }
   }
 
+  /// Opens Home on the profile from the last launch instead of holding the
+  /// splash for three sequential network calls (Firebase ID token,
+  /// /auth/firebase, /auth/me). The normal [_loadOrCreateUser] then runs in
+  /// the background: it re-mints the JWT, refreshes the profile and arms sync.
+  ///
+  /// Only when [canFastResume] says so; otherwise the blocking path runs.
+  Future<bool> _tryFastResume(User firebaseUser) async {
+    try {
+      final cached = await _loadCachedUserSession();
+      if (!canFastResume(
+        jwtValid: _apiService.isAuthenticated,
+        firebaseUid: firebaseUser.uid,
+        cachedOwnerUid: _prefs?.getString(_cachedUserOwnerKey),
+        cachedUserId: cached?.uid,
+        jwtUserId: _apiService.currentUserId,
+        firstPullSettled:
+            firebaseUser.isAnonymous ||
+            (_prefs?.getBool('sync_engine_has_ever_signed_in') ?? false),
+      )) {
+        return false;
+      }
+      _currentUser = cached;
+      AppLogger.user('Fast resume on the cached profile');
+      notifyListeners();
+      unawaited(_loadOrCreateUser(firebaseUser));
+      return true;
+    } catch (e) {
+      AppLogger.warning('Fast resume unavailable, loading normally: $e');
+      return false;
+    }
+  }
+
+  /// True when this session's profile load could not reach the backend. That
+  /// load also arms the sync drain, so without a retry, progress made this
+  /// session would wait for the next online launch.
+  bool _backendLoadPending = false;
+  bool _wasOnline = false;
+
+  void _watchConnectivityForPendingLoad() {
+    final connectivity = ConnectivityService();
+    _wasOnline = connectivity.isOnline;
+    connectivity.removeListener(_onConnectivityChanged);
+    connectivity.addListener(_onConnectivityChanged);
+  }
+
+  void _onConnectivityChanged() {
+    final online = ConnectivityService().isOnline;
+    final cameBack = online && !_wasOnline;
+    _wasOnline = online;
+    if (cameBack) unawaited(retryPendingBackendLoad());
+  }
+
+  /// Re-runs a profile load that failed for lack of a connection, for the
+  /// same Firebase account. No-op otherwise.
+  Future<void> retryPendingBackendLoad() async {
+    final firebaseUser = _auth.currentUser;
+    if (!_backendLoadPending || firebaseUser == null) return;
+    if (!ConnectivityService().isOnline) return;
+    await _loadOrCreateUser(firebaseUser);
+  }
+
+  /// Whether the cached profile belongs to [firebaseUser]. Caches written
+  /// before the owner key existed count when they match the account the stored
+  /// JWT was minted for (sign-out clears both together).
+  bool _ownsCachedUser(User firebaseUser, UnifiedUser cached) {
+    final owner = _prefs?.getString(_cachedUserOwnerKey);
+    if (owner != null) return owner == firebaseUser.uid;
+    return cached.uid == firebaseUser.uid ||
+        cached.uid == _apiService.currentUserId;
+  }
+
   Future<void> _handleAuthStateChange(User? firebaseUser) async {
     if (firebaseUser != null) {
       // Skip if initialize() is already handling the first load
@@ -348,7 +453,9 @@ class UnifiedUserService extends ChangeNotifier {
         return;
       }
       // Skip if this user is already loaded or currently being loaded
-      if (_currentUser != null && _currentUser!.uid == firebaseUser.uid) {
+      if (_currentUser != null &&
+          (_currentUser!.uid == firebaseUser.uid ||
+              _loadedFirebaseUid == firebaseUser.uid)) {
         return;
       }
       if (_isLoadingUser && _loadingUserId == firebaseUser.uid) {
@@ -360,9 +467,14 @@ class UnifiedUserService extends ChangeNotifier {
       await _loadOrCreateUser(firebaseUser);
     } else {
       _currentUser = null;
+      _loadedFirebaseUid = null;
+      _backendLoadPending = false;
       notifyListeners();
     }
   }
+
+  /// Firebase UID whose backend profile load already succeeded this session.
+  String? _loadedFirebaseUid;
 
   Future<void> _loadOrCreateUser(User firebaseUser) async {
     // Dedup concurrent loads of the same user by AWAITING the in-flight
@@ -422,7 +534,16 @@ class UnifiedUserService extends ChangeNotifier {
           // Load user profile from backend
           final userProfile = await _apiService.getCurrentUser();
           if (userProfile != null) {
-            _currentUser = UnifiedUser.fromJson(userProfile);
+            final loaded = UnifiedUser.fromJson(userProfile);
+            final localBest = await _localHighScore();
+            // Signed out while this ran in the background: drop the answer.
+            if (_auth.currentUser?.uid != firebaseUser.uid) return;
+            // A score earned offline may not have reached the server yet.
+            _currentUser = loaded.copyWith(
+              highScore: max(loaded.highScore, localBest),
+            );
+            _loadedFirebaseUid = firebaseUser.uid;
+            _backendLoadPending = false;
             // Cache the session for offline use
             await _cacheUserSession(_currentUser!);
             AppLogger.success(
@@ -508,6 +629,7 @@ class UnifiedUserService extends ChangeNotifier {
               firebaseUser,
               reason: '/auth/me unreachable',
             );
+            _backendLoadPending = true;
           }
         } else {
           // Backend auth failed entirely. This is the common offline path
@@ -522,11 +644,13 @@ class UnifiedUserService extends ChangeNotifier {
             firebaseUser,
             reason: 'backend auth failed (likely offline)',
           );
+          _backendLoadPending = true;
         }
       } else {
         // Offline path - try to load cached session
+        _backendLoadPending = true;
         final cachedUser = await _loadCachedUserSession();
-        if (cachedUser != null && cachedUser.uid == firebaseUser.uid) {
+        if (cachedUser != null && _ownsCachedUser(firebaseUser, cachedUser)) {
           _currentUser = cachedUser;
           AppLogger.success(
             'Restored user from cache (offline): ${_currentUser?.username}',
@@ -571,7 +695,7 @@ class UnifiedUserService extends ChangeNotifier {
     required String reason,
   }) async {
     final cachedUser = await _loadCachedUserSession();
-    if (cachedUser != null && cachedUser.uid == firebaseUser.uid) {
+    if (cachedUser != null && _ownsCachedUser(firebaseUser, cachedUser)) {
       _currentUser = cachedUser;
       AppLogger.user(
         'Restored cached user (reason: $reason): highScore=${_currentUser?.highScore}',
@@ -744,6 +868,12 @@ class UnifiedUserService extends ChangeNotifier {
     if (_prefs == null) return;
     try {
       await _prefs!.setString(_cachedUserKey, jsonEncode(user.toJson()));
+      final owner = _auth.currentUser?.uid;
+      if (owner != null) {
+        await _prefs!.setString(_cachedUserOwnerKey, owner);
+      } else {
+        await _prefs!.remove(_cachedUserOwnerKey);
+      }
       AppLogger.user('Cached user session for offline use');
     } catch (e) {
       AppLogger.error('Failed to cache user session', e);
@@ -786,10 +916,19 @@ class UnifiedUserService extends ChangeNotifier {
     return null;
   }
 
+  Future<int> _localHighScore() async {
+    try {
+      return await StorageService().getHighScore();
+    } catch (_) {
+      return 0;
+    }
+  }
+
   /// Clear cached user session
   Future<void> _clearCachedUserSession() async {
     if (_prefs == null) return;
     await _prefs!.remove(_cachedUserKey);
+    await _prefs!.remove(_cachedUserOwnerKey);
   }
 
   /// Create a purely offline guest user (no Firebase auth required)

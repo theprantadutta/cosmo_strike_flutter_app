@@ -1,6 +1,8 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 
+import 'package:cosmo_strike_flutter_app/utils/logger.dart';
+
 import 'analytics_client.dart';
 import 'analytics_params.dart';
 
@@ -54,11 +56,17 @@ class FirebaseAnalyticsClient implements AnalyticsClient {
   }
 
   @override
-  Future<void> trackEvent(String name, Map<String, Object> parameters) {
-    return _analytics.logEvent(
-      name: name,
-      parameters: parameters.isEmpty ? null : parameters,
-    );
+  Future<void> trackEvent(String name, Map<String, Object> parameters) async {
+    // Callers fire and forget: a rejected event must not surface as an
+    // uncaught (fatal in Crashlytics) error.
+    try {
+      await _analytics.logEvent(
+        name: name,
+        parameters: parameters.isEmpty ? null : parameters,
+      );
+    } catch (e) {
+      AppLogger.warning('Analytics event "$name" failed: $e');
+    }
   }
 
   @override

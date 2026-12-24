@@ -35,7 +35,7 @@ import 'package:cosmo_strike_flutter_app/utils/logger.dart';
 /// rewarded ad or a paused mid-run game also backgrounds the app, and the
 /// install kills the process.
 ///
-/// Analytics: `app_update` {stage, result?}; stages `offered`, `accepted`,
+/// Analytics: `play_update` {stage, result?}; stages `offered`, `accepted`,
 /// `snoozed`, `urgent`, `flexible_fallback`, `immediate_result` (result =
 /// `AppUpdateResult.name` or `error`), `auto_completed` (result `home`).
 ///

@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  List<Map<String, Object>> updates() => client.named('app_update');
+  List<Map<String, Object>> updates() => client.named('play_update');
   List<String> stages() => [for (final e in updates()) e['stage'] as String];
 
   Future<int?> declinedAt() async =>

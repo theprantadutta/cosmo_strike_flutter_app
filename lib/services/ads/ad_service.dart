@@ -109,9 +109,12 @@ class AdService with WidgetsBindingObserver {
     return GetIt.I<PremiumCubit>().state.hasPremium;
   }
 
+  /// Internet access only, NOT [ConnectivityService.isOnline]: that also needs
+  /// our own backend to answer, and ads don't come from our backend.
   bool get _isOnline {
     if (!GetIt.I.isRegistered<ConnectivityService>()) return true;
-    return GetIt.I<ConnectivityService>().isOnline;
+    final c = GetIt.I<ConnectivityService>();
+    return c.hasNetworkConnection && c.hasInternetAccess;
   }
 
   AnalyticsFacade? get _analytics => GetIt.I.isRegistered<AnalyticsFacade>()
@@ -128,6 +131,11 @@ class AdService with WidgetsBindingObserver {
   /// shifting when a banner loads late, fails, or the device is offline.
   /// Pro users and non-mobile platforms reserve nothing (full-screen content).
   bool get shouldReserveBannerSpace => _isMobile && !_isPro;
+
+  /// Fires when a rewarded ad becomes ready or is used up, so an offer that
+  /// is already on screen (revive) can turn its button on.
+  Listenable get rewardedReadiness => _rewardedReadiness;
+  final ValueNotifier<int> _rewardedReadiness = ValueNotifier(0);
 
   /// A rewarded ad is loaded and ready to show right now.
   bool get isRewardedReady => adsEnabled && _rewarded != null;
@@ -172,7 +180,7 @@ class AdService with WidgetsBindingObserver {
     if (GetIt.I.isRegistered<ConnectivityService>()) {
       final connectivity = GetIt.I<ConnectivityService>();
       _connectivity = connectivity;
-      _wasOnline = connectivity.isOnline;
+      _wasOnline = _isOnline;
       connectivity.addListener(_onConnectivityChanged);
     }
     if (GetIt.I.isRegistered<PremiumCubit>()) {
@@ -426,6 +434,31 @@ class AdService with WidgetsBindingObserver {
     everyN: AdTuning.interstitialEveryNGames,
   );
 
+  /// A game ended but the player is leaving instead of flying again: no ad
+  /// on the way out. The game still counts, so the ad it skipped comes before
+  /// the next "Fly again" rather than being lost.
+  Future<void> countGameWithoutAd() async {
+    final prefs = _prefs;
+    if (!adsEnabled || prefs == null) return;
+    if (!(prefs.getBool(_kSessionIsFirst) ?? false)) {
+      await prefs.setBool(_kSessionIsFirst, true);
+      return;
+    }
+    await prefs.setInt(
+      _kGamesSinceInterstitial,
+      (prefs.getInt(_kGamesSinceInterstitial) ?? 0) + 1,
+    );
+  }
+
+  /// Any full-screen ad starts the shared gap, so an interstitial never
+  /// follows straight after a rewarded ad the player chose to watch.
+  void _stampFullScreenAd() => unawaited(
+    _prefs?.setInt(
+      _kLastInterstitialMs,
+      DateTime.now().millisecondsSinceEpoch,
+    ),
+  );
+
   /// Show an interstitial when the player continues past a cleared level — the
   /// busiest natural break. Returns true if an ad was shown; counts the clear
   /// regardless. Shares the min-gap + first-session skip with the game-over
@@ -483,7 +516,16 @@ class AdService with WidgetsBindingObserver {
       },
     );
     ReviewService.noteInterruption(); // no review prompt right after an ad
-    await ad.show();
+    try {
+      await ad.show();
+    } catch (e) {
+      // The plugin throws when the native ad is already gone.
+      AppLogger.warning('Interstitial failed to show: $e');
+      ad.dispose();
+      _interstitial = null;
+      _loadInterstitial();
+      return false;
+    }
     await prefs.setInt(counterKey, 0);
     await prefs.setInt(
       _kLastInterstitialMs,
@@ -507,6 +549,7 @@ class AdService with WidgetsBindingObserver {
           ad.onPaidEvent = _paidEventCallback(formatRewarded);
           _rewarded = ad;
           _rewardedLoading = false;
+          _rewardedReadiness.value++;
           loadTally.filled(formatRewarded);
           _retry.succeeded(formatRewarded);
         },
@@ -544,6 +587,10 @@ class AdService with WidgetsBindingObserver {
   /// The earn callback can land a beat AFTER the dismiss (no ordering
   /// guarantee over the platform channel); a late earn still grants, exactly
   /// once. [placement] tags the `rewarded_result` event.
+  ///
+  /// Resolves when the ad is closed: true if it was SHOWN (watched to the end
+  /// or not), false if there was no ad to show. The plugin's own `show()`
+  /// resolves as soon as the ad opens, long before the reward is earned.
   Future<bool> showRewarded({
     required VoidCallback onReward,
     String placement = 'other',
@@ -555,6 +602,8 @@ class AdService with WidgetsBindingObserver {
     }
     final ad = _rewarded!;
     _rewarded = null;
+    _rewardedReadiness.value++;
+    final closed = Completer<bool>();
     var earned = false;
     var dismissed = false;
     var granted = false;
@@ -577,6 +626,8 @@ class AdService with WidgetsBindingObserver {
       onAdDismissedFullScreenContent: (ad) {
         ad.dispose();
         dismissed = true;
+        _stampFullScreenAd();
+        if (!closed.isCompleted) closed.complete(true);
         _loadRewarded();
         if (earned) {
           grant();
@@ -589,17 +640,29 @@ class AdService with WidgetsBindingObserver {
       onAdFailedToShowFullScreenContent: (ad, error) {
         ad.dispose();
         report(rewardedShowFailed);
+        if (!closed.isCompleted) closed.complete(false);
         _loadRewarded();
       },
     );
     ReviewService.noteInterruption(); // no review prompt right after an ad
-    await ad.show(
-      onUserEarnedReward: (_, _) {
-        earned = true;
-        if (dismissed) grant();
-      },
-    );
-    return earned;
+    try {
+      await ad.show(
+        onUserEarnedReward: (_, _) {
+          earned = true;
+          if (dismissed) grant();
+        },
+      );
+    } catch (e) {
+      // The plugin throws when the native ad is already gone.
+      AppLogger.warning('Rewarded failed to show: $e');
+      if (!closed.isCompleted) {
+        ad.dispose();
+        report(rewardedShowFailed);
+        closed.complete(false);
+        _loadRewarded();
+      }
+    }
+    return closed.future;
   }
 
   void _reportRewarded(String placement, String outcome) =>

@@ -57,9 +57,11 @@ class AudioService {
     return _instance!;
   }
 
-  Future<void> initialize() async {
-    if (_initialized) return;
+  Future<void>? _initFlight;
 
+  Future<void> initialize() => _initFlight ??= _initialize();
+
+  Future<void> _initialize() async {
     _soundEnabled = await _storageService.isSoundEnabled();
     _musicEnabled = await _storageService.isMusicEnabled();
 

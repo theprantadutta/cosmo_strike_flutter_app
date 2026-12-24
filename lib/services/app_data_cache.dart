@@ -79,13 +79,18 @@ class AppDataCache extends ChangeNotifier {
   List<FriendRequest>? _friendRequests;
 
   bool _isFullyLoaded = false;
+  bool _isLocalDataLoaded = false;
   bool _isLoading = false;
   DateTime? _lastRefreshTime;
   static const Duration _refreshThrottle = Duration(seconds: 60);
 
   // === Public Getters (instant access) ===
 
+  /// Everything, including the network lists.
   bool get isFullyLoaded => _isFullyLoaded;
+
+  /// The on-device part (stats, commendations, settings, directives).
+  bool get isLocalDataLoaded => _isLocalDataLoaded;
   bool get isLoading => _isLoading;
   DateTime? get lastRefreshTime => _lastRefreshTime;
 
@@ -110,19 +115,13 @@ class AppDataCache extends ChangeNotifier {
   List<UserProfile>? get friendsList => _friendsList;
   List<FriendRequest>? get friendRequests => _friendRequests;
 
-  /// Called by LoadingScreen - loads ALL data concurrently for maximum speed
+  /// Called by LoadingScreen. Waits for on-device data only; the network lists
+  /// follow in the background.
   Future<void> preloadAll() async {
     if (_isLoading) return;
     _isLoading = true;
 
     try {
-      // Load ALL data in parallel using Future.wait. Network groups use a
-      // 4-second per-call timeout; if a backend group is slower than that
-      // the loading screen no longer waits for it. The screen-level TTL
-      // refresh on each provider will pick up the data later in the
-      // background. Trade-off: a flaky connection might leave a cache miss
-      // on first paint (skeletons / loading text shown) but the user reaches
-      // the home screen up to ~4s sooner per slow endpoint.
       await Future.wait([
         // Group 1: Local data (fast — disk-only after StatisticsService's
         // initialize() was decoupled from cloud sync). _loadStatistics
@@ -139,31 +138,35 @@ class AppDataCache extends ChangeNotifier {
         _loadDailyChallenges(),
         _loadWeeklyQuests(),
         _loadPlayerProgress(),
-
-        // Group 2: Network data (with timeout + fallback)
-        _loadLeaderboards().timeout(const Duration(seconds: 4), onTimeout: () {
-          AppLogger.warning('AppDataCache: Leaderboards timed out');
-        }),
-        _loadTournaments().timeout(const Duration(seconds: 4), onTimeout: () {
-          AppLogger.warning('AppDataCache: Tournaments timed out');
-        }),
-        _loadSocialData().timeout(const Duration(seconds: 4), onTimeout: () {
-          AppLogger.warning('AppDataCache: Social data timed out');
-        }),
       ]);
-
-      _isFullyLoaded = true;
-      _lastRefreshTime = DateTime.now();
-      AppLogger.success('AppDataCache: All data preloaded successfully');
+      AppLogger.success('AppDataCache: local data loaded');
     } catch (e) {
       AppLogger.error('AppDataCache: Error during preload', e);
-      // Even if some fail, mark as loaded so screens can still function
-      _isFullyLoaded = true;
-      _lastRefreshTime = DateTime.now();
     } finally {
+      // Even if some failed, screens must not wait on the loader forever.
+      _isLocalDataLoaded = true;
       _isLoading = false;
       notifyListeners();
     }
+    unawaited(_preloadNetworkGroup());
+  }
+
+  /// Standings, Cups and Squadron, fetched after Home is up: Home shows none
+  /// of them. Until this lands [isFullyLoaded] stays false, and those screens
+  /// fetch on open.
+  Future<void> _preloadNetworkGroup() async {
+    try {
+      await Future.wait([
+        _loadLeaderboards(),
+        _loadTournaments(),
+        _loadSocialData(),
+      ]).timeout(const Duration(seconds: 10));
+    } catch (e) {
+      AppLogger.warning('AppDataCache: background network preload: $e');
+    }
+    _isFullyLoaded = true;
+    _lastRefreshTime = DateTime.now();
+    notifyListeners();
   }
 
   // === Private Loaders (all run concurrently) ===
@@ -248,6 +251,19 @@ class AppDataCache extends ChangeNotifier {
       // tight timeout so the cache holds real data on first paint, but
       // never block the loading screen for more than 4 s if the server is
       // slow or unreachable.
+      //
+      // Only when the device has nothing for today, though: a non-empty list
+      // is already today's, and its refresh can land after Home.
+      if (service.challenges.isNotEmpty) {
+        _dailyChallenges = service.challenges;
+        unawaited(
+          service.refreshChallenges().then((_) {
+            _dailyChallenges = service.challenges;
+            notifyListeners();
+          }).catchError((Object _) {}),
+        );
+        return;
+      }
       try {
         await service
             .refreshChallenges()
@@ -427,6 +443,7 @@ class AppDataCache extends ChangeNotifier {
     _friendsList = null;
     _friendRequests = null;
     _isFullyLoaded = false;
+    _isLocalDataLoaded = false;
     notifyListeners();
   }
 }

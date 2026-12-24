@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.window.OnBackInvokedDispatcher
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -21,6 +22,9 @@ class MainActivity : FlutterActivity() {
     /** This launch found an incomplete install (see [IncompleteInstall]). */
     private var incompleteInstall = false
 
+    /** Plays the end of the launch splash over the first Flutter frame. */
+    private var launchOverlay: LaunchOverlay? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Incomplete install (the ABI split with libflutter.so is missing):
         // FlutterActivity.onCreate would crash creating the engine. Hand off
@@ -28,7 +32,9 @@ class MainActivity : FlutterActivity() {
         // platform onCreate inside FlutterActivity's runs before the engine
         // attach throws, so the Activity contract still holds. A normal
         // install never enters this branch.
-        if (IncompleteInstall.isMissingEngine(this)) {
+        if (IncompleteInstall.isMissingEngine(this) ||
+            IncompleteInstall.isMissingResources(this)
+        ) {
             incompleteInstall = true
             startActivity(Intent(this, IncompleteInstallActivity::class.java))
             finish()
@@ -45,7 +51,9 @@ class MainActivity : FlutterActivity() {
         // is a plain Activity (androidx.activity.enableEdgeToEdge() needs a
         // ComponentActivity). Needs androidx.core 1.16+ (pinned in Gradle).
         WindowCompat.enableEdgeToEdge(window)
+        installBackToBackground()
         super.onCreate(savedInstanceState)
+        launchOverlay = LaunchOverlay.install(this)
 
         // Full-screen game: hide status + navigation bars with the
         // non-deprecated insets controller; an edge swipe peeks them and
@@ -57,6 +65,12 @@ class MainActivity : FlutterActivity() {
 
         createNotificationChannel()
         preferSixtyHz()
+    }
+
+    override fun onFlutterUiDisplayed() {
+        super.onFlutterUiDisplayed()
+        launchOverlay?.onFlutterReady()
+        launchOverlay = null
     }
 
     // The game is built and tuned for 60 FPS. On 90/120 Hz panels ask the
@@ -112,6 +126,26 @@ class MainActivity : FlutterActivity() {
         }
         return args
     }
+
+    // BACK on Home sends the game to the background instead of finishing the
+    // activity, so coming back is instant rather than a full cold start.
+    //
+    // Android 13+: with no route left to pop, Flutter unregisters its own back
+    // callback and the system would finish the activity. This one is
+    // registered before super.onCreate(), so it sits below Flutter's (same
+    // priority: the newest runs) and only gets what Flutter leaves.
+    private fun installBackToBackground() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        onBackInvokedDispatcher.registerOnBackInvokedCallback(
+            OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+        ) {
+            if (!moveTaskToBack(true)) finish()
+        }
+    }
+
+    // Older versions: Flutter asks here once it has no route left to pop.
+    override fun popSystemNavigator(): Boolean =
+        moveTaskToBack(true) || super.popSystemNavigator()
 
     // NEVER let the launch Intent choose Flutter's initial route.
     //

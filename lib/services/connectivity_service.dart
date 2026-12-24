@@ -112,6 +112,7 @@ class ConnectivityService extends ChangeNotifier {
     }
 
     final wasOnline = isOnline;
+    final hadInternet = _hasInternetAccess;
 
     try {
       // Try to reach the backend health endpoint
@@ -137,6 +138,9 @@ class ConnectivityService extends ChangeNotifier {
     // Only emit if status changed
     if (wasOnline != isOnline) {
       _emitOnlineStatus();
+    } else if (hadInternet != _hasInternetAccess) {
+      // Internet came or went while our backend stayed unreachable: ads care.
+      notifyListeners();
     }
 
     return isOnline;

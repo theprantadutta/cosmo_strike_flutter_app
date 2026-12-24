@@ -236,6 +236,23 @@ class TelemetryService {
     if (autoFlush) unawaited(flush());
   }
 
+  /// Minimum time between two uploads triggered by [noteInactive].
+  static const Duration inactiveFlushGap = Duration(seconds: 30);
+  DateTime? _lastInactiveFlush;
+
+  /// The app lost focus (Recents, notification shade). Sends the counters
+  /// without ending the session, at most once per [inactiveFlushGap].
+  void noteInactive() {
+    if (!enabled || !autoFlush || !_sessionOpen || _backgroundedAt != null) {
+      return;
+    }
+    final now = _clock();
+    final last = _lastInactiveFlush;
+    if (last != null && now.difference(last) < inactiveFlushGap) return;
+    _lastInactiveFlush = now;
+    unawaited(flush());
+  }
+
   /// Connectivity came back: send what's waiting.
   void noteOnline() {
     if (!enabled || !autoFlush) return;

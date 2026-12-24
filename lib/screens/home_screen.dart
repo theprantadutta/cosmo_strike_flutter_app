@@ -319,10 +319,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
 
       final theme = context.read<ThemeCubit>().state.currentTheme;
 
-      // Offer a "claim 2×" via rewarded ad when one is available (free users).
+      // Offer a "claim 2×" via rewarded ad (players who see ads). Ads start
+      // after Home, so the ad usually arrives while the popup is open.
       final bonusCoins = status.todayReward?.coins ?? 0;
       final ads = getIt.isRegistered<AdService>() ? getIt<AdService>() : null;
-      final canDouble = ads != null && ads.adsEnabled && ads.isRewardedReady;
+      final offerDouble = ads != null && ads.shouldReserveBannerSpace;
 
       await DailyBonusPopup.show(
         context: context,
@@ -340,7 +341,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
           }
           return success;
         },
-        onClaimDoubled: canDouble
+        canDouble: () => ads?.isRewardedReady ?? false,
+        doubleReadiness: ads?.rewardedReadiness,
+        onClaimDoubled: offerDouble
             ? () async {
                 if (!mounted) return;
                 final coins = context.read<CoinsCubit>();

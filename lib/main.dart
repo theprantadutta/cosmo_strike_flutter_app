@@ -18,7 +18,6 @@ import 'package:cosmo_strike_flutter_app/debug/demo_mode.dart';
 import 'package:cosmo_strike_flutter_app/debug/perf_monitor.dart';
 import 'package:cosmo_strike_flutter_app/core/startup/startup_guard.dart';
 import 'package:cosmo_strike_flutter_app/core/startup/startup_reporter.dart';
-import 'package:cosmo_strike_flutter_app/services/ads/ad_service.dart';
 import 'package:cosmo_strike_flutter_app/services/ads/ad_tuning.dart';
 import 'package:cosmo_strike_flutter_app/data/database/app_database.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/auth/auth_cubit.dart';
@@ -89,9 +88,9 @@ const Duration _stepTimeout = Duration(seconds: 5);
 /// Firebase.instance.
 bool _firebaseReady = false;
 
-/// Whether DI is configured. get_it throws on re-registering a singleton, so
-/// a retry must not run [configureDependencies] twice.
-bool _dependenciesReady = false;
+/// [configureDependencies] in flight or done. get_it throws on re-registering
+/// a singleton, so a retry must join or reuse this run, never race it.
+final SingleFlight<void> _dependenciesFlight = SingleFlight<void>();
 
 /// Whether [appRouter] (late final) has been assigned. The real app cannot
 /// build before this, and the assignment cannot repeat on a retry.
@@ -351,6 +350,14 @@ Future<void> _bootstrap() async {
     ),
   );
 
+  // Independent of each other, so they run side by side: Firebase, the
+  // database + DI, and `.env`. Each is awaited in its own phase below;
+  // ignore() only stops an early failure of one from being reported as
+  // uncaught before its await is reached.
+  final firebase = _firebaseFlight.run(_initFirebase)..ignore();
+  final dependencies = _dependenciesFlight.run(_configureDependencies)
+    ..ignore();
+
   // Load environment variables
   _phases.begin('dotenv');
   AppLogger.info('Loading environment variables...');
@@ -360,7 +367,7 @@ Future<void> _bootstrap() async {
   // Initialize Firebase
   _phases.begin('firebase');
   AppLogger.firebase('Initializing Firebase...');
-  await _firebaseFlight.run(_initFirebase);
+  await firebase;
   AppLogger.success('Firebase initialized successfully');
 
   // Remote-tunable ad cadence — non-blocking; ads run on in-code defaults
@@ -379,10 +386,12 @@ Future<void> _bootstrap() async {
   // flushes everything buffered since main() started.
   _phases.begin('crash_reporting');
   await _enableCrashReporting();
-  await _optionalStep(
-    'performance_collection',
-    () => FirebasePerformance.instance.setPerformanceCollectionEnabled(
-      !kDebugMode,
+  unawaited(
+    _optionalStep(
+      'performance_collection',
+      () => FirebasePerformance.instance.setPerformanceCollectionEnabled(
+        !kDebugMode,
+      ),
     ),
   );
   // Off for debug, DemoMode (autopilot) builds and devices marked with the
@@ -411,20 +420,8 @@ Future<void> _bootstrap() async {
 
   // Initialize dependency injection
   _phases.begin('dependencies');
-  if (!_dependenciesReady) {
-    AppLogger.info('Configuring dependencies...');
-    try {
-      await configureDependencies();
-    } catch (_) {
-      // A half-finished registration would make the retry's
-      // configureDependencies throw "already registered" before reaching
-      // the step that actually failed. Start the retry from empty.
-      await _resetDependencies();
-      rethrow;
-    }
-    _dependenciesReady = true;
-    AppLogger.success('Dependencies configured');
-  }
+  await dependencies;
+  AppLogger.success('Dependencies configured');
 
   // Initialize router with analytics observer (late final: exactly once).
   _phases.begin('router');
@@ -452,21 +449,24 @@ Future<void> _bootstrap() async {
   // double-subscribe to the purchase stream.
   _phases.begin('services');
   AppLogger.info('Initializing services...');
-  await _optionalStep(
-    'audio',
-    () => AudioService().initialize(),
-    timeout: const Duration(seconds: 10),
+  // Audio (engine + 24 sound files) loads behind the splash and Home; a
+  // sound asked for before it is ready is simply skipped. Then the music
+  // loop starts (no-op while the toggle is off).
+  unawaited(
+    _optionalStep('audio', () async {
+      await AudioService().initialize();
+      await AudioService().playBackgroundMusic();
+    }, timeout: const Duration(seconds: 20)),
   );
-  AppLogger.success('Audio service initialized');
-
-  // Start the background-music loop (no-op while the toggle is off).
-  unawaited(AudioService().playBackgroundMusic());
 
   // Walkthrough flags (home tour / game tutorial / control choice) are
   // read SYNCHRONOUSLY at screen-build time — hydrate the prefs-backed
   // service up front so a launch into Play can never mis-read
   // "tutorial already done".
-  await _optionalStep('walkthrough', () => WalkthroughService().initialize());
+  final walkthrough = _optionalStep(
+    'walkthrough',
+    () => WalkthroughService().initialize(),
+  );
 
   // Hydrate the haptics master toggle from the Drift settings row
   // (synced setting; defaults to on). HapticService is an in-memory
@@ -477,6 +477,7 @@ Future<void> _bootstrap() async {
       await getIt<StorageService>().isHapticsEnabled(),
     );
   });
+  await walkthrough;
 
   // NotificationService.initialize() is no longer called here — it
   // requests the OS notification permission as a side effect, and
@@ -489,9 +490,7 @@ Future<void> _bootstrap() async {
   // The Play in-app update check runs from Home after its first frame
   // (HomeScreen.initState), not here: see InAppUpdateService.
 
-  // Initialize ads (UMP consent + ATT + SDK). Fire-and-forget — the service
-  // is mobile-only, Pro-gated, and self-disables on web/desktop or for Pro.
-  unawaited(getIt<AdService>().initialize());
+  // Ads start from LoadingScreen, once Home is up.
 
   AppLogger.success('All critical services initialized');
 
@@ -526,6 +525,18 @@ Future<void> _bootstrap() async {
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
   _phases.end();
+}
+
+Future<void> _configureDependencies() async {
+  try {
+    await configureDependencies();
+  } catch (_) {
+    // A half-finished registration would make the retry's
+    // configureDependencies throw "already registered" before reaching
+    // the step that actually failed. Start the retry from empty.
+    await _resetDependencies();
+    rethrow;
+  }
 }
 
 /// Undoes a [configureDependencies] that threw partway, so the next attempt
@@ -687,6 +698,12 @@ class _CosmoStrikeAppState extends State<CosmoStrikeApp>
       unawaited(TelemetryService.instance.noteBackground());
     }
 
+    // Swiping the app away from Recents kills it after `inactive`, before
+    // `paused` ever arrives: upload what the session holds now.
+    if (state == AppLifecycleState.inactive) {
+      TelemetryService.instance.noteInactive();
+    }
+
     // When app goes to background, attempt to sync pending data
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
@@ -702,6 +719,9 @@ class _CosmoStrikeAppState extends State<CosmoStrikeApp>
       // don't wait on connectivity or a successful backend round-trip.
       await getIt<PremiumCubit>().recheckLocalExpiry();
       await AuthService().ensureBackendAuthentication();
+      // A launch that started offline still owes its profile load, which is
+      // what arms sync. No-op otherwise.
+      await UnifiedUserService().retryPendingBackendLoad();
       // Retry any pending offline purchases
       await PurchaseService().retryPendingVerifications();
       // Sync premium entitlements (catches subscription renewals/cancellations)

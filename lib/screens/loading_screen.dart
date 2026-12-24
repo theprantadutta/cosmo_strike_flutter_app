@@ -9,7 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cosmo_strike_flutter_app/router/routes.dart';
 import 'package:cosmo_strike_flutter_app/utils/privacy_policy.dart';
 import 'package:cosmo_strike_flutter_app/services/achievement_service.dart';
-import 'package:cosmo_strike_flutter_app/services/audio_service.dart';
+import 'package:cosmo_strike_flutter_app/services/ads/ad_service.dart';
 import 'package:cosmo_strike_flutter_app/services/connectivity_service.dart';
 import 'package:cosmo_strike_flutter_app/services/data_sync_service.dart';
 import 'package:cosmo_strike_flutter_app/services/preferences_service.dart';
@@ -222,34 +222,16 @@ class _LoadingScreenState extends State<LoadingScreen>
         orElse: () {},
       );
 
-      // Step 4b + 5: Drain the outgoing sync queue AND fetch fresh data
-      // concurrently. Previously the drain ran sequentially before the
-      // preload, adding its full duration to the loading screen even
-      // though the two operations don't depend on each other (drain is
-      // POST-to-server, preload is GET-from-server).
+      // Step 5: On-device data only. The sync drain and every network list run
+      // behind Home: nothing on Home needs them (see AppDataCache.preloadAll).
       await _updateProgress(0.60, 'Loading mission data…', 'Campaign, Cups, Directives');
-      await Future.wait([
-        _boundedStep<void>(
-          'preload',
-          _preloadAllDataConcurrently(),
-          _networkStepTimeout,
-          orElse: () {},
-        ),
-        _boundedStep<void>(
-          'sync_drain',
-          _drainSyncQueue(),
-          _networkStepTimeout,
-          orElse: () {},
-        ),
-      ]);
-
-      // Step 6: Initialize Audio System
-      await _updateProgress(
-        0.90,
-        'Arming audio…',
-        'Loading weapons and engine sounds',
+      unawaited(_drainSyncQueue());
+      await _boundedStep<void>(
+        'preload',
+        _preloadAllDataConcurrently(),
+        _networkStepTimeout,
+        orElse: () {},
       );
-      await _initializeAudio();
 
       // Step 8: Check for first-time user
       await _updateProgress(0.98, 'Pre-flight checks…', 'Nearly cleared');
@@ -333,9 +315,6 @@ class _LoadingScreenState extends State<LoadingScreen>
         'Cleared for launch',
         'Welcome back, pilot',
       );
-      await Future.delayed(
-        const Duration(milliseconds: 50),
-      ); // Reduced from 100ms
 
       // Navigation to Home Screen with smooth transition (returning users)
       _leaveLoadingScreen(AppRoutes.home, reason: 'init complete');
@@ -464,18 +443,6 @@ class _LoadingScreenState extends State<LoadingScreen>
     }
   }
 
-  Future<void> _initializeAudio() async {
-    try {
-      AppLogger.audio('Verifying audio service');
-      // Audio already initialized in main() with sounds pre-loaded
-      // Just access the singleton to verify it exists
-      AudioService();
-      AppLogger.success('Audio service verified - sounds pre-loaded and ready');
-    } catch (e) {
-      AppLogger.audio('Audio system verification warning', e);
-    }
-  }
-
   /// Fast, local-only initialization of DataSyncService. Must run before
   /// _preloadAllDataConcurrently because preload paths call into the sync
   /// service for cloud reads. This is just Drift bootstrap + connectivity
@@ -535,6 +502,13 @@ class _LoadingScreenState extends State<LoadingScreen>
     FlutterNativeSplash.remove();
     // Warm the Hangar loadout so the first run applies it.
     unawaited(HangarService.instance.load());
+    // Ads (UMP consent + ATT + SDK) start once Home has drawn and the native
+    // launch animation (LaunchOverlay, up to ~0.8 s) is over: the SDK's
+    // WebView work runs on the main thread and would make both stutter.
+    Future.delayed(
+      const Duration(milliseconds: 1100),
+      () => unawaited(getIt<AdService>().initialize()),
+    );
   }
 
   Future<void> _updateProgress(

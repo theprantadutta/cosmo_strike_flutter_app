@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.net.Uri
 import android.os.Bundle
 import java.util.zip.ZipFile
@@ -43,6 +44,17 @@ object IncompleteInstall {
         }
         checked = missing
         return missing
+    }
+
+    /**
+     * True when the per-density split is missing: the launch drawable can't be
+     * resolved and FlutterActivity crashes with Resources.NotFoundException.
+     */
+    fun isMissingResources(context: Context): Boolean = try {
+        context.getDrawable(R.drawable.launch_background)
+        false
+    } catch (e: Resources.NotFoundException) {
+        true
     }
 
     private fun engineInAnyApk(context: Context): Boolean {

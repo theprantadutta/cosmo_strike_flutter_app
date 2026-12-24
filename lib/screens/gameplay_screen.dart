@@ -1045,15 +1045,21 @@ class _GameplayScreenState extends State<GameplayScreen>
   /// the run was launched from).
   void _openDirectivesFromGameOver() {
     unawaited(GetIt.I<AnalyticsFacade>().trackNextGoalTapped(kind: 'directive'));
-    _exitWithInterstitial(
+    _exitWithoutAd(
       () => context.pushReplacement(AppRoutes.dailyChallenges),
     );
   }
 
-  /// Leave the game-over screen through the (frequency-capped)
-  /// interstitial: every 3rd game with a 3-minute minimum gap, never in
-  /// the first session, never for Pro — all enforced inside AdService.
-  /// The navigation always runs, ad or no ad.
+  /// Leave game over for Home, the campaign map or Directives: no ad on the
+  /// way out. The skipped ad comes before the next Fly again instead.
+  void _exitWithoutAd(VoidCallback navigate) {
+    unawaited(GetIt.I<AdService>().countGameWithoutAd());
+    navigate();
+  }
+
+  /// Fly again through the (frequency-capped) interstitial: every 3rd game
+  /// with a 3-minute minimum gap, never in the first session, never for Pro,
+  /// all enforced inside AdService. The navigation always runs, ad or no ad.
   void _exitWithInterstitial(VoidCallback navigate) {
     GetIt.I<AdService>().maybeShowInterstitialOnGameOver().whenComplete(() {
       if (mounted) navigate();
@@ -1383,17 +1389,22 @@ class _GameplayScreenState extends State<GameplayScreen>
                         final coinsEnough =
                             context.read<CoinsCubit>().state.balance.total >=
                             200;
-                        return _ReviveOverlay(
-                          isPremium: isPremium,
-                          adReady: GetIt.I<AdService>().isRewardedReady,
-                          level: _game.levelIndex,
-                          score: _game.scoreNotifier.value,
-                          wave: _game.wave,
-                          onWatchAd: _reviveWithAd,
-                          onFreeRevive: _reviveFree,
-                          onSpendCoins: _reviveWithCoins,
-                          coinsEnough: coinsEnough,
-                          onGiveUp: _game.declineRevive,
+                        // Rebuilds when the ad finishes loading, so "loading"
+                        // turns into a working button during the countdown.
+                        return ListenableBuilder(
+                          listenable: GetIt.I<AdService>().rewardedReadiness,
+                          builder: (context, _) => _ReviveOverlay(
+                            isPremium: isPremium,
+                            adReady: GetIt.I<AdService>().isRewardedReady,
+                            level: _game.levelIndex,
+                            score: _game.scoreNotifier.value,
+                            wave: _game.wave,
+                            onWatchAd: _reviveWithAd,
+                            onFreeRevive: _reviveFree,
+                            onSpendCoins: _reviveWithCoins,
+                            coinsEnough: coinsEnough,
+                            onGiveUp: _game.declineRevive,
+                          ),
                         );
                       case GamePhase.gameOver:
                         final r = _lastResult;
@@ -1439,7 +1450,7 @@ class _GameplayScreenState extends State<GameplayScreen>
                               ? retry
                               : () => _exitWithInterstitial(retry),
                           quickRetry: onboarding,
-                          onExit: () => _exitWithInterstitial(
+                          onExit: () => _exitWithoutAd(
                             () => victory
                                 ? context.go(AppRoutes.levelSelect)
                                 : context.go(AppRoutes.home),

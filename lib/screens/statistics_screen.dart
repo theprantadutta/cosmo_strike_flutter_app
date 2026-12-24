@@ -43,7 +43,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
   }
   Map<String, dynamic> get _performanceTrends => _appCache.performanceTrends ?? {};
   Map<String, dynamic> get _playPatterns => _appCache.playPatterns ?? {};
-  bool get _isLoading => !_appCache.isFullyLoaded;
+  bool get _isLoading => !_appCache.isLocalDataLoaded;
 
   @override
   Widget build(BuildContext context) {

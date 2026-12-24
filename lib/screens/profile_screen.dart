@@ -55,7 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return v is num ? formatThousands(v.round()) : '${v ?? 0}';
   }
   List<Achievement> get _recentAchievements => _appCache.recentAchievements ?? [];
-  bool get _isLoading => !_appCache.isFullyLoaded;
+  bool get _isLoading => !_appCache.isLocalDataLoaded;
 
   @override
   Widget build(BuildContext context) {

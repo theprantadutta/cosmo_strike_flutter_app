@@ -81,7 +81,7 @@ class DailyChallengesNotifier extends StateNotifier<DailyChallengesState> {
     _service.addListener(_serviceListener!);
 
     // Check cache first - use preloaded data if available
-    if (_appCache.isFullyLoaded &&
+    if (_appCache.isLocalDataLoaded &&
         _appCache.dailyChallenges != null &&
         _appCache.dailyChallenges!.isNotEmpty) {
       // Use cached data immediately - no loading state!

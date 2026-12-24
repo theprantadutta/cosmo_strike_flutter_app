@@ -92,9 +92,15 @@ class DailyBonusPopup extends StatefulWidget {
   final bool isLoading;
 
   /// Optional "claim + watch ad to double" action. When non-null a secondary
-  /// button is shown. The caller (home) only supplies this when ads are
-  /// available and the user isn't Pro, so the popup stays ad-agnostic.
+  /// button is shown. The caller (home) only supplies this when the player can
+  /// see ads, so the popup stays ad-agnostic.
   final Future<void> Function()? onClaimDoubled;
+
+  /// Whether [onClaimDoubled] can run now, re-read when [doubleReadiness]
+  /// fires. The button is there from the start and only turns on, so nothing
+  /// moves under a finger when the ad arrives.
+  final bool Function()? canDouble;
+  final Listenable? doubleReadiness;
 
   const DailyBonusPopup({
     super.key,
@@ -104,6 +110,8 @@ class DailyBonusPopup extends StatefulWidget {
     required this.onClose,
     this.isLoading = false,
     this.onClaimDoubled,
+    this.canDouble,
+    this.doubleReadiness,
   });
 
   /// Show the daily bonus popup as a dialog
@@ -115,6 +123,8 @@ class DailyBonusPopup extends StatefulWidget {
     required DailyBonusStatus status,
     required Future<bool> Function() onClaim,
     Future<void> Function()? onClaimDoubled,
+    bool Function()? canDouble,
+    Listenable? doubleReadiness,
   }) async {
     await showCsDialog<void>(
       context,
@@ -144,6 +154,8 @@ class DailyBonusPopup extends StatefulWidget {
                   await onClaimDoubled();
                   close();
                 },
+          canDouble: canDouble,
+          doubleReadiness: doubleReadiness,
           onClose: close,
         );
       },
@@ -152,6 +164,14 @@ class DailyBonusPopup extends StatefulWidget {
 
   @override
   State<DailyBonusPopup> createState() => _DailyBonusPopupState();
+}
+
+class _NeverChanges implements Listenable {
+  const _NeverChanges();
+  @override
+  void addListener(VoidCallback listener) {}
+  @override
+  void removeListener(VoidCallback listener) {}
 }
 
 class _DailyBonusPopupState extends State<DailyBonusPopup> {
@@ -271,10 +291,15 @@ class _DailyBonusPopupState extends State<DailyBonusPopup> {
       actions: status.canClaim
           ? [
               if (widget.onClaimDoubled != null)
-                CsButton.secondary(
-                  label: 'Double it · watch ad',
-                  icon: Symbols.play_circle_rounded,
-                  onPressed: busy ? null : _handleClaimDoubled,
+                ListenableBuilder(
+                  listenable: widget.doubleReadiness ?? const _NeverChanges(),
+                  builder: (context, _) => CsButton.secondary(
+                    label: 'Double it · watch ad',
+                    icon: Symbols.play_circle_rounded,
+                    onPressed: busy || !(widget.canDouble?.call() ?? true)
+                        ? null
+                        : _handleClaimDoubled,
+                  ),
                 ),
               CsButton.primary(
                 label: 'Collect drop',
