@@ -50,7 +50,7 @@ SLIDES = [
     ("Daily directives", "Clear all 3.", "Keep the streak.", "#B88A2E", "06_directives", "06_directives"),
     ("Ships & upgrades", "Build your", "perfect ship.", "#B88A2E", "07_hangar", "07_hangar"),
     ("Liveries & exhausts", "Make it", "yours.", "#C2662E", "08_armory_liveries", "08_armory_liveries"),
-    ("4 sectors · 12 levels", "Conquer the", "campaign.", "#3E5BC7", "09_campaign", "09_campaign"),
+    ("20+ levels", "Conquer the", "campaign.", "#3E5BC7", "09_campaign", "09_campaign"),
     ("Sector Cups", "Win the", "Sector Cups.", "#1F8A8A", "10_sector_cups", "10_sector_cups"),
     ("Frontline seasons", "Push the", "Frontline.", "#9B3FC4", "11_frontline", "11_frontline"),
 ]
