@@ -18,7 +18,7 @@ Arcade space shooter: graze bullets, chain kills, topple bosses. Plays offline.
 Cosmo Strike is an arcade space shooter built around one idea: fly close, chain hard and never stop firing. A landscape shoot 'em up with handcrafted levels, telegraphed boss fights and a daily run you can master.
 
 A HANDCRAFTED CAMPAIGN
-12 choreographed levels across 4 alien biomes. Enemy formations sweep in on scripted paths, terrain corridors squeeze shut around you, and every level ends in a multi-phase boss fight where each attack is telegraphed before it lands.
+Over 20 choreographed levels across a chain of alien biomes. Later biomes download free as you advance, then play offline. Enemy formations sweep in on scripted paths, terrain corridors squeeze shut around you, and every level ends in a multi-phase boss fight where each attack is telegraphed before it lands.
 
 CLOSE-RANGE COMBAT
 • Kill chains drive a ×1–×4 score multiplier
@@ -48,6 +48,10 @@ Fully playable offline, smooth 60 FPS on everyday phones and tablets. Progress s
 Free to play, with optional in-app purchases and an optional Strike Command subscription (monthly or annual): no ads, every Livery, Exhaust and Sector, 1.5× credits and the Frontline Command lane. Subscriptions renew automatically unless cancelled, and can be managed in Google Play.
 
 Lock in, pilot. The stars are waiting.
+
+**Level count:** say "over 20 levels", never the exact number, so a new level
+pack does not mean editing nine languages. Raise it to the next round number
+(40, 60...) once that many are live.
 
 ## Screenshots
 Rendered by `tools/marketing/render_marketing.py` from raw captures in

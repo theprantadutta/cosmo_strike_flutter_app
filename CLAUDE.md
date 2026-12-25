@@ -136,6 +136,13 @@ word lists from Snake Classic.
   sign-out). A session = launch, or resume after ≥ 30 min in the background.
   Flushes on launch, background and reconnect; 400 drops, 413/429/5xx/
   network retry with backoff. Never blocks the UI.
+- **Are players running out of levels?** Check at the start of every Cosmo
+  session, and before planning new levels: in the API repo run
+  `dotnet run retention-query.cs` and read "how far players get" (real installs
+  only, guests included). `max_level` is the highest level *reached* on a day,
+  not cleared. Tell the owner how many played, the furthest level, and who is
+  within 7 levels of the end. Rule: no packs past level 24 unless someone passes
+  level 20. Baseline 2026-12-25: 30 installs, 9 played, furthest level 4.
 - **Ratings:** `ReviewService.maybeAskForReview(trigger)` is the only
   automatic prompt, fired by `RunSession` at a level clear (or a new best
   reached at a level clear) and at a campaign victory that isn't a new best.
@@ -334,11 +341,62 @@ labels or screenshots, update those pages too: they only make claims the
 app really backs. The backend must be redeployed on the VPS for page
 changes to go live.
 
-### macOS: first iOS build after 3.5.0 (Nov 2026)
-Android shipped 3.4.0 / 3.5.0 from Windows; iOS hasn't been built since.
-- **Pods:** 3.4.0 added `gma_mediation_unity` + `gma_mediation_liftoffmonetize`
+### macOS: START HERE for the next iOS release (updated 2026-12-25)
+Android is live on 3.7.3 (32). The App Store version is still 3.7.0, so iOS
+players are missing 3.7.1-3.7.3: the ship-and-sun icon, animated splash, faster
+startup, levels 13-24 with a sky per level, rebuilt boss lasers and rams, hit
+feedback and the fly-in after losing a ship. All of it is shared Dart code
+except the splash, but **none of it has been run on an iPhone or iPad yet**.
+
+1. **Pull both repos** (this one and `cosmo-strike-dotnet-api`). These files are
+   git-ignored, so copy them from another machine if missing: `.env`,
+   `lib/firebase_options.dart`, `ios/Runner/GoogleService-Info.plist`
+   (see `IOS_FIREBASE_SETUP.md`).
+2. **Dependencies:** iOS uses Swift Package Manager; there is no Podfile, so no
+   `pod install`. Run `flutter pub get`, and commit `Package.resolved` if the
+   build changes it.
+3. **Check:** `flutter analyze` ("No issues found!") and `flutter test`.
+4. **Splash first**, it has never been compiled: see "check the animated
+   splash" below.
+5. **Test on an iPhone and an iPad:**
+   - Levels 13+ download from `https://cosmostrike.pranta.dev/public/level-packs/`
+     once the player is within 7 levels of them (so from level 6). Check they
+     appear on the campaign screen, still play in airplane mode afterwards,
+     and that levels 1-12 are fine with no network at all.
+   - Boss lasers, rams, the hit flash, losing a ship and the next one flying in.
+   - Smoothness, with the autopilot build (see "Profiling / demo mode").
+     Never ship that build.
+   - Mark each device as a test device (version chip x7) so it stays out of
+     the player numbers.
+6. **Version:** `pubspec.yaml` is shared with Android. Reuse 3.7.3+32 if that
+   build number is unused on App Store Connect, otherwise bump the build.
+7. **Build:** `flutter build ipa --release
+   --export-options-plist=ios/ExportOptions.plist` (manual signing: needs the
+   "Apple Distribution" certificate and the "Cosmo Strike" profile). The owner
+   uploads, or OKs the upload.
+8. **App Store Connect:** URLs as above, then the listing + screenshots section
+   below. What's New = the 3.7.3 changes listed above. Ask the owner before
+   submitting for review.
+9. **When iOS is live:**
+   - In the API repo's `wwwroot/marketing.html`, delete the "On iPhone the
+     campaign currently has the first 12 levels" line and change "20+ levels on
+     Android" to "20+ levels". The owner redeploys the API.
+   - Change the "4 sectors · 12 levels" slide in
+     `tools/marketing/render_marketing.py` to "20+ levels" and re-render
+     (do this before uploading the new screenshots).
+   - Update this section.
+
+**Owner's rules that aren't in the code:** never create git tags; commit or push
+only when asked; never link AdMob to Google Ads; ask before sending anything for
+review; in store text say "over 20 levels", never the exact count; no level
+packs past 24 unless real players pass level 20 (see "Are players running out of
+levels?").
+
+### macOS: iOS notes from 3.4.0-3.7.0 (Nov 2026)
+Check App Store Connect for what is already done before repeating a step.
+- **Ad adapters:** 3.4.0 added `gma_mediation_unity` + `gma_mediation_liftoffmonetize`
   (Unity Ads / Liftoff bidding, already mapped in AdMob's iOS mediation
-  groups). Run `cd ios && pod install --repo-update` before building.
+  groups). Swift Package Manager pulls them in.
   The 171 SKAdNetwork IDs they need are already in `ios/Runner/Info.plist`.
 - **60 FPS cap:** `CADisableMinimumFrameDurationOnPhone` is now `false` on
   purpose, so iPhones run at 60 Hz (the game is tuned and profiled at 60 only;
@@ -393,7 +451,7 @@ Reduce Motion gives a plain fade.
 Google Play got a refreshed listing on 2026-11-23 (in review then). The App
 Store still shows the Nov 13 iOS shots: old 10-item text nav on Home, old HUD,
 no Directives / level-clear shots. Mirror Play on the Mac:
-1. **Build + install 3.7.0 (29)+** on the iOS simulators (iPhone 6.9" and
+1. **Build + install 3.7.3 (32)+** on the iOS simulators (iPhone 6.9" and
    iPad 13"). Use an account with progress (Best/credits/levels) for the menu
    screens, not a fresh guest.
 2. **Capture raws** into `iphone_screenshots/` and `ipad_screenshots/` using the

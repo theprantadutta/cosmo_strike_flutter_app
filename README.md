@@ -3,7 +3,7 @@
 
   # Cosmo Strike
 
-  **A neon space shoot-'em-up: a choreographed 12-level campaign for mobile.**
+  **A neon space shoot-'em-up: a choreographed 24-level campaign for mobile.**
 
   Built with Flutter + [Flame](https://flame-engine.org), dressed in the
   "Prism Noir" design system. Landscape-only, fully playable offline.
@@ -13,8 +13,8 @@
 
 ## What is it
 
-Cosmo Strike is a horizontal shmup: pilot a starfighter through a **12-level
-choreographed campaign** across four alien biomes, chaining combos, grazing
+Cosmo Strike is a horizontal shmup: pilot a starfighter through a **24-level
+choreographed campaign** across eight alien biomes, chaining combos, grazing
 bullets to charge **Overdrive**, drafting upgrades between levels and downing
 multi-phase bosses. Game modes (Classic, Zen, Time Attack, Survival, Onslaught,
 and more) layer on top as modifiers. It ships with a full live-service layer:
@@ -75,7 +75,8 @@ screen. All feel numbers live in `lib/game/tuning.dart`.
 
 - **Choreographed levels**: each level is a `LevelScript` timeline
   (formations, drops, telegraphed set-pieces, boss events) with relative delays
-  and barrier events that wait for a clear field. 12 levels across 4 biomes.
+  and barrier events that wait for a clear field. 24 levels across
+  8 biomes: 1-12 are built in, 13+ download as level packs from the API.
 - **Formations**: 9 spawn shapes (stream, v-wedge, serpentine, pincer,
   wall-with-gap, column-dive, ambush-rear, ring-spinner, escort-convoy); wiping
   one fast pays a bonus and drops an orb.
