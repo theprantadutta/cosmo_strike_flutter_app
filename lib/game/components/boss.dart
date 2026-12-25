@@ -9,10 +9,13 @@ import '../cosmo_palette.dart';
 import '../cosmo_strike_game.dart';
 import '../game_audio.dart';
 import '../levels/level_def.dart';
+import 'bosses/boss_attacks.dart';
 import 'bosses/boss_brain.dart';
 import 'bosses/boss_pod.dart';
 import 'formation_unit.dart';
+import 'fx.dart';
 import 'player_ship.dart';
+import 'telegraph.dart';
 
 /// End-of-level boss: a thin shell (hp, hitbox, render, HUD, contact
 /// damage) running its type's [BossBrain] through a readable state
@@ -37,7 +40,8 @@ class Boss extends PositionComponent
   final BossDef def;
   final int maxHp;
   late int hp = maxHp;
-  late final BossBrain brain = BossBrain.forType(def.type);
+  late final List<BossPhase> phases =
+      def.customPhases ?? BossBrain.forType(def.type).phases;
 
   // ---- state machine ----
   bool _entered = false;
@@ -58,10 +62,19 @@ class Boss extends PositionComponent
   /// to move — never while telegraph-frozen — so resuming never jumps.
   double _weavePhase = 0;
 
-  /// Hard cap on vertical travel: the boss GLIDES to wherever its
-  /// movement pattern wants it, so it can never teleport (after
-  /// telegraph freezes, dash returns, or phase movement switches).
-  static const double _maxVerticalSpeed = 160;
+  /// The hull has momentum: it speeds up, slows down and brakes before it
+  /// aims, whatever its pattern, phase or attack asks for. Never write
+  /// [position] in a way that skips this (test/boss_motion_test.dart flies
+  /// whole fights and fails on any jump).
+  final Vector2 _velocity = Vector2(-_entrySpeed, 0);
+  final Vector2 _lastPosition = Vector2.zero();
+  static const double _entrySpeed = 120;
+  static const double _maxVerticalSpeed = 170;
+  static const double _maxReturnSpeed = 520;
+
+  /// Before each windup the boss brakes to a stop over this long, inside the
+  /// idle gap, so attacks come no later than they used to.
+  static const double _brakeSeconds = 0.25;
 
   // ---- attack scratchpad (attacks are const + shared; their transient
   // state lives here) ----
@@ -74,14 +87,65 @@ class Boss extends PositionComponent
 
   final List<BossPod> pods = [];
 
+  // ---- pose, drawing only (attacks set it, it relaxes by itself) ----
+  /// 1 = nose left, -1 = turned round.
+  double facing = 1;
+
+  /// -1 squashed (coiled) .. 1 stretched (launched).
+  double stretch = 0;
+
+  /// 0..1 shaking under power.
+  double rumble = 0;
+
+  /// Leaves afterimages while true.
+  bool trailing = false;
+
+  static const int _echoes = 6;
+  static const double _echoLife = 0.26;
+  final List<Vector2> _echoAt = List.generate(_echoes, (_) => Vector2.zero());
+  final List<double> _echoAge = List.filled(_echoes, _echoLife);
+  int _echoNext = 0;
+  double _echoClock = 0;
+  final Paint _echoPaint = Paint()
+    ..colorFilter = ColorFilter.mode(
+        CosmoPalette.pink.withValues(alpha: 0.75), BlendMode.srcATop);
+  final Paint _streak = Paint()..strokeCap = StrokeCap.round;
+  final Paint _bow = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round;
+
+  void _updatePose(double dt) {
+    if (_current == null) {
+      final k = math.min(1.0, dt * 9);
+      facing += (1 - facing) * k;
+      stretch -= stretch * k;
+      rumble -= rumble * k;
+      trailing = false;
+    }
+    for (var i = 0; i < _echoes; i++) {
+      _echoAge[i] += dt;
+    }
+    if (!trailing) return;
+    _echoClock += dt;
+    if (_echoClock < 0.04) return;
+    _echoClock = 0;
+    _echoAt[_echoNext].setFrom(position);
+    _echoAge[_echoNext] = 0;
+    _echoNext = (_echoNext + 1) % _echoes;
+  }
+
   late final double _stationX = game.size.x * 0.78;
   // The centre of the vertical weave. Mutable: later levels relocate it
   // between attacks (see _scheduleNext) so the boss doesn't fire from a
   // predictable height.
   late double _baseY = game.size.y / 2;
-  late final Sprite _sprite = Sprite(Flame.images.fromCache(def.type.asset));
+  late final Sprite _sprite = Sprite(Flame.images.fromCache(def.asset));
 
-  BossPhase get phase => brain.phases[_phaseIndex];
+  /// Seconds the boss has lived in its own time (hit-stops and slow-mo
+  /// stretch it), for measuring its motion.
+  double get age => _age;
+
+  BossPhase get phase => phases[_phaseIndex];
   bool get shieldedByPods => phase.invulnerableWhilePods && pods.isNotEmpty;
 
   /// The boss's firing point — the front-centre of the hull (it faces and
@@ -106,9 +170,10 @@ class Boss extends PositionComponent
     _age += dt;
     if (_phaseFlash > 0) _phaseFlash -= dt;
     if (_shieldPopupCd > 0) _shieldPopupCd -= dt;
+    _updatePose(dt);
 
     if (!_entered) {
-      position.x -= 120 * dt;
+      position.x -= _entrySpeed * dt;
       if (position.x <= _stationX) {
         _entered = true;
         _enterPhase(0, initial: true);
@@ -127,7 +192,14 @@ class Boss extends PositionComponent
         _executing && !(_current?.controlsMovement ?? false);
     final frozen =
         _telegraphLeft > 0 || firingSustained; // hold still: winding up OR firing
-    if (!movementOwned && !frozen) _updateMovement(dt);
+    final braking = game.mode.enemiesFire &&
+        _idleTimer <= _brakeSeconds &&
+        (position.x - _stationX).abs() < 8;
+    if (movementOwned || _telegraphLeft > 0) {
+      _lastPosition.setFrom(position);
+    } else if (!frozen) {
+      _updateMovement(dt, braking: braking);
+    }
 
     // Zen mode: the boss doesn't attack — it's a moving obstacle.
     if (!game.mode.enemiesFire) return;
@@ -135,6 +207,7 @@ class Boss extends PositionComponent
     if (_executing) {
       execClock += dt;
       final busy = _current!.updateExecution(this, game, dt);
+      if (movementOwned) _trackVelocity(dt);
       if (!busy) {
         _executing = false;
         _current = null;
@@ -145,8 +218,11 @@ class Boss extends PositionComponent
 
     if (_telegraphLeft > 0) {
       _telegraphLeft -= dt;
+      final attack = _current!;
+      attack.updateTelegraph(
+          this, game, attack.telegraphSeconds - math.max(0, _telegraphLeft));
+      _trackVelocity(dt);
       if (_telegraphLeft <= 0) {
-        final attack = _current!;
         execClock = 0;
         attack.execute(this, game);
         if (attack.sustained) {
@@ -160,10 +236,32 @@ class Boss extends PositionComponent
     }
 
     _idleTimer -= dt;
-    if (_idleTimer <= 0) _startNextAttack();
+    // Stopped and back at its station first: a windup freezes the hull.
+    if (_idleTimer <= 0 && braking && _velocity.length < 8) {
+      _startNextAttack();
+    }
   }
 
-  void _updateMovement(double dt) {
+  /// Keeps the momentum of moves an attack drives itself, so a phase flip in
+  /// the middle of one carries on from there.
+  void _trackVelocity(double dt) {
+    if (dt <= 0) return;
+    _velocity
+      ..setFrom(position)
+      ..sub(_lastPosition)
+      ..scale(1 / dt);
+  }
+
+  void _updateMovement(double dt, {required bool braking}) {
+    if (dt <= 0) return;
+    position.x = _glide(
+        position.x, _stationX, _velocity, 0, dt, _maxReturnSpeed, 0.7);
+    if (braking) {
+      _velocity.y *= math.exp(-14 * dt);
+      position.y += _velocity.y * dt;
+      return;
+    }
+
     final halfH = size.y / 2;
     final top = game.playfieldTop + halfH;
     final bottom = game.playfieldBottom - halfH;
@@ -181,15 +279,23 @@ class Boss extends PositionComponent
         targetY =
             (_baseY + math.sin(_weavePhase) * amplitude).clamp(top, bottom);
     }
-    // Glide, never snap: cap the vertical step so the hull always
-    // travels through space the player can read.
-    final maxStep = _maxVerticalSpeed * dt;
-    position.y +=
-        (targetY - position.y).clamp(-maxStep, maxStep).toDouble();
-    // Drift back to station after dashes.
-    if ((position.x - _stationX).abs() > 2) {
-      position.x += (_stationX - position.x) * math.min(1, dt * 2);
-    }
+    position.y = _glide(
+        position.y, targetY, _velocity, 1, dt, _maxVerticalSpeed, 0.35);
+  }
+
+  /// Critically damped spring toward [target] on one [axis] of [velocity]:
+  /// eases in and out, keeps momentum, never overshoots from rest.
+  static double _glide(double current, double target, Vector2 velocity,
+      int axis, double dt, double maxSpeed, double smoothTime) {
+    final omega = 2 / smoothTime;
+    final x = omega * dt;
+    final decay = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+    final maxChange = maxSpeed * smoothTime;
+    final change = (current - target).clamp(-maxChange, maxChange).toDouble();
+    final v = velocity[axis];
+    final step = (v + omega * change) * dt;
+    velocity[axis] = (v - omega * step) * decay;
+    return current - change + (change + step) * decay;
   }
 
   void _startNextAttack() {
@@ -208,6 +314,13 @@ class Boss extends PositionComponent
       attack = attacks[_attackCursor % attacks.length];
       _attackCursor++;
     }
+    startAttack(attack);
+  }
+
+  /// At its station, between two attacks.
+  bool get ready => _entered && _current == null && _velocity.length < 8;
+
+  void startAttack(BossAttack attack) {
     _lastAttack = attack;
     _current = attack;
     _telegraphLeft = attack.telegraphSeconds;
@@ -252,6 +365,7 @@ class Boss extends PositionComponent
     _idleTimer = initial ? 1.2 : 1.0; // post-flip grace
 
     if (!initial) {
+      _clearAttackFx();
       // Pattern switches never cheap-shot: clear in-flight boss bullets,
       // punctuate with flash + freeze + shake.
       game.pools.clearBossBullets();
@@ -270,10 +384,26 @@ class Boss extends PositionComponent
         orbitIndex: i,
         orbitCount: phase.podCount,
         hp: (maxHp * 0.1).clamp(6, 40).round(),
-        isShieldGenerator: def.type == BossType.warMachine,
+        isShieldGenerator: def.podsAreShields,
       );
       pods.add(pod);
       game.add(pod);
+    }
+  }
+
+  /// A cancelled attack takes its warnings and beams with it: they are drawn
+  /// from where the boss was, and it is about to move on.
+  void _clearAttackFx() {
+    for (final c in game.children.toList()) {
+      if (c is RowBandMarker ||
+          c is AimLineMarker ||
+          c is SafeGapMarker ||
+          c is LandingRingMarker ||
+          c is BossBeam) {
+        c.removeFromParent();
+      } else if (c is LaserEmitter) {
+        c.dismiss();
+      }
     }
   }
 
@@ -300,9 +430,12 @@ class Boss extends PositionComponent
     game.bossHealthNotifier.value = (hp / maxHp).clamp(0, 1).toDouble();
     if (hp <= 0) {
       for (final pod in pods.toList()) {
+        game.add(explosionSmall(pod.position, scale: 1.2));
         pod.removeFromParent();
       }
-      game.onBossDefeated();
+      _clearAttackFx();
+      game.add(SpriteWreck(sprite: _sprite, at: position, size: size));
+      game.onBossDefeated(position.clone());
       removeFromParent();
       return;
     }
@@ -312,8 +445,8 @@ class Boss extends PositionComponent
   void _maybeAdvancePhase() {
     final frac = hp / maxHp;
     var target = _phaseIndex;
-    while (target < brain.phases.length - 1 &&
-        frac <= brain.phases[target].untilHpFrac) {
+    while (target < phases.length - 1 &&
+        frac <= phases[target].untilHpFrac) {
       target++;
     }
     if (target != _phaseIndex) _enterPhase(target);
@@ -341,7 +474,54 @@ class Boss extends PositionComponent
       );
       paint = _fxPaint;
     }
+    for (var i = 0; i < _echoes; i++) {
+      final left = 1 - _echoAge[i] / _echoLife;
+      if (left <= 0) continue;
+      _echoPaint.color = Color.fromRGBO(255, 255, 255, 0.4 * left);
+      _sprite.render(canvas,
+          position: _echoAt[i] - position + size / 2,
+          size: size,
+          anchor: Anchor.center,
+          overridePaint: _echoPaint);
+    }
+
+    final w = size.x, h = size.y;
+    canvas.save();
+    canvas.translate(w / 2 + rumble * 1.8 * math.sin(_age * 71),
+        h / 2 + rumble * 1.8 * math.sin(_age * 93));
+    final side = facing.abs() < 0.12 ? (facing < 0 ? -0.12 : 0.12) : facing;
+    canvas.scale(side * (1 + 0.13 * stretch), 1 - 0.09 * stretch);
+    canvas.translate(-w / 2, -h / 2);
+    if (stretch > 0.05) _renderLaunch(canvas, stretch.clamp(0.0, 1.0));
     _sprite.render(canvas, size: size, overridePaint: paint);
+    canvas.restore();
+  }
+
+  /// Engine streaks behind the hull and a bow wave in front of it.
+  void _renderLaunch(Canvas canvas, double power) {
+    final w = size.x, h = size.y;
+    for (var i = 0; i < 7; i++) {
+      final y = h * (0.2 + 0.1 * i);
+      final len = w * power * (0.55 + 0.35 * math.sin(_age * 38 + i * 2.3));
+      _streak
+        ..strokeWidth = i.isEven ? 3 : 1.6
+        ..color = (i.isEven ? CosmoPalette.gold : CosmoPalette.pink)
+            .withValues(alpha: 0.75 * power);
+      canvas.drawLine(Offset(w * 0.86, y), Offset(w * 0.86 + len, y), _streak);
+    }
+    for (var i = 0; i < 2; i++) {
+      final r = h * (0.52 + 0.14 * i);
+      _bow
+        ..strokeWidth = 3 - i.toDouble()
+        ..color = CosmoPalette.ink.withValues(alpha: (0.7 - 0.35 * i) * power);
+      canvas.drawArc(
+          Rect.fromCenter(
+              center: Offset(w * 0.24 - i * 6, h / 2), width: r * 1.1, height: r * 2),
+          math.pi - 1.05,
+          2.1,
+          false,
+          _bow);
+    }
   }
 
   @override

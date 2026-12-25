@@ -105,7 +105,7 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
       case 0:
         return const [
           _Lead(
-            'Fight through a 12-level campaign across 4 alien biomes. '
+            'Fight through a growing campaign, sector after alien sector. '
             'Each level is a choreographed gauntlet of enemy waves and '
             'formations that ends in a boss fight — bring the boss down '
             'to clear the level and unlock the next.',

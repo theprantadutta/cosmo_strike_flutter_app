@@ -5,8 +5,10 @@ import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/painting.dart';
 
+import '../cosmo_palette.dart';
 import '../cosmo_strike_game.dart';
 import '../game_assets.dart';
+import 'fx.dart';
 import 'player_ship.dart';
 import '../tuning.dart';
 
@@ -58,6 +60,20 @@ enum PowerUpKind {
     ];
     return weighted[rng.nextInt(weighted.length)];
   }
+
+  /// Shown for a moment when collected.
+  String get label => switch (this) {
+        PowerUpKind.weapon => 'WEAPON UP',
+        PowerUpKind.shield => 'SHIELD',
+        PowerUpKind.life => '+1 SHIP',
+        PowerUpKind.bomb => 'BOMB',
+        PowerUpKind.x2 => 'SCORE ×2',
+        PowerUpKind.missiles => '+3 MISSILES',
+        PowerUpKind.speed => 'SPEED',
+        PowerUpKind.slowmo => 'SLOW TIME',
+        PowerUpKind.magnet => 'MAGNET',
+        PowerUpKind.ghost => 'GHOST',
+      };
 
   String get asset => switch (this) {
         PowerUpKind.weapon => GameAssets.powerupWeapon,
@@ -126,7 +142,7 @@ class PowerUp extends PositionComponent
   @override
   void render(Canvas canvas) {
     // Gentle pulse so orbs read as pickups, not projectiles.
-    final pulse = 1.0 + math.sin(_age * 5) * 0.08;
+    final pulse = (1.0 + math.sin(_age * 5) * 0.08) * popIn(_age, 0.3);
     final drawSize = size * pulse;
     _sprite.render(
       canvas,
@@ -138,7 +154,11 @@ class PowerUp extends PositionComponent
   @override
   void onCollisionStart(Set<Vector2> intersectionPoints, PositionComponent other) {
     super.onCollisionStart(intersectionPoints, other);
-    if (other is PlayerShip) {
+    if (other is PlayerShip && !other.down) {
+      game.add(ShockRing(position,
+          color: CosmoPalette.accent, from: 12, to: 40, life: 0.35));
+      game.pools.scorePopup(position + Vector2(8, -30), kind.label,
+          color: CosmoPalette.accent, duration: 0.9);
       game.applyPowerUp(kind);
       removeFromParent();
     }

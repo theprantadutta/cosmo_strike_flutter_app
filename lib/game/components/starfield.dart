@@ -32,6 +32,7 @@ class Starfield extends PositionComponent with HasGameReference<CosmoStrikeGame>
   Rect _washLeftRect = Rect.zero;
   Rect _washRightRect = Rect.zero;
   int _skinVersion = -1;
+  bool _tinted = false;
 
   /// Biome tint for the near star layer (far/mid stay neutral white).
   Color _tint = CosmoPalette.ink;
@@ -77,6 +78,10 @@ class Starfield extends PositionComponent with HasGameReference<CosmoStrikeGame>
     final right = Offset(w * 0.84, h * 0.5);
     _washLeftRect = Rect.fromCircle(center: left, radius: r);
     _washRightRect = Rect.fromCircle(center: right, radius: r);
+    // Each level brings its own sky (Backdrop); only a purchased Sector palette
+    // adds its tint. Full-screen layers are what slow phones pay for.
+    _tinted = CosmoPalette.accent != CosmoPalette.defaultAccent ||
+        CosmoPalette.secondary != CosmoPalette.defaultSecondary;
     _washLeft.shader = ui.Gradient.radial(left, r, [
       CosmoPalette.accent.withValues(alpha: 0.10),
       CosmoPalette.accent.withValues(alpha: 0.0),
@@ -99,12 +104,15 @@ class Starfield extends PositionComponent with HasGameReference<CosmoStrikeGame>
 
   @override
   void render(Canvas canvas) {
-    canvas.drawRect(_washLeftRect, _washLeft);
-    canvas.drawRect(_washRightRect, _washRight);
+    if (_tinted) {
+      canvas.drawRect(_washLeftRect, _washLeft);
+      canvas.drawRect(_washRightRect, _washRight);
+    }
     // Square tiles scaled to the field height, wrapped horizontally.
     final tile = size.y;
     if (tile <= 0) return;
-    for (var i = 0; i < 3; i++) {
+    // The far layer (0) is painted into the level's own sky (Backdrop).
+    for (var i = 1; i < 3; i++) {
       final img = _tiles[i];
       final src =
           Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());

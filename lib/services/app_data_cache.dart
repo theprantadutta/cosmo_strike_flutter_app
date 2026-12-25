@@ -5,6 +5,7 @@ import 'package:cosmo_strike_flutter_app/models/achievement.dart';
 import 'package:cosmo_strike_flutter_app/models/daily_challenge.dart';
 import 'package:cosmo_strike_flutter_app/models/tournament.dart';
 import 'package:cosmo_strike_flutter_app/models/user_profile.dart';
+import 'package:cosmo_strike_flutter_app/services/level_pack_service.dart';
 import 'package:cosmo_strike_flutter_app/services/achievement_service.dart';
 import 'package:cosmo_strike_flutter_app/services/daily_challenge_service.dart';
 import 'package:cosmo_strike_flutter_app/services/leaderboard_service.dart';
@@ -155,6 +156,7 @@ class AppDataCache extends ChangeNotifier {
   /// of them. Until this lands [isFullyLoaded] stays false, and those screens
   /// fetch on open.
   Future<void> _preloadNetworkGroup() async {
+    unawaited(getIt<LevelPackService>().sync());
     try {
       await Future.wait([
         _loadLeaderboards(),

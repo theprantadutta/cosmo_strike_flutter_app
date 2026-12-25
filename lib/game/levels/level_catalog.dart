@@ -123,21 +123,29 @@ abstract final class BiomeCatalog {
     'crystal': crystal,
   };
 
-  static BiomeDef byId(String id) => _byId[id] ?? asteroid;
+  /// Areas that arrived in level packs (see LevelPackService).
+  static final Map<String, BiomeDef> packs = {};
+
+  static BiomeDef byId(String id) => _byId[id] ?? packs[id] ?? asteroid;
 }
 
-/// The 12 campaign levels — 4 biomes x 3 levels, each a hand-authored
+/// The 12 built-in campaign levels — 4 biomes x 3 levels, each a hand-authored
 /// choreography following the intensity curve: STATEMENT (one readable
 /// formation introducing the level's idea) → ESCALATION → SET-PIECE
 /// (corridor squeeze / canyon chase / ambush) → BREATHER (+ guaranteed
 /// drop) → PRE-BOSS CLIMAX → BOSS. Each level teaches ONE new thing.
-/// Adding level 13+ = appending one LevelDef here (+ a name in
-/// CampaignCatalog.levelNames and a backend-safe stageId).
+/// Level 13+ come from the API as level packs: see tools/level_packs/.
 abstract final class LevelCatalog {
-  static int get count => levels.length;
+  static int get count => levels.length + packs.length;
 
-  static LevelDef byIndex(int index) =>
-      levels[(index - 1).clamp(0, levels.length - 1)];
+  /// Levels 13+ from downloaded level packs, in order and without holes.
+  /// Only ever appended to, so a running game can keep reading it.
+  static final List<LevelDef> packs = [];
+
+  static LevelDef byIndex(int index) {
+    final i = (index - 1).clamp(0, count - 1);
+    return i < levels.length ? levels[i] : packs[i - levels.length];
+  }
 
   static const List<LevelDef> levels = [
     // ===================== ASTEROID BELT (1-3) =====================

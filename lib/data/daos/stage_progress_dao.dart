@@ -37,6 +37,15 @@ class StageProgressDao extends DatabaseAccessor<AppDatabase>
   /// Highest unlocked level (the level-select default selection /
   /// "continue" target). Falls back to 1 on an unseeded table.
   Future<int> getFurthestUnlocked() async {
+    // A restored account can be ahead of the level packs on this device.
+    final reached = await furthestReached();
+    return reached > CampaignCatalog.totalLevels
+        ? CampaignCatalog.totalLevels
+        : reached;
+  }
+
+  /// Highest unlocked level, even if its pack isn't on this device yet.
+  Future<int> furthestReached() async {
     final rows = await (select(stageProgressTable)
           ..where((t) => t.unlocked.equals(true))
           ..orderBy([(t) => OrderingTerm.desc(t.stageId)])
@@ -62,6 +71,18 @@ class StageProgressDao extends DatabaseAccessor<AppDatabase>
         );
       }
     });
+  }
+
+  /// After a level pack arrives: rows for its levels, and its first level
+  /// opened if the one before it was already cleared.
+  Future<void> openNewLevels() async {
+    await seedDefaultsIfEmpty();
+    for (final row in await getAll()) {
+      if (row.cleared && row.stageId < CampaignCatalog.totalLevels) {
+        await _unlockStage(row.stageId + 1,
+            now: DateTime.now(), enqueueSync: true);
+      }
+    }
   }
 
   /// Merge one run's per-level results into the persistent bests, unlock
@@ -221,7 +242,7 @@ class StageProgressDao extends DatabaseAccessor<AppDatabase>
         final stageId = (row['stage_id'] as num?)?.toInt();
         if (stageId == null ||
             stageId < 1 ||
-            stageId > CampaignCatalog.totalLevels) {
+            stageId > CampaignCatalog.maxStageId) {
           continue;
         }
 

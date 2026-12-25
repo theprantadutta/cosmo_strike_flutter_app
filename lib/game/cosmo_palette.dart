@@ -20,6 +20,9 @@ class CosmoPalette {
   static const Color violet = Color(0xFFA78BFA);
   static const Color pink = Color(0xFFFF8AD8);
   static const Color gold = Color(0xFFFFD58A);
+
+  /// The player was hit or lost a ship. Hotter than [pink], which enemies wear.
+  static const Color danger = Color(0xFFFF4D6D);
   static const Color mint = Color(0xFF9BFFC8);
   static const List<Color> prism = [cyan, violet, pink, gold];
 

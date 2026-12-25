@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 import 'package:flame/sprite.dart';
+import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/painting.dart';
 
 import '../game_assets.dart';
@@ -107,3 +110,85 @@ SpriteAnimation loopAnimation(String sheet, int frames, {double fps = 12}) {
     ),
   );
 }
+
+/// A thin ring that grows and fades: impacts, a popped shield, a collected
+/// orb, the bomb. Two strokes a frame, no images.
+class ShockRing extends PositionComponent {
+  ShockRing(
+    Vector2 at, {
+    required this.color,
+    this.from = 10,
+    this.to = 60,
+    this.life = 0.4,
+    this.stroke = 3,
+  }) : super(position: at.clone(), priority: 49);
+
+  final Color color;
+  final double from;
+  final double to;
+  final double life;
+  final double stroke;
+  double _age = 0;
+  final Paint _paint = Paint()..style = PaintingStyle.stroke;
+
+  @override
+  void update(double dt) {
+    _age += dt;
+    if (_age >= life) removeFromParent();
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final t = (_age / life).clamp(0.0, 1.0);
+    final r = from + (to - from) * Curves.easeOutCubic.transform(t);
+    final fade = 1 - t;
+    _paint
+      ..strokeWidth = stroke * 3 * fade
+      ..color = color.withValues(alpha: 0.18 * fade);
+    canvas.drawCircle(Offset.zero, r, _paint);
+    _paint
+      ..strokeWidth = stroke * (0.35 + 0.65 * fade)
+      ..color = color.withValues(alpha: 0.9 * fade);
+    canvas.drawCircle(Offset.zero, r, _paint);
+  }
+}
+
+/// What is left of something big: its sprite sinks, tilts and fades instead of
+/// being gone in one frame.
+class SpriteWreck extends PositionComponent {
+  SpriteWreck({
+    required this.sprite,
+    required Vector2 at,
+    required Vector2 size,
+    this.life = 0.7,
+  }) : super(position: at.clone(), size: size, anchor: Anchor.center, priority: 8);
+
+  final Sprite sprite;
+  final double life;
+  double _age = 0;
+  final Paint _paint = Paint();
+
+  @override
+  void update(double dt) {
+    _age += dt;
+    position.y += 40 * dt * _age;
+    angle = 0.12 * math.min(1, _age / life);
+    if (_age >= life) removeFromParent();
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final t = (_age / life).clamp(0.0, 1.0);
+    // Glowing white, cooling down as it fades.
+    _paint
+      ..color = Color.fromRGBO(255, 255, 255, 1 - t)
+      ..colorFilter = ColorFilter.mode(
+          Color.fromRGBO(255, 255, 255, 0.8 * (1 - t)), BlendMode.srcATop);
+    sprite.render(canvas, size: size, overridePaint: _paint);
+  }
+}
+
+/// Eases 0 → 1 with a small overshoot over [seconds]: how things grow in.
+double popIn(double age, double seconds) => age >= seconds
+    ? 1
+    : Curves.easeOutBack.transform((age / seconds).clamp(0.0, 1.0));

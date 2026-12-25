@@ -210,8 +210,8 @@ CSS): `docs/redesign/AGENT_BRIEF.md` explains where it lives and the rules.
   `showCsToast` / `RewardToast`.
 
 ## Gameplay: choreographed sprite campaign
-The Flame game is a 12-level campaign (4 biomes × 3 levels) with modes as
-modifiers on top. Key pieces (all in `lib/game/`):
+The Flame game is a level campaign (areas of 3 levels; 12 built in, 13+
+downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
 - **Choreographed levels**: each level is a `LevelScript` timeline
   (`levels/level_script.dart`: FormationEvent / DropEvent / SetPieceEvent /
   TelegraphEvent / BossEvent, RELATIVE delays, barrier events wait for a
@@ -219,8 +219,16 @@ modifiers on top. Key pieces (all in `lib/game/`):
   (`levels/formation.dart` + `components/formation_unit.dart`) are the spawn
   unit — 9 shapes (stream/vWedge/serpentine/pincer/wallWithGap/columnDive/
   ambushRear/ringSpinner/escortConvoy); wiping one fast = bonus + orb.
-  The 12 scripts live in `levels/level_catalog.dart`; adding a level =
-  appending data + a name in `lib/utils/campaign_catalog.dart`.
+  Levels 1-12 live in `levels/level_catalog.dart`.
+- **Levels 13+ are level packs, not app code** (`levels/level_pack.dart` strict
+  reader, `services/level_pack_service.dart` download, built by
+  `tools/level_packs/`, see its README). One JSON per area with its art, served
+  by the API from `wwwroot/public/level-packs/`; fetched 7 levels ahead, kept on
+  the device, playable offline. Data only, never code (store policy). Ask
+  `CampaignCatalog.totalLevels` / `LevelCatalog.count` for the number of levels,
+  never write 12 or 24. Target 96 levels, but **none past 24 unless real
+  players pass level 20** (`retention-query.cs` in the API repo, report "how
+  far players get"). Deploy the API before an app release that expects packs.
 - **Game-time spawning**: ScriptRunner is a plain Component — never use
   `Future.delayed` for spawns (wall-clock ignores `pauseEngine()` and breaks
   pause/revive).
@@ -248,6 +256,31 @@ modifiers on top. Key pieces (all in `lib/game/`):
 - **Bosses** (`components/bosses/`): per-type multi-phase kits (BossBrain/
   BossPhase/BossAttack) — EVERY attack telegraphs and aim is captured at
   windup start; phase flips clear boss bullets + flash + hit-stop.
+  The hull has momentum (`Boss._glide`): never set its position in a way that
+  jumps. `test/boss_motion_test.dart` flies whole fights and fails on a jump;
+  autopilot builds log `[BOSS] ... worst N` / `JUMP` to logcat.
+- **Boss lasers and rams** (`bosses/boss_laser.dart`, `DashSweepAttack`): every
+  beam comes out of a `LaserEmitter` (the mouth, or a small gun the boss sends to
+  that row), never from empty space, and hurts only while it is wide.
+  `RowBandMarker` rails close in and arrows run the way the attack comes. The
+  attack's name pops over the boss.
+- **Nothing pops in or out** (owner, Dec 2026): a lost ship explodes, stays gone
+  `shipDownSeconds`, then the next one flies in (`PlayerShip.goDown/flyIn`);
+  hits show on the ship (flash, jolt, ring, hull bar), at the screen edge and in
+  the HUD, none of it tied to the shake setting. Cleared bullets fade
+  (`EnemyBullet.vanish`), HUD banners leave through `_FadeAway`. New things need
+  an entrance and an exit too. `test/hit_feedback_test.dart`; pictures:
+  `ATTACK_PREVIEW=<folder> flutter test test/attack_preview_test.dart`.
+- **Every level has its own sky** (`levels/backdrop_def.dart` data,
+  `components/backdrop_painter.dart` art, `components/backdrop.dart` motion):
+  nebula, one landmark, two far skylines, a rare shooting star / battle flash,
+  darker during the boss. A new level needs its own sky.
+  Keep it dim: `test/backdrop_test.dart` caps the brightness so bullets stay
+  readable, and `BACKDROP_PREVIEW=<folder>` makes it save every sky as a PNG.
+  It must read as SPACE (owner, Dec 2026): black sky, visible stars, colour only
+  in one nebula band, a low bare horizon; no full-screen colour wash, nothing
+  that looks like trees, a city or clouds. Check all levels with
+  `LEVEL_PREVIEW=<folder> flutter test test/level_preview_test.dart`.
 - **Terrain is gameplay**: `TerrainStrip` bands animate (SetPieceEvent
   corridor squeezes; growth rate-clamped; a rising band displaces the
   player without damage). `EnemyType.turret` mounts floor/ceiling.

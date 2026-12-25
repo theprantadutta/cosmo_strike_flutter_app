@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flame/components.dart';
+import 'package:flutter/foundation.dart';
 
 import '../debug/perf_monitor.dart';
 import 'components/boss.dart';
@@ -42,6 +43,7 @@ class Autopilot extends Component with HasGameReference<CosmoStrikeGame> {
         '${game.overdriveActive ? ' OD' : ''}'
         '${game.bossHealthNotifier.value >= 0 ? ' BOSS' : ''}'
         ' eb${(eb ~/ 20) * 20}+ c${(game.children.length ~/ 50) * 50}+';
+    _watchBoss();
     if (game.phase != GamePhase.playing) return;
     _time += dt;
     _missileCooldown -= dt;
@@ -49,6 +51,48 @@ class Autopilot extends Component with HasGameReference<CosmoStrikeGame> {
     if (_think > 0) return;
     _think = _thinkInterval;
     _decide();
+  }
+
+  Boss? _boss;
+  final Vector2 _bossLast = Vector2.zero();
+  final Vector2 _bossLastV = Vector2.zero();
+  double _bossLastAge = 0;
+  double _bossWorst = 0;
+
+  /// Logs `[BOSS]` lines: the hardest change of speed (px/s per 1/60 s) in
+  /// each fight, and every one big enough to look like a jump.
+  void _watchBoss() {
+    Boss? boss;
+    for (final c in game.children) {
+      if (c is Boss && !c.isRemoving) boss = c;
+    }
+    if (!identical(boss, _boss)) {
+      if (_boss != null) {
+        debugPrint('[BOSS] L${game.levelIndex} ${_boss!.def.type.name} done, '
+            'worst ${_bossWorst.round()}');
+      }
+      _boss = boss;
+      _bossWorst = 0;
+      if (boss == null) return;
+      debugPrint('[BOSS] L${game.levelIndex} ${boss.def.type.name} enters');
+      _bossLast.setFrom(boss.position);
+      _bossLastV.setValues(-120, 0);
+      _bossLastAge = boss.age;
+      return;
+    }
+    if (boss == null) return;
+    final step = boss.age - _bossLastAge;
+    if (step < 0.004) return;
+    final v = (boss.position - _bossLast)..scale(1 / step);
+    final change = (v - _bossLastV).length / math.max(1, step * 60);
+    if (change > _bossWorst) _bossWorst = change;
+    if (change > 200) {
+      debugPrint('[BOSS] L${game.levelIndex} JUMP ${change.round()} '
+          'at ${boss.age.toStringAsFixed(2)}');
+    }
+    _bossLast.setFrom(boss.position);
+    _bossLastV.setFrom(v);
+    _bossLastAge = boss.age;
   }
 
   void _decide() {

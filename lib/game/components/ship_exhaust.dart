@@ -104,7 +104,7 @@ class ShipExhaust extends Component with HasGameReference<CosmoStrikeGame> {
     _flicker = 0.55 + _rng.nextDouble() * 0.45;
     // Emit only during live play so menus/overlays never pile up a
     // stale stream at the spawn point.
-    if (game.phase != GamePhase.playing) return;
+    if (game.phase != GamePhase.playing || game.player.down) return;
     _emitAccum += dt;
     final interval = _emitInterval;
     while (_emitAccum >= interval) {
@@ -245,7 +245,7 @@ class ShipExhaust extends Component with HasGameReference<CosmoStrikeGame> {
 
   /// Thin ion line straight off the nozzle; its length flickers.
   void _renderIonLine(Canvas canvas) {
-    if (game.phase != GamePhase.playing) return;
+    if (game.phase != GamePhase.playing || game.player.down) return;
     final ship = game.player;
     final x = ship.position.x - ship.size.x * 0.55;
     final y = ship.position.y;

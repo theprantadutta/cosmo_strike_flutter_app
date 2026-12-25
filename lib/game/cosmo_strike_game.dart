@@ -12,6 +12,7 @@ import '../services/haptic_service.dart';
 import '../utils/campaign_catalog.dart';
 import '../utils/constants.dart' show GameMode;
 import 'combo_graze.dart';
+import 'components/backdrop.dart';
 import 'components/boss.dart';
 import 'components/bosses/boss_pod.dart';
 import 'components/bullets.dart';
@@ -137,7 +138,12 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     this.onboardingEase = 0,
     this.autopilot = false,
     this.allowRevive = true,
+    this.warmLevelArt,
   }) : _tutorialPending = tutorial;
+
+  /// Decodes the art of a downloaded level's area (and the next one). The
+  /// built-in levels need nothing.
+  final Future<void> Function(int level)? warmLevelArt;
 
   /// Whether losing the last ship offers the one-per-run continue. The
   /// screen passes false for the onboarding runs so a brand-new pilot's
@@ -229,6 +235,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
 
   late PlayerShip player;
   late Starfield _starfield;
+  final Backdrop _backdrop = Backdrop();
   late final GamePools pools = GamePools(this);
   final ComboGrazeController combo = ComboGrazeController();
   final ScriptRunner _scriptRunner = ScriptRunner();
@@ -307,8 +314,18 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   // Slow-mo power-up state: enemies / enemy bullets / terrain multiply
   // their dt by [enemyTimeScale] (Overdrive also slows them slightly).
   double _slowmoScale = 1;
-  double get enemyTimeScale => math.min(
-      _slowmoScale, overdriveActive ? GameTuning.overdriveEnemyTimeScale : 1.0);
+  double get enemyTimeScale => _enemyTime;
+
+  /// Glides to the wanted speed over about a third of a second, so slowed
+  /// time never starts or stops with a jerk.
+  double _enemyTime = 1;
+  void _easeEnemyTime(double dt) {
+    final to = math.min(_slowmoScale,
+        overdriveActive ? GameTuning.overdriveEnemyTimeScale : 1.0);
+    _enemyTime = (to - _enemyTime).abs() < 0.005
+        ? to
+        : _enemyTime + (to - _enemyTime) * math.min(1, dt * 9);
+  }
   double _slowmoTimer = 0;
   double _slowmoDuration = 6;
 
@@ -410,9 +427,11 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     // Safety net for direct /game entry (RETRY path skips the loader):
     // the memoized future is an instant cache hit when already warm.
     await GameAssets.preload();
+    await warmLevelArt?.call(startLevel);
 
     _starfield = Starfield();
     await add(_starfield);
+    await add(_backdrop);
     player = PlayerShip();
     await add(player);
     // Cosmetic exhaust — only when a non-stock exhaust is equipped AND
@@ -462,6 +481,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     }
 
     _setupBiome();
+    player.flyIn();
 
     phaseNotifier.value = GamePhase.levelIntro;
     add(TimerComponent(
@@ -511,6 +531,9 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     if (!_tutorialPending) add(_obstacleSpawner!);
 
     _starfield.setTint(b.starTint);
+    _backdrop.showLevel(levelIndex);
+    // Ready long before this level's boss falls.
+    unawaited(warmLevelArt?.call(levelIndex));
   }
 
   void _beginLevelPlay() {
@@ -589,12 +612,12 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     bossHealthNotifier.value = 1.0;
   }
 
-  void onBossDefeated() {
+  /// The boss blew up at [bossAt].
+  void onBossDefeated(Vector2 bossAt) {
     bossesKilled++;
     bossHealthNotifier.value = -1;
     combo.onKill();
     final awarded = addKillScore((1000 * level.scoreScale).round());
-    final bossAt = Vector2(size.x * 0.78, size.y / 2);
     pools.scorePopup(bossAt + Vector2(0, -60), '+$awarded', scale: 1.4);
     hitStop(0.1);
     // The kill lands in slow motion with a push-in and a white flash.
@@ -604,6 +627,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     flashNotifier.value++;
     unawaited(HapticService().heavyImpact());
     spawnBossExplosion(bossAt);
+    _sweepField();
     GameAudio.bossDown();
     GameAudio.levelClear();
     levelsClearedCount++;
@@ -626,6 +650,15 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
       phaseNotifier.value = GamePhase.levelClear;
       _freezeUnderResultOverlay(GamePhase.levelClear);
     }
+  }
+
+  /// The boss takes its helpers and everything in the air with it.
+  void _sweepField() {
+    for (final e in children.whereType<EnemyShip>().toList()) {
+      add(explosionSmall(e.position));
+      e.removeFromParent();
+    }
+    pools.clearEnemyBullets();
   }
 
   /// The level-clear / game-over overlays are opaque once faded in, yet the
@@ -706,6 +739,19 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     _hitStopTime = math.max(_hitStopTime, seconds);
   }
 
+  /// True while the ship flies in the top-left corner, behind the score: the
+  /// HUD fades itself so the pilot never loses the ship.
+  final ValueNotifier<bool> shipUnderScoreNotifier = ValueNotifier(false);
+
+  void _updateShipUnderScore() {
+    final p = player.position;
+    // A little slack once faded, so it can't flicker at the edge.
+    final slack = shipUnderScoreNotifier.value ? 1.12 : 1.0;
+    shipUnderScoreNotifier.value = phase == GamePhase.playing &&
+        p.x < size.x * 0.32 * slack &&
+        p.y < size.y * 0.33 * slack;
+  }
+
   @override
   void render(Canvas canvas) {
     // Zoom punch (boss kill): a quick 3.5% push-in that eases back out.
@@ -747,6 +793,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     if (_grazePopupCooldown > 0) _grazePopupCooldown -= realDt;
     if (_killHapticCooldown > 0) _killHapticCooldown -= realDt;
     super.update(simDt);
+    _updateShipUnderScore();
     if (_shakeTime > 0) {
       _shakeTime -= realDt;
       if (_shakeTime <= 0) {
@@ -779,6 +826,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
       if (_missileCooldown > 0) _missileCooldown -= dt;
       combo.update(dt);
       _updateOverdrive(dt);
+      _easeEnemyTime(dt);
       _updateDirector(dt);
 
       // Publish the active-effects chip row at ~4 Hz.
@@ -810,7 +858,8 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
       if (player.protected)
         ActiveEffectHud(
             id: 'shield',
-            remaining01: (player.protectTimeLeft / _reviveProtectSeconds)
+            remaining01: (player.protectTimeLeft /
+                    (GameTuning.flyInSeconds + _reviveProtectSeconds))
                 .clamp(0, 1)
                 .toDouble()),
       if (player.weapon != WeaponMode.single)
@@ -829,7 +878,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
             remaining01: (player.speedTimeLeft / player.speedTimeTotal)
                 .clamp(0, 1)
                 .toDouble()),
-      if (enemyTimeScale < 1)
+      if (_slowmoTimer > 0)
         ActiveEffectHud(
             id: 'slowmo',
             remaining01:
@@ -939,7 +988,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   /// HUD button: spend a full meter for [GameTuning.overdriveSeconds] of
   /// piercing beam, x2 score, a bullet-vaporising aura and slowed enemies.
   void activateOverdrive() {
-    if (phase != GamePhase.playing || overdriveActive) return;
+    if (phase != GamePhase.playing || overdriveActive || player.down) return;
     if (!combo.consumeOverdrive()) return;
     _overdriveTotal = GameTuning.overdriveSeconds + upgrades.overdriveBonusSeconds;
     _overdriveTimer = _overdriveTotal;
@@ -1002,7 +1051,8 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   /// across levels within the run.
   void fireMissile() {
     if (phase != GamePhase.playing) return;
-    if (missileAmmoNotifier.value <= 0 || _missileCooldown > 0) return;
+    if (player.down || missileAmmoNotifier.value <= 0) return;
+    if (_missileCooldown > 0) return;
     missileAmmoNotifier.value -= 1;
     missilesFired++;
     _missileCooldown = 0.6;
@@ -1104,7 +1154,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
 
   /// Player took a hit (bullet / contact damage in health units).
   void onPlayerHit(double damage) {
-    if (phase != GamePhase.playing) return;
+    if (phase != GamePhase.playing || player.down) return;
     if (player.isInvulnerable || player.ghosted) return;
     if (demoInvincible) {
       // Keep the hit's render cost (flash + vignette) but never the damage.
@@ -1130,9 +1180,10 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     if (player.consumeTeleportCharge()) return;
 
     _levelTookHit = true;
+    final comboBroken = combo.chain >= 5;
     // A landed hit breaks the kill chain (shield pops / ghost passes
     // returned above — power-ups doing their job don't).
-    if (combo.chain >= 5) {
+    if (comboBroken) {
       pools.scorePopup(
         player.position + Vector2(0, -30),
         'COMBO BREAK',
@@ -1150,6 +1201,8 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     // red hull flash + HUD vignette pulse + haptic thud.
     player.flashDamage();
     hitPulseNotifier.value++;
+    add(ShockRing(player.position,
+        color: CosmoPalette.danger, from: 16, to: 62, life: 0.4));
     unawaited(HapticService().mediumImpact());
 
     // Perfect Game: flawless flying only — any hit that lands ends the
@@ -1170,6 +1223,16 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     if (player.health <= 0) {
       _loseLife();
     } else {
+      if (!comboBroken) {
+        // Below the hull bar: graze popups own the space above the ship.
+        pools.scorePopup(
+          player.position + Vector2(0, 44),
+          'HULL ${(player.health * 100).round()}%',
+          color: CosmoPalette.danger,
+          duration: 0.8,
+          riseSpeed: 0,
+        );
+      }
       // Mercy invulnerability: one hit is one hit — a second bullet a
       // frame later can't silently melt the rest of the bar.
       player.grantInvuln(0.6);
@@ -1201,7 +1264,8 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
 
     pools.hitSpark(player.position);
     onPlayerHit(0.34);
-    if (phase != GamePhase.playing) return; // the hit ended the run
+    // The hit ended the run or cost the ship.
+    if (phase != GamePhase.playing || player.down) return;
 
     // Bounce away from the surface.
     final Vector2 push;
@@ -1224,7 +1288,41 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     unawaited(HapticService().heavyImpact());
     final lives = livesNotifier.value - 1;
     livesNotifier.value = lives;
+    add(ShockRing(player.position,
+        color: CosmoPalette.danger, from: 20, to: 190, life: 0.7, stroke: 5));
     if (lives <= 0) {
+      // Let the last explosion play, slowed down, before any screen covers it.
+      player.goDown();
+      pools.clearPlayerBullets();
+      for (final m in children.whereType<PlayerMissile>().toList()) {
+        m.removeFromParent();
+      }
+      _slowMoTime = GameTuning.lastShipSlowMoSeconds;
+      _slowMoScale = GameTuning.lastShipSlowMoScale;
+      add(TimerComponent(
+        period: GameTuning.lastShipHoldSeconds,
+        removeOnFinish: true,
+        onTick: _afterLastShip,
+      ));
+    } else {
+      pools.scorePopup(
+        Vector2(size.x * 0.5, size.y * 0.32),
+        lives == 1 ? 'SHIP LOST · LAST ONE' : 'SHIP LOST · $lives LEFT',
+        color: CosmoPalette.danger,
+        scale: 2,
+        duration: 1.3,
+      );
+      player.health = 1.0;
+      player.goDown(seconds: GameTuning.shipDownSeconds);
+    }
+  }
+
+  /// The next ship is on its way in: the HUD hull bar fills up with it.
+  void onShipReplaced() => healthNotifier.value = player.health;
+
+  void _afterLastShip() {
+    // The clock may have ended a Time Attack run meanwhile.
+    if (phase != GamePhase.playing) return;
       if (offersRevive(
         allowRevive: allowRevive,
         reviveUsed: _reviveUsed,
@@ -1235,11 +1333,6 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
       } else {
         _endRun(cleared: false);
       }
-    } else {
-      player.health = 1.0;
-      healthNotifier.value = 1.0;
-      player.respawn();
-    }
   }
 
   // ---- Revive ----
@@ -1264,10 +1357,11 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     // dogpile the comeback.
     pools.clearEnemyBullets();
     _scriptRunner.notifyRevived();
-    player.respawn(withWarpFx: true);
+    player.flyIn(grace: _reviveProtectSeconds);
     // Visible, timed protection so the player can't be cheap-shotted the
     // instant they're back — a shield bubble + HUD countdown chip.
-    player.grantProtection(_reviveProtectSeconds);
+    player.grantProtection(
+        GameTuning.flyInSeconds + _reviveProtectSeconds);
     _publishEffects();
     GameAudio.revive();
     phaseNotifier.value = GamePhase.playing;
@@ -1309,6 +1403,9 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   }
 
   void _screenClearBomb() {
+    add(ShockRing(player.position,
+        color: CosmoPalette.gold, from: 20, to: size.x * 0.9, life: 0.7, stroke: 6));
+    flashNotifier.value++;
     for (final e in children.whereType<EnemyShip>().toList()) {
       spawnExplosion(e.position, CosmoExplosionKind.enemy);
       addScore(e.pointValue ~/ 2);

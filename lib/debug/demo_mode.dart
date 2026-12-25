@@ -16,7 +16,7 @@
 abstract final class DemoMode {
   static const bool enabled = bool.fromEnvironment('COSMO_AUTOPILOT');
 
-  /// Campaign level the demo starts at (1-12).
+  /// Campaign level the demo starts at (1-24; 13+ need their level pack installed).
   static const int startLevel =
       int.fromEnvironment('COSMO_AUTOPILOT_LEVEL', defaultValue: 1);
 

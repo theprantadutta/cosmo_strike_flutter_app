@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
 
+import '../components/bosses/boss_brain.dart' show BossPhase;
 import '../components/enemy.dart' show EnemyPattern;
 import '../game_assets.dart';
 import 'level_script.dart';
@@ -144,6 +145,14 @@ extension EnemyTypeStats on EnemyType {
 enum BossType { dreadnought, hiveQueen, warMachine, leviathan, mothership }
 
 extension BossTypeAsset on BossType {
+  String get displayName => switch (this) {
+        BossType.dreadnought => 'Iron Dreadnought',
+        BossType.hiveQueen => 'Hive Queen',
+        BossType.warMachine => 'War Machine',
+        BossType.leviathan => 'Leviathan',
+        BossType.mothership => 'Mothership',
+      };
+
   String get asset => switch (this) {
         BossType.dreadnought => GameAssets.bossDreadnought,
         BossType.hiveQueen => GameAssets.bossHiveQueen,
@@ -230,6 +239,19 @@ class BossDef {
   /// hiveQueen / mothership spawn escort minions at hp thresholds.
   final bool spawnsAdds;
 
+  /// A boss of its own (level packs): name, sprite and fight script. Null =
+  /// the stock ones of [type].
+  final String? customName;
+  final String? customAsset;
+  final List<BossPhase>? customPhases;
+
+  /// Pods look like shield generators instead of escorts.
+  final bool? shieldPods;
+
+  String get asset => customAsset ?? type.asset;
+  String get name => customName ?? type.displayName;
+  bool get podsAreShields => shieldPods ?? type == BossType.warMachine;
+
   const BossDef({
     required this.type,
     required this.baseHp,
@@ -238,6 +260,10 @@ class BossDef {
     this.sprayCount = 12,
     this.aimedCount = 3,
     this.spawnsAdds = false,
+    this.customName,
+    this.customAsset,
+    this.customPhases,
+    this.shieldPods,
   });
 }
 

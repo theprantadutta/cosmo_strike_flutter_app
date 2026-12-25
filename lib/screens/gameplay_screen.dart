@@ -12,7 +12,6 @@ import 'package:uuid/uuid.dart';
 import '../data/database/app_database.dart';
 import '../debug/demo_mode.dart';
 import '../game/components/power_up.dart';
-import '../game/levels/level_def.dart';
 import '../game/cosmo_strike_game.dart';
 import '../game/tuning.dart';
 import '../game/tutorial_director.dart';
@@ -29,6 +28,7 @@ import '../presentation/bloc/theme/theme_cubit.dart';
 import '../presentation/bloc/tournament/tournament_context_cubit.dart';
 import '../router/routes.dart';
 import '../models/achievement.dart' show RunCommendationStats;
+import '../services/level_pack_service.dart';
 import '../services/achievement_service.dart';
 import '../utils/campaign_catalog.dart';
 import '../services/ads/ad_service.dart';
@@ -315,6 +315,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     _game = CosmoStrikeGame(
       onGameOver: DemoMode.enabled ? null : _handleGameOver,
       onLevelCleared: DemoMode.enabled ? null : _handleLevelCleared,
+      warmLevelArt: GetIt.I<LevelPackService>().warmArt,
       autopilot: DemoMode.enabled,
       mode: _mode,
       seed: _dailySeed,
@@ -533,6 +534,8 @@ class _GameplayScreenState extends State<GameplayScreen>
         // level-complete summary can flag genuine new records.
         final prior = await dao.getStage(result.stageId);
         final outcomes = await dao.applyRunResults([result]);
+        // Fetch the next area while the player still has levels to go.
+        unawaited(GetIt.I<LevelPackService>().sync());
         if (!mounted) return;
         setState(() {
           _priorBest[result.stageId] = prior;
@@ -787,7 +790,7 @@ class _GameplayScreenState extends State<GameplayScreen>
           durationSeconds: r.durationSeconds,
           levelsCleared: r.levelsCleared,
           upgradesDrafted: r.upgrades.length,
-          flawlessCampaign: cleared.length >= CampaignCatalog.totalLevels &&
+          flawlessCampaign: cleared.length >= CampaignCatalog.coreLevels &&
               cleared.every((lr) => lr.noHit),
           endedAt: DateTime.now(),
         ),
@@ -1197,10 +1200,17 @@ class _GameplayScreenState extends State<GameplayScreen>
                 // the d-pad — ghosts through behind their headers.
                 ValueListenableBuilder<GamePhase>(
                   valueListenable: _game.phaseNotifier,
-                  builder: (context, phase, hud) => Offstage(
-                    offstage: _resultOverlayUp(phase),
-                    child: hud,
-                  ),
+                  builder: (context, phase, hud) {
+                    final hidden = _resultOverlayUp(phase);
+                    return IgnorePointer(
+                      ignoring: hidden,
+                      child: AnimatedOpacity(
+                        opacity: hidden ? 0 : 1,
+                        duration: const Duration(milliseconds: 180),
+                        child: hud,
+                      ),
+                    );
+                  },
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -1283,9 +1293,12 @@ class _GameplayScreenState extends State<GameplayScreen>
                 ValueListenableBuilder<bool>(
                   valueListenable: _game.bossWarningNotifier,
                   builder: (_, on, _) {
-                    if (!on) return const SizedBox.shrink();
-                    return IgnorePointer(
-                      child: _BossWarning(name: _bossName(_game.level.boss.type)),
+                    return _FadeAway(
+                      child: on
+                          ? IgnorePointer(
+                              child: _BossWarning(name: _game.level.boss.name),
+                            )
+                          : null,
                     );
                   },
                 ),
@@ -1300,9 +1313,13 @@ class _GameplayScreenState extends State<GameplayScreen>
                 ValueListenableBuilder<String?>(
                   valueListenable: _game.calloutNotifier,
                   builder: (context, callout, _) {
-                    if (callout == null) return const SizedBox.shrink();
-                    return IgnorePointer(
-                      child: SafeArea(child: _Callout(text: callout)),
+                    return _FadeAway(
+                      child: callout == null
+                          ? null
+                          : IgnorePointer(
+                              key: ValueKey(callout),
+                              child: SafeArea(child: _Callout(text: callout)),
+                            ),
                     );
                   },
                 ),
@@ -1313,42 +1330,54 @@ class _GameplayScreenState extends State<GameplayScreen>
                 ValueListenableBuilder<TutorialPrompt?>(
                   valueListenable: _game.tutorialNotifier,
                   builder: (context, prompt, _) {
-                    if (prompt == null) return const SizedBox.shrink();
-                    return SafeArea(
-                      child: _TutorialBanner(
-                        prompt: prompt,
-                        onSkip: _game.skipTutorial,
-                      ),
+                    return _FadeAway(
+                      child: prompt == null
+                          ? null
+                          : SafeArea(
+                              child: _TutorialBanner(
+                                prompt: prompt,
+                                onSkip: _game.skipTutorial,
+                              ),
+                            ),
                     );
                   },
                 ),
 
                 // PILOT CERTIFIED celebration (tutorial completed) — pure
                 // flourish, never blocks input, auto-dismisses.
-                if (_showCertified)
-                  const IgnorePointer(
-                    child: _Flourish(
-                      icon: Symbols.military_tech_rounded,
-                      title: 'Pilot certified',
-                      coins: _tutorialRewardCoins,
-                    ),
-                  ),
+                _FadeAway(
+                  child: !_showCertified
+                      ? null
+                      : const IgnorePointer(
+                          child: _Flourish(
+                            icon: Symbols.military_tech_rounded,
+                            title: 'Pilot certified',
+                            coins: _tutorialRewardCoins,
+                          ),
+                        ),
+                ),
 
                 // REVIVED flourish after a paid continue — pure celebration,
                 // never blocks input, auto-dismisses.
-                if (_showRevived)
-                  const IgnorePointer(
-                    child: _Flourish(
-                      icon: Symbols.rocket_launch_rounded,
-                      title: 'Revived',
-                      caption: '+1 SHIP',
-                    ),
-                  ),
+                _FadeAway(
+                  child: !_showRevived
+                      ? null
+                      : const IgnorePointer(
+                          child: _Flourish(
+                            icon: Symbols.rocket_launch_rounded,
+                            title: 'Revived',
+                            caption: '+1 SHIP',
+                          ),
+                        ),
+                ),
 
                 ValueListenableBuilder<GamePhase>(
                   valueListenable: _game.phaseNotifier,
                   builder: (context, phase, _) {
-                    switch (phase) {
+                    // The overlays bring their own entrance; leaving, they
+                    // fade out over the game instead of blinking away.
+                    Widget? overlay() {
+                      switch (phase) {
                       case GamePhase.paused:
                         return PauseOverlay(
                           game: _game,
@@ -1408,7 +1437,7 @@ class _GameplayScreenState extends State<GameplayScreen>
                         );
                       case GamePhase.gameOver:
                         final r = _lastResult;
-                        if (r == null) return const SizedBox.shrink();
+                        if (r == null) return null;
                         final victory = r.cleared;
                         final onboarding = _onboardingRunNumber != null;
                         void retry() => context.pushReplacement(
@@ -1482,8 +1511,16 @@ class _GameplayScreenState extends State<GameplayScreen>
                       case GamePhase.ready:
                       case GamePhase.levelIntro:
                       case GamePhase.playing:
-                        return const SizedBox.shrink();
+                        return null;
+                      }
                     }
+
+                    final shown = overlay();
+                    return _FadeAway(
+                      child: shown == null
+                          ? null
+                          : KeyedSubtree(key: ValueKey(phase), child: shown),
+                    );
                   },
                 ),
               ],
@@ -1496,15 +1533,6 @@ class _GameplayScreenState extends State<GameplayScreen>
 }
 
 String _two(int v) => v.toString().padLeft(2, '0');
-
-/// Display names for the boss HP readout.
-String _bossName(BossType type) => switch (type) {
-  BossType.dreadnought => 'Iron Dreadnought',
-  BossType.hiveQueen => 'Hive Queen',
-  BossType.warMachine => 'War Machine',
-  BossType.leviathan => 'Leviathan',
-  BossType.mothership => 'Mothership',
-};
 
 /// The in-play HUD (Prism Noir s03), inset 28 (scaled) inside the landscape
 /// SafeArea:
@@ -1546,14 +1574,22 @@ class _Hud extends StatelessWidget {
           left: inset,
           top: cs(20),
           child: IgnorePointer(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _ScoreBlock(game: game),
-                SizedBox(height: cs(6)),
-                HudChainReadout(game: game),
-              ],
+            child: ValueListenableBuilder<bool>(
+              valueListenable: game.shipUnderScoreNotifier,
+              builder: (_, under, child) => AnimatedOpacity(
+                opacity: under ? 0.28 : 1,
+                duration: const Duration(milliseconds: 180),
+                child: child,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _ScoreBlock(game: game),
+                  SizedBox(height: cs(6)),
+                  HudChainReadout(game: game),
+                ],
+              ),
             ),
           ),
         ),
@@ -1691,9 +1727,11 @@ class _BossBar extends StatelessWidget {
       child: ValueListenableBuilder<double>(
         valueListenable: game.bossHealthNotifier,
         builder: (_, boss, _) {
-          if (boss < 0) return const SizedBox.shrink();
+          if (boss < 0) return const _FadeAway(fadeIn: true);
           final hp = boss.clamp(0.0, 1.0);
-          return Column(
+          return _FadeAway(
+            fadeIn: true,
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1701,7 +1739,7 @@ class _BossBar extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      _bossName(game.level.boss.type).toUpperCase(),
+                      game.level.boss.name.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: style,
@@ -1719,6 +1757,7 @@ class _BossBar extends StatelessWidget {
                 gradient: CsGradients.prism,
               ),
             ],
+            ),
           );
         },
       ),
@@ -2194,8 +2233,35 @@ class _EntranceState extends State<_Entrance>
   }
 }
 
-/// Pink edge vignette pulse on every landed hit. One controller restarted
-/// per hit and a FadeTransition over a const gradient box (drops its layer
+/// Shows [child]; when it goes away it fades out instead of vanishing. The
+/// leaving child takes no more taps. With [fadeIn] it also fades in (for
+/// things without an entrance of their own).
+class _FadeAway extends StatelessWidget {
+  const _FadeAway({this.child, this.fadeIn = false});
+  final Widget? child;
+  final bool fadeIn;
+
+  @override
+  Widget build(BuildContext context) {
+    const fade = Duration(milliseconds: 220);
+    return AnimatedSwitcher(
+      duration: fadeIn ? fade : Duration.zero,
+      reverseDuration: fade,
+      transitionBuilder: (child, animation) => AnimatedBuilder(
+        animation: animation,
+        child: FadeTransition(opacity: animation, child: child),
+        builder: (_, child) => IgnorePointer(
+          ignoring: animation.status == AnimationStatus.reverse,
+          child: child,
+        ),
+      ),
+      child: child ?? const SizedBox.shrink(),
+    );
+  }
+}
+
+/// Red edge vignette pulse on every landed hit; a lost ship gets a stronger
+/// and longer one. One controller restarted per hit and a FadeTransition over a const gradient box (drops its layer
 /// at 0), instead of a keyed TweenAnimationBuilder + Opacity rebuilt each
 /// frame. Gameplay feedback, so it plays under reduce motion too.
 class _HitPulse extends StatefulWidget {
@@ -2212,34 +2278,49 @@ class _HitPulseState extends State<_HitPulse>
   /// gradient per frame.
   static const RadialGradient _hitVignette = RadialGradient(
     radius: 1.15,
-    colors: [Color(0x00FF8AD8), Color(0x4DFF8AD8)],
-    stops: [0.55, 1.0],
+    colors: [Color(0x00FF4D6D), Color(0xB3FF4D6D)],
+    stops: [0.5, 1.0],
   );
 
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 450),
     value: 1,
   );
-  late final Animation<double> _opacity = _c
-      .drive(CurveTween(curve: Curves.easeOut))
-      .drive(Tween(begin: 1.0, end: 0.0));
+  final Tween<double> _strength = Tween(begin: 1, end: 0);
+  late final Animation<double> _opacity =
+      _c.drive(CurveTween(curve: Curves.easeOut)).drive(_strength);
+  late int _lives = widget.game.livesNotifier.value;
 
   @override
   void initState() {
     super.initState();
     widget.game.hitPulseNotifier.addListener(_onHit);
+    widget.game.livesNotifier.addListener(_onLives);
   }
 
   @override
   void dispose() {
     widget.game.hitPulseNotifier.removeListener(_onHit);
+    widget.game.livesNotifier.removeListener(_onLives);
     _c.dispose();
     super.dispose();
   }
 
   void _onHit() {
-    if (widget.game.hitPulseNotifier.value != 0) _c.forward(from: 0);
+    if (widget.game.hitPulseNotifier.value != 0) _pulse(0.6, 500);
+  }
+
+  void _onLives() {
+    final lives = widget.game.livesNotifier.value;
+    if (lives < _lives) _pulse(1, 1100);
+    _lives = lives;
+  }
+
+  void _pulse(double strength, int ms) {
+    _strength.begin = strength;
+    _c
+      ..duration = Duration(milliseconds: ms)
+      ..forward(from: 0);
   }
 
   @override

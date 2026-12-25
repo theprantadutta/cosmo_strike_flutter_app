@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
+import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/painting.dart';
 
 import '../cosmo_strike_game.dart';
@@ -57,18 +58,25 @@ class TerrainStrip extends PositionComponent
   static const double _maxShrinkPerSecond = 140;
 
   double _band;
-  double _scrollX = 0;
+  // Scrolled share of one tile, per art: survives the band changing height.
+  double _scroll = 0;
+  double _tallScroll = 0;
   late final Sprite _sprite = Sprite(Flame.images.fromCache(asset));
   late final Sprite? _tallSprite = tallAsset == null
       ? null
       : Sprite(Flame.images.fromCache(tallAsset!));
-  late double _tileWidth;
+
+  /// Keeps the art's aspect: the strip is scaled to the band height.
+  double _tileWidth(Sprite s) => _band * (s.image.width / s.image.height);
   late final RectangleHitbox _hitbox;
 
-  Sprite get _activeSprite {
-    final tall = _tallSprite;
-    return (tall != null && _band > bandHeight * 1.5) ? tall : _sprite;
-  }
+  /// 0 = normal art, 1 = tall art; crossfades when the band outgrows the first.
+  double _tall01 = 0;
+  final Paint _artPaint = Paint();
+
+  /// Slides in from outside the screen when a level starts (drawing only).
+  double _slideAge = 0;
+  static const double _slideSeconds = 0.9;
 
   /// Current animated band height.
   double get currentBand => _band;
@@ -104,9 +112,6 @@ class TerrainStrip extends PositionComponent
   void _layout(Vector2 gameSize) {
     size = Vector2(gameSize.x, _band);
     position = Vector2(0, isCeiling ? 0 : gameSize.y - _band);
-    // Keep the art's aspect: scale the strip to the band height.
-    final image = _activeSprite.image;
-    _tileWidth = _band * (image.width / image.height);
   }
 
   @override
@@ -118,8 +123,15 @@ class TerrainStrip extends PositionComponent
   @override
   void update(double dt) {
     final scaledDt = dt * game.enemyTimeScale;
-    _scrollX =
-        (_scrollX + currentScrollSpeed * scaledDt) % _tileWidth;
+    final step = currentScrollSpeed * scaledDt;
+    _scroll = (_scroll + step / _tileWidth(_sprite)) % 1;
+    final tall = _tallSprite;
+    if (tall != null) {
+      _tallScroll = (_tallScroll + step / _tileWidth(tall)) % 1;
+      final to = _band > bandHeight * 1.5 ? 1.0 : 0.0;
+      _tall01 += (to - _tall01).clamp(-dt / 0.35, dt / 0.35);
+    }
+    if (_slideAge < _slideSeconds) _slideAge += dt;
 
     final clock = game.levelClock;
     final target = bandHeight *
@@ -141,8 +153,6 @@ class TerrainStrip extends PositionComponent
   void _applyBand() {
     size.setValues(game.size.x, _band);
     position.y = isCeiling ? 0 : game.size.y - _band;
-    final image = _activeSprite.image;
-    _tileWidth = _band * (image.width / image.height);
     final inset = _band * 0.35;
     _hitbox.position.setValues(0, isCeiling ? 0 : inset);
     _hitbox.size.setValues(size.x, _band - inset);
@@ -165,22 +175,39 @@ class TerrainStrip extends PositionComponent
 
   @override
   void render(Canvas canvas) {
+    final slide = 1 -
+        Curves.easeOutCubic
+            .transform((_slideAge / _slideSeconds).clamp(0.0, 1.0));
+    canvas.save();
+    if (slide > 0) canvas.translate(0, _band * slide * (isCeiling ? -1 : 1));
     if (isCeiling) {
       // Flip the floor-style art upside down for ceiling bands.
-      canvas.save();
       canvas.translate(0, size.y);
       canvas.scale(1, -1);
     }
-    // Draw enough tiles to cover the width plus the wrap seam.
-    final sprite = _activeSprite;
-    for (double x = -_scrollX; x < size.x; x += _tileWidth) {
+    // One art fades fully in before the other fades out: no see-through dip.
+    final tall = _tallSprite;
+    if (_tall01 < 1) {
+      _tiles(canvas, _sprite, _scroll, ((1 - _tall01) * 2).clamp(0.0, 1.0));
+    }
+    if (tall != null && _tall01 > 0) {
+      _tiles(canvas, tall, _tallScroll, (_tall01 * 2).clamp(0.0, 1.0));
+    }
+    canvas.restore();
+  }
+
+  /// Enough tiles to cover the width plus the wrap seam.
+  void _tiles(Canvas canvas, Sprite sprite, double scroll, double alpha) {
+    _artPaint.color = Color.fromRGBO(255, 255, 255, alpha);
+    final width = _tileWidth(sprite);
+    for (double x = -scroll * width; x < size.x; x += width) {
       sprite.render(
         canvas,
         position: Vector2(x, 0),
-        size: Vector2(_tileWidth, _band),
+        size: Vector2(width, _band),
+        overridePaint: _artPaint,
       );
     }
-    if (isCeiling) canvas.restore();
   }
 
   @override
@@ -237,6 +264,7 @@ class TerrainObstacle extends PositionComponent
 
   @override
   void update(double dt) {
+    if (_flash > 0) _flash -= dt;
     dt *= game.enemyTimeScale;
     _age += dt;
     if (spec.grounded) {
@@ -259,12 +287,20 @@ class TerrainObstacle extends PositionComponent
       game.add(explosionSmall(position));
       game.addScore(spec.points);
       removeFromParent();
+    } else {
+      _flash = 0.09;
     }
   }
 
+  double _flash = 0;
+  static final Paint _flashPaint = Paint()
+    ..colorFilter =
+        const ColorFilter.mode(Color(0x80FFFFFF), BlendMode.srcATop);
+
   @override
   void render(Canvas canvas) {
-    _sprite.render(canvas, size: size);
+    _sprite.render(canvas,
+        size: size, overridePaint: _flash > 0 ? _flashPaint : null);
   }
 
   @override

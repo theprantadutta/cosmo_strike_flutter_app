@@ -5,6 +5,7 @@ import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 import 'package:flame/sprite.dart';
+import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/painting.dart';
 
 import '../../models/premium_cosmetics.dart' show LiveryDecal, LiveryType;
@@ -22,8 +23,7 @@ enum WeaponMode { single, rapid, spread, laser }
 
 /// The player's ship. Confined to the left portion of the screen, moves
 /// toward the drag target (or by d-pad direction), and auto-fires forward.
-/// Rendered with the 3-pose sprite set (level / banking up / banking down)
-/// plus a looping exhaust animation, shield bubble, and muzzle flashes.
+/// Rendered as one hull that tilts with the climb, plus a looping exhaust animation, shield bubble, and muzzle flashes.
 class PlayerShip extends PositionComponent
     with CollisionCallbacks, HasGameReference<CosmoStrikeGame> {
   PlayerShip()
@@ -60,11 +60,49 @@ class PlayerShip extends PositionComponent
 
   /// Red hull flash on landed hits — the ship itself must scream "hit".
   double _damageFlash = 0;
-  static final Paint _damagePaint = Paint()
-    ..colorFilter =
-        const ColorFilter.mode(Color(0xCCFF8AD8), BlendMode.srcATop);
+  static final Paint _damagePaint = Paint();
 
-  void flashDamage() => _damageFlash = 0.35;
+  /// A landed hit: red hull, a jolt backwards and the hull bar by the ship.
+  void flashDamage() {
+    _damageFlash = _damageFlashTotal;
+    _hullBar = _hullBarSeconds;
+  }
+
+  static const double _damageFlashTotal = 0.35;
+
+  // ---- coming and going ----
+  /// Seconds until the next ship flies in; infinity while the last ship's
+  /// explosion plays (the game decides what happens next).
+  double _downTimer = 0;
+
+  /// Destroyed and not back yet: invisible, untouchable, not firing.
+  bool get down => _downTimer > 0;
+
+  /// Fly-in progress in seconds; at [GameTuning.flyInSeconds] it is over.
+  double _flyIn = GameTuning.flyInSeconds;
+  bool get flyingIn => _flyIn < GameTuning.flyInSeconds;
+  double _graceAfterFlyIn = GameTuning.flyInGraceSeconds;
+
+  /// Grows from 0 after a warp.
+  double _warpAge = 1;
+
+  /// What is left of a push away from the ground, spread over a few frames.
+  final Vector2 _knock = Vector2.zero();
+
+  // ---- hull bar beside the ship, shown for a moment after a hit ----
+  static const double _hullBarSeconds = 1.6;
+  double _hullBar = 0;
+  double _hullShown = 1;
+  final Paint _hullPaint = Paint()..strokeCap = StrokeCap.round;
+
+  // ---- shield bubble ----
+  double _shieldAge = 0;
+  double _shieldFade = 0;
+  final Paint _shieldPaint = Paint();
+
+  /// 0..1, eases in and out of the ghost phase.
+  double _ghost01 = 0;
+  double _fxTime = 0;
 
   // ---- livery (tint + glow + hull decal) ----
   // srcATop at partial alpha tints the hull in the livery's palette while
@@ -95,8 +133,12 @@ class PlayerShip extends PositionComponent
   double _pulseTime = 0;
 
   // ---- static render paints (no per-frame allocation) ----
-  static final Paint _ghostPaint = Paint()..color = const Color(0x80FFFFFF);
-  static final Paint _blinkPaint = Paint()..color = const Color(0x55FFFFFF);
+  static final Paint _fadePaint = Paint();
+  static final Paint _lowHullPaint = Paint()
+    ..shader = ui.Gradient.radial(Offset.zero, 1, [
+      CosmoPalette.danger,
+      CosmoPalette.danger.withValues(alpha: 0),
+    ]);
 
   // ---- prism stripe (theme-tinted, drawn over the hull sprite) ----
   // Geometry mirrors the sprite generator: a wedge along the centreline
@@ -120,12 +162,13 @@ class PlayerShip extends PositionComponent
   final Paint _stripePaint = Paint()..isAntiAlias = true;
   int _stripeSkinVersion = -1;
 
-  /// Banking pose angle (radians) — matches the up/down sprite poses.
-  static const double _bankAngle = 6 * math.pi / 180;
+  /// Steepest bank while climbing or diving (radians).
+  static const double _bankAngle = 7 * math.pi / 180;
 
   final Vector2 _exhaustPos = Vector2.zero();
-  static final Vector2 _exhaustSize = Vector2.all(26);
-  static final Vector2 _shieldPos = Vector2(-7, -10);
+  final Vector2 _exhaustSize = Vector2.all(26);
+  final Vector2 _shieldPos = Vector2.zero();
+  final Vector2 _shieldSize = Vector2.zero();
 
   // ---- one-shot charges (armed loadout) ----
   /// First lethal-or-not hit is negated by warping back to spawn.
@@ -134,7 +177,7 @@ class PlayerShip extends PositionComponent
   /// When health would hit zero, restore to 0.5 instead of losing a life.
   int scoreShieldCharges = 0;
 
-  bool get isInvulnerable => _invuln > 0;
+  bool get isInvulnerable => _invuln > 0 || down || flyingIn;
   bool get ghosted => ghostTimer > 0;
   bool get magnetActive => magnetTimer > 0;
   bool get speedBoosted => speedTimer > 0;
@@ -179,10 +222,6 @@ class PlayerShip extends PositionComponent
   // ---- sprites ----
   late final Sprite _spriteLevel =
       Sprite(Flame.images.fromCache(GameAssets.playerShip));
-  late final Sprite _spriteUp =
-      Sprite(Flame.images.fromCache(GameAssets.playerShipUp));
-  late final Sprite _spriteDown =
-      Sprite(Flame.images.fromCache(GameAssets.playerShipDown));
   late final Sprite _shieldSprite =
       Sprite(Flame.images.fromCache(GameAssets.shieldBubble));
   late final SpriteAnimationTicker _exhaust =
@@ -199,8 +238,7 @@ class PlayerShip extends PositionComponent
       size: Vector2(size.x * 0.7, size.y * 0.7),
       position: size * 0.15,
     ));
-    respawn();
-    _lastY = position.y;
+    flyIn();
 
     // Equipped livery → tint + glow + decal paints (Standard stays null).
     // fromId folds pre-3.2 skin IDs onto the new catalog.
@@ -265,22 +303,45 @@ class PlayerShip extends PositionComponent
     }
   }
 
-  void respawn({bool withWarpFx = false}) {
-    position = Vector2(game.size.x * 0.16, game.size.y / 2);
-    _target = position.clone();
+  Vector2 get _home => Vector2(game.size.x * 0.16,
+      (game.playfieldTop + game.playfieldBottom) / 2);
+
+  /// The ship was destroyed. A new one flies in after [seconds]; null = the
+  /// last ship, stay gone until [flyIn] is called.
+  void goDown({double? seconds}) {
+    _downTimer = seconds ?? double.infinity;
     moveDir = Vector2.zero();
     _vel.setZero();
-    _invuln = withWarpFx ? 3.0 : 1.5;
-    if (withWarpFx) game.add(warpFlash(position));
+    _knock.setZero();
+    _damageFlash = 0;
+    _hullBar = 0;
   }
 
-  /// Bounce away from a terrain surface: displace, kill the steer target
+  /// Enter from beyond the left edge. Untouchable on the way in and for
+  /// [grace] seconds after; steering already works vertically.
+  void flyIn({double grace = GameTuning.flyInGraceSeconds}) {
+    _downTimer = 0;
+    _flyIn = 0;
+    _graceAfterFlyIn = grace;
+    _target = _home;
+    position = Vector2(-size.x, _home.y);
+    _lastY = position.y;
+    _vySmoothed = 0;
+    moveDir = Vector2.zero();
+    _vel.setZero();
+    _knock.setZero();
+    _damageFlash = 0;
+    _hullBar = 0;
+    _hullShown = health;
+    _invuln = GameTuning.flyInSeconds + grace;
+  }
+
+  /// Bounce away from a terrain surface: a quick push, kill the steer target
   /// so a held drag doesn't immediately re-enter, and grant anti-grind
   /// invulnerability (handled by the caller via [grantInvuln]).
   void bounce(Vector2 displacement) {
-    position += displacement;
-    position.y = position.y.clamp(_topBound, _bottomBound);
-    _target = position.clone();
+    _knock.setFrom(displacement);
+    _target = position + displacement;
     moveDir = Vector2.zero();
     _vel.setZero();
   }
@@ -381,6 +442,8 @@ class PlayerShip extends PositionComponent
 
   void popShield() {
     shielded = false;
+    game.add(ShockRing(position,
+        color: CosmoPalette.cyan, from: 30, to: 74, life: 0.45));
     _invuln = 0.8;
   }
 
@@ -389,7 +452,15 @@ class PlayerShip extends PositionComponent
   bool consumeTeleportCharge() {
     if (teleportCharges <= 0) return false;
     teleportCharges--;
-    respawn(withWarpFx: true);
+    // Out in one flash, in with another; the ship grows out of the second.
+    game.add(warpFlash(position));
+    position = _home;
+    _lastY = position.y;
+    _target = position.clone();
+    moveDir = Vector2.zero();
+    _vel.setZero();
+    _warpAge = 0;
+    game.add(warpFlash(position));
     _invuln = 1.5;
     return true;
   }
@@ -404,8 +475,24 @@ class PlayerShip extends PositionComponent
 
   @override
   void update(double dt) {
+    _fxTime += dt;
+    if (down) {
+      _downTimer -= dt;
+      if (_downTimer <= 0) {
+        flyIn();
+        game.onShipReplaced();
+      }
+      return;
+    }
     if (_invuln > 0) _invuln -= dt;
     if (protectTimer > 0) protectTimer -= dt;
+    if (_warpAge < 1) _warpAge += dt;
+    if (_hullBar > 0) _hullBar -= dt;
+    _hullShown += (health.clamp(0.0, 1.0) - _hullShown) * math.min(1, dt * 9);
+    final bubble = shielded || protectTimer > 0;
+    _shieldAge = bubble ? _shieldAge + dt : 0;
+    _shieldFade += ((bubble ? 1 : 0) - _shieldFade) * math.min(1, dt * 14);
+    _ghost01 += ((ghosted ? 1 : 0) - _ghost01) * math.min(1, dt * 10);
     if (_damageFlash > 0) _damageFlash -= dt;
     if (speedTimer > 0) speedTimer -= dt;
     if (ghostTimer > 0) ghostTimer -= dt;
@@ -452,9 +539,26 @@ class PlayerShip extends PositionComponent
     final blend = math.min(1.0, dt * 9);
     _vel.x += (desired.x - _vel.x) * blend;
     _vel.y += (desired.y - _vel.y) * blend;
-    position.x += _vel.x * dt;
     position.y += _vel.y * dt;
-    final cx = position.x.clamp(_leftBound, _rightBound).toDouble();
+    if (flyingIn) {
+      _flyIn += dt;
+      final t = (_flyIn / GameTuning.flyInSeconds).clamp(0.0, 1.0);
+      final to = (_target?.x ?? _home.x).clamp(_leftBound, _rightBound);
+      position.x = -size.x + (to + size.x) * Curves.easeOutCubic.transform(t);
+      _vel.x = 0;
+      if (!flyingIn) _invuln = math.max(_invuln, _graceAfterFlyIn);
+    } else {
+      position.x += _vel.x * dt;
+    }
+    if (!_knock.isZero()) {
+      final step = _knock * math.min(1.0, dt * 16);
+      position += step;
+      _knock.sub(step);
+      if (_knock.length2 < 0.25) _knock.setZero();
+    }
+    final cx = flyingIn
+        ? position.x
+        : position.x.clamp(_leftBound, _rightBound).toDouble();
     final cy = position.y.clamp(_topBound, _bottomBound).toDouble();
     if (cx != position.x) {
       position.x = cx;
@@ -475,6 +579,7 @@ class PlayerShip extends PositionComponent
     _fireCooldown -= dt;
     if (game.autoFire &&
         _fireCooldown <= 0 &&
+        !flyingIn &&
         game.phase == GamePhase.playing) {
       fire();
     }
@@ -514,7 +619,7 @@ class PlayerShip extends PositionComponent
   }
 
   void fire() {
-    if (_fireCooldown > 0) return;
+    if (_fireCooldown > 0 || down) return;
     final up = game.upgrades;
     final cooldownScale = (speedBoosted ? 0.85 : 1.0) * game.fireCooldownScale;
     final spawnNose = nose;
@@ -586,35 +691,65 @@ class PlayerShip extends PositionComponent
 
   @override
   void render(Canvas canvas) {
-    // Invulnerability blink: skip every other flicker window.
-    final blinkOff = _invuln > 0 && (_invuln * 8 % 1) > 0.5;
+    if (down) return;
+    final center = Offset(size.x / 2, size.y / 2);
 
-    // Paint priority: ghost phase > fresh-damage red flash > invuln
-    // blink > livery tint. Gameplay feedback always reads over the
-    // cosmetic.
-    final feedback = ghosted
-        ? _ghostPaint
-        : _damageFlash > 0
-            ? _damagePaint
-            : (blinkOff ? _blinkPaint : null);
-    final paint = feedback ?? _skinPaint;
-
-    // Livery glow halo behind everything — suppressed during blink-off
-    // frames so the invulnerability flicker still reads.
-    if (_skinGlowPaint != null && !blinkOff) {
-      canvas.drawCircle(
-        Offset(size.x / 2, size.y / 2),
-        size.x * 0.62,
-        _skinGlowPaint!,
-      );
+    // Low hull: a red glow that beats behind the ship until it is repaired.
+    if (health <= GameTuning.lowHull && !ghosted) {
+      final beat = 0.5 + 0.5 * math.sin(_fxTime * 7);
+      _lowHullPaint.color =
+          Color.fromRGBO(255, 255, 255, 0.35 + 0.35 * beat);
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.scale(size.x * (0.8 + 0.1 * beat));
+      canvas.drawCircle(Offset.zero, 1, _lowHullPaint);
+      canvas.restore();
     }
 
-    // Banking pose by smoothed vertical velocity (screen y grows down).
-    final bank = _vySmoothed < -60 ? -1 : (_vySmoothed > 60 ? 1 : 0);
+    // Paint priority: ghost phase > fresh-damage red flash > the soft pulse
+    // while untouchable > livery tint. Feedback always reads over the cosmetic.
+    final pulsing = _invuln > 0 && protectTimer <= 0;
+    var alpha = 1 - 0.5 * _ghost01;
+    if (pulsing) {
+      alpha *= 0.72 + 0.28 * math.cos(_invuln * math.pi * 2 * 3.5);
+    }
+    final Paint? feedback;
+    if (_ghost01 < 0.05 && _damageFlash > 0) {
+      feedback = _damagePaint
+        ..colorFilter = ColorFilter.mode(
+            CosmoPalette.danger.withValues(
+                alpha: 0.85 * (_damageFlash / _damageFlashTotal)),
+            BlendMode.srcATop);
+    } else if (alpha < 0.98) {
+      feedback = _fadePaint..color = Color.fromRGBO(255, 255, 255, alpha);
+    } else {
+      feedback = null;
+    }
+    final paint = feedback ?? _skinPaint;
+
+    // Hull pose: banks with the climb, jolts back and rocks on a hit, grows
+    // out of a warp.
+    final hit = _damageFlash > 0 ? _damageFlash / _damageFlashTotal : 0.0;
+    final angle = _bankAngle * (_vySmoothed / 320).clamp(-1.0, 1.0) +
+        0.16 * hit * math.sin(_damageFlash * 46);
+    final grow = popIn(_warpAge, 0.3);
+    canvas.save();
+    canvas.translate(center.dx - 7 * hit * hit, center.dy);
+    canvas.rotate(angle);
+    if (grow != 1) canvas.scale(grow);
+    canvas.translate(-center.dx, -center.dy);
+
+    // Livery glow halo behind everything.
+    if (_skinGlowPaint != null) {
+      canvas.drawCircle(center, size.x * 0.62, _skinGlowPaint!);
+    }
 
     // Thrust behind the tail nozzle — neutral white art tinted with the
-    // theme accent (gameplay feedback paints win while active).
-    _exhaustPos.setValues(-17, size.y / 2 - 13 - bank * 1.8);
+    // theme accent (gameplay feedback paints win while active). Full burn on
+    // the way in.
+    final burn = flyingIn ? 1.5 : 1.0;
+    _exhaustSize.setValues(26 * burn, 26);
+    _exhaustPos.setValues(9 - 26 * burn, size.y / 2 - 13);
     _exhaust.getSprite().render(
       canvas,
       position: _exhaustPos,
@@ -622,20 +757,13 @@ class PlayerShip extends PositionComponent
       overridePaint: feedback ?? CosmoPalette.accentTint,
     );
 
-    final sprite =
-        bank < 0 ? _spriteUp : (bank > 0 ? _spriteDown : _spriteLevel);
-    sprite.render(canvas, size: size, overridePaint: paint);
+    _spriteLevel.render(canvas, size: size, overridePaint: paint);
 
     // Livery decal, clipped to the hull. Skipped while any gameplay
-    // feedback paint is active so hits / ghost / blink read clearly.
+    // feedback paint is active so hits / ghost / pulse read clearly.
     final decalPaint = _decalPaint;
     if (decalPaint != null && feedback == null) {
       canvas.save();
-      if (bank != 0) {
-        canvas.translate(98 * _k, 64 * _k);
-        canvas.rotate(bank * _bankAngle);
-        canvas.translate(-98 * _k, -64 * _k);
-      }
       canvas.clipPath(_hullClip);
       final decalPath = _decalPath;
       if (decalPath != null) {
@@ -650,36 +778,54 @@ class PlayerShip extends PositionComponent
     }
 
     // Theme-tinted prism stripe along the hull centreline.
-    if (!blinkOff) {
-      _stripePaint.color = ghosted
-          ? const Color(0x80FFFFFF)
-          : const Color(0xFFFFFFFF);
-      if (bank != 0) {
-        canvas.save();
-        canvas.translate(98 * _k, 64 * _k);
-        canvas.rotate(bank * _bankAngle);
-        canvas.translate(-98 * _k, -64 * _k);
-        canvas.drawPath(_stripePath, _stripePaint);
-        canvas.restore();
-      } else {
-        canvas.drawPath(_stripePath, _stripePaint);
-      }
-    }
+    _stripePaint.color = Color.fromRGBO(255, 255, 255, alpha);
+    canvas.drawPath(_stripePath, _stripePaint);
+    canvas.restore();
 
     // Shield bubble: the one-hit [shielded] power-up OR the timed post-revive
-    // protection window — both read as the same protective dome.
-    if (shielded || protectTimer > 0) {
+    // protection window. Swells in, fades out, flickers before it runs out.
+    if (_shieldFade > 0.02) {
+      var a = _shieldFade;
+      if (!shielded && protectTimer > 0 && protectTimer < 1) {
+        a *= 0.65 + 0.35 * math.cos(protectTimer * math.pi * 2 * 4);
+      }
+      final k = shielded || protectTimer > 0 ? popIn(_shieldAge, 0.3) : 1.0;
+      final w = (size.x + 14) * k, h = (size.y + 20) * k;
+      _shieldPos.setValues(center.dx - w / 2, center.dy - h / 2);
+      _shieldSize.setValues(w, h);
       _shieldSprite.render(
         canvas,
         position: _shieldPos,
-        size: Vector2(size.x + 14, size.y + 20),
+        size: _shieldSize,
+        overridePaint: _shieldPaint
+          ..color = Color.fromRGBO(255, 255, 255, a.clamp(0.0, 1.0)),
       );
     }
+
+    _renderHullBar(canvas);
+  }
+
+  /// Hull left, right where the player is looking. Stays while it is low.
+  void _renderHullBar(Canvas canvas) {
+    final low = health <= GameTuning.lowHull;
+    final a = low ? 1.0 : (_hullBar / 0.4).clamp(0.0, 1.0);
+    if (a <= 0 || flyingIn) return;
+    const w = 40.0;
+    final x = (size.x - w) / 2, y = size.y + 9;
+    _hullPaint
+      ..strokeWidth = 3
+      ..color = Color.fromRGBO(244, 243, 247, 0.22 * a);
+    canvas.drawLine(Offset(x, y), Offset(x + w, y), _hullPaint);
+    if (_hullShown <= 0.02) return;
+    _hullPaint.color =
+        (low ? CosmoPalette.danger : CosmoPalette.ink).withValues(alpha: a);
+    canvas.drawLine(Offset(x, y), Offset(x + w * _hullShown, y), _hullPaint);
   }
 
   @override
   void onCollisionStart(Set<Vector2> intersectionPoints, PositionComponent other) {
     super.onCollisionStart(intersectionPoints, other);
+    if (down || flyingIn) return;
     if (other is EnemyShip) {
       // Ghost mode: pass straight through hostiles.
       if (ghosted) return;

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -5,18 +7,20 @@ import 'package:go_router/go_router.dart';
 import '../data/database/app_database.dart';
 import '../router/routes.dart';
 import '../services/audio_service.dart';
+import '../services/level_pack_service.dart';
 import '../ui/cs.dart';
 import '../utils/campaign_catalog.dart';
 import '../utils/title_case.dart';
 
 /// Campaign level select (Prism Noir, mock 06).
 ///
-/// Top bar: CAMPAIGN · ★ stars / total · CLEARED n / 12.
-/// Upper-left: the four sectors (biomes) as big Syne type — the selected one
+/// Top bar: CAMPAIGN · acts (once there is more than one) · ★ stars / total ·
+/// CLEARED n / total. An act is four sectors (12 levels); one shows at a time.
+/// Upper-left: the act's four sectors (biomes) as big Syne type — the selected one
 /// at full ink, the others fading by distance (30% / 15%). Tapping a sector
 /// selects its furthest playable level. Upper-right: planet, selected level
 /// name + stars + mono meta (best, time, par) and the white CONTINUE pill.
-/// Bottom: all 12 level tiles in one row, grouped by sector — done = bordered
+/// Bottom: the act's 12 level tiles in one row, grouped by sector — done = bordered
 /// tile with gold stars, next = prism ring + "NEXT →", locked = lock at 25%.
 ///
 /// Data: a single Drift watch on StageProgressDao — offline-first, always
@@ -36,6 +40,24 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       .stageProgressDao
       .watchAll();
 
+  @override
+  void initState() {
+    super.initState();
+    // A new area may land while this screen is open.
+    CampaignCatalog.revision.addListener(_onNewLevels);
+    unawaited(GetIt.I<LevelPackService>().sync());
+  }
+
+  @override
+  void dispose() {
+    CampaignCatalog.revision.removeListener(_onNewLevels);
+    super.dispose();
+  }
+
+  void _onNewLevels() {
+    if (mounted) setState(() {});
+  }
+
   void _launch(int level) {
     AudioService().playSound('button_click');
     context.push(AppRoutes.playLoading, extra: level);
@@ -50,12 +72,16 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
       stream: _stream,
       builder: (context, snapshot) {
         final rows = snapshot.data ?? const <StageProgressRow>[];
-        final byStage = {for (final r in rows) r.stageId: r};
+        final byStage = {
+          for (final r in rows)
+            // Restored progress can be ahead of the levels on this device.
+            if (r.stageId <= CampaignCatalog.totalLevels) r.stageId: r,
+        };
 
         // Furthest unlocked level — the default selection, so the CTA is
         // "continue" out of the box.
         var furthest = 1;
-        for (final r in rows) {
+        for (final r in byStage.values) {
           if (r.unlocked && r.stageId > furthest) furthest = r.stageId;
         }
         if (!_autoSelected && rows.isNotEmpty) {
@@ -64,9 +90,13 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
         }
         final selected = (_selected ?? 1).clamp(1, CampaignCatalog.totalLevels);
         final selectedBiome = (selected - 1) ~/ CampaignCatalog.levelsPerBiome;
+        final act = selectedBiome ~/ _sectorsPerAct;
+        final acts =
+            (CampaignCatalog.biomeIds.length / _sectorsPerAct).ceil();
 
-        final clearedCount = rows.where((r) => r.cleared).length;
-        final totalStars = rows.fold<int>(0, (sum, r) => sum + r.stars);
+        final clearedCount = byStage.values.where((r) => r.cleared).length;
+        final totalStars = byStage.values.fold<int>(
+            0, (sum, r) => sum + r.stars);
 
         final selRow = byStage[selected];
         final selUnlocked = _isUnlocked(byStage, selected);
@@ -103,6 +133,12 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
           title: 'Campaign',
           washes: const [CsWash.violetTopRight],
           trailing: [
+            if (acts > 1)
+              _ActTabs(
+                count: acts,
+                selected: act,
+                onSelect: (a) => selectBiome(a * _sectorsPerAct),
+              ),
             CsMeta(
               '${_pad(totalStars)} / ${CampaignCatalog.totalStars}',
               icon: Symbols.star_rounded,
@@ -120,6 +156,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                   children: [
                     Expanded(
                       child: _SectorList(
+                        act: act,
                         selectedBiome: selectedBiome,
                         byStage: byStage,
                         onSelect: selectBiome,
@@ -148,6 +185,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
               ),
               SizedBox(height: cs(14)),
               _LevelRow(
+                act: act,
                 byStage: byStage,
                 selected: selected,
                 furthest: furthest,
@@ -159,6 +197,59 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+const int _sectorsPerAct = 4;
+
+/// The sectors of [act] that are on this device.
+Iterable<int> _sectorsOf(int act) sync* {
+  final total = CampaignCatalog.biomeIds.length;
+  for (var b = act * _sectorsPerAct; b < (act + 1) * _sectorsPerAct; b++) {
+    if (b < total) yield b;
+  }
+}
+
+const List<String> _roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+
+/// ACT I · II · III in the top bar.
+class _ActTabs extends StatelessWidget {
+  const _ActTabs({
+    required this.count,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final int count;
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.cs;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('ACT', style: cs.type.mono(11, color: CsColors.ink45)),
+        for (var a = 0; a < count; a++)
+          CsPressable(
+            onTap: () => onSelect(a),
+            semanticLabel: 'Act ${a + 1}',
+            child: Padding(
+              // Generous target around a small label.
+              padding: EdgeInsets.symmetric(
+                  horizontal: cs(10), vertical: cs(5)),
+              child: Text(
+                a < _roman.length ? _roman[a] : '${a + 1}',
+                style: cs.type.mono(
+                  13,
+                  color: a == selected ? CsColors.ink : CsColors.ink30,
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -183,11 +274,13 @@ String _thousands(int n) {
 /// the selected sector (100 / 30 / 15%). Never scrolls — scales down to fit.
 class _SectorList extends StatelessWidget {
   const _SectorList({
+    required this.act,
     required this.selectedBiome,
     required this.byStage,
     required this.onSelect,
   });
 
+  final int act;
   final int selectedBiome;
   final Map<int, StageProgressRow> byStage;
   final ValueChanged<int> onSelect;
@@ -208,7 +301,7 @@ class _SectorList extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (var b = 0; b < CampaignCatalog.biomeIds.length; b++)
+            for (final b in _sectorsOf(act))
               Builder(
                 builder: (context) {
                   final first = b * per + 1;
@@ -224,7 +317,7 @@ class _SectorList extends StatelessWidget {
                   return CsPressable(
                     onTap: () => onSelect(b),
                     semanticLabel:
-                        CampaignCatalog.biomeNames[CampaignCatalog.biomeIds[b]],
+                        CampaignCatalog.biomeName(CampaignCatalog.biomeIds[b]),
                     child: AnimatedOpacity(
                       opacity: opacity,
                       duration: CsMotion.base,
@@ -248,8 +341,8 @@ class _SectorList extends StatelessWidget {
                             ),
                             Text(
                               titleCaseName(
-                                CampaignCatalog.biomeNames[CampaignCatalog
-                                    .biomeIds[b]]!,
+                                CampaignCatalog.biomeName(
+                                    CampaignCatalog.biomeIds[b]),
                               ),
                               maxLines: 1,
                               style: nameStyle,
@@ -401,10 +494,11 @@ class _LevelPanel extends StatelessWidget {
   }
 }
 
-/// All 12 levels in one row, grouped by sector (wider gap between sectors;
+/// The act's 12 levels in one row, grouped by sector (wider gap between sectors;
 /// the selected sector's group carries a brighter top rule).
 class _LevelRow extends StatelessWidget {
   const _LevelRow({
+    required this.act,
     required this.byStage,
     required this.selected,
     required this.furthest,
@@ -413,6 +507,7 @@ class _LevelRow extends StatelessWidget {
     required this.onLongPress,
   });
 
+  final int act;
   final Map<int, StageProgressRow> byStage;
   final int selected;
   final int furthest;
@@ -423,7 +518,6 @@ class _LevelRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    const per = CampaignCatalog.levelsPerBiome;
     final tileH = cs(cs.isTablet ? 100 : 84).clamp(56.0, 140.0);
     final gap = cs(8);
     final groupGap = cs(18);
@@ -431,10 +525,22 @@ class _LevelRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (var b = 0; b < CampaignCatalog.biomeIds.length; b++) ...[
-          if (b > 0) SizedBox(width: groupGap),
+        for (var slot = 0; slot < _sectorsPerAct; slot++) ...[
+          if (slot > 0) SizedBox(width: groupGap),
           Expanded(
-            child: Column(
+            child: _sector(context, act * _sectorsPerAct + slot, tileH, gap),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// One sector's rule and three tiles; empty when its pack isn't here yet.
+  Widget _sector(BuildContext context, int b, double tileH, double gap) {
+    final cs = context.cs;
+    const per = CampaignCatalog.levelsPerBiome;
+    if (b >= CampaignCatalog.biomeIds.length) return const SizedBox.shrink();
+    return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 AnimatedContainer(
@@ -456,7 +562,7 @@ class _LevelRow extends StatelessWidget {
                         Expanded(
                           // Tiles stagger in once, when the screen opens.
                           child: CsFadeUp(
-                            index: b * per + i,
+                            index: (b % _sectorsPerAct) * per + i,
                             child: _LevelTile(
                               level: b * per + i + 1,
                               row: byStage[b * per + i + 1],
@@ -472,10 +578,6 @@ class _LevelRow extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

@@ -1,0 +1,36 @@
+{
+ "packs": [
+  {
+   "id": "frost",
+   "version": 1,
+   "engine": 1,
+   "firstLevel": 13,
+   "file": "frost-v1.json",
+   "sha256": "9d0ed858e0771fc681329e1e4092626b1a49e0d55327b8a0a215bbef5fcdafe3"
+  },
+  {
+   "id": "solar",
+   "version": 1,
+   "engine": 1,
+   "firstLevel": 16,
+   "file": "solar-v1.json",
+   "sha256": "fd10b31e5659c780fb9906d6e2b8feda79d98caa81f2ea1d71d416ae8fcecf3a"
+  },
+  {
+   "id": "storm",
+   "version": 1,
+   "engine": 1,
+   "firstLevel": 19,
+   "file": "storm-v1.json",
+   "sha256": "9658fd0309e8b6ebad1f6d0943e706fb89c3eb4e19ebf1e2d4307e03679b7d2c"
+  },
+  {
+   "id": "void",
+   "version": 1,
+   "engine": 1,
+   "firstLevel": 22,
+   "file": "void-v1.json",
+   "sha256": "b5f177064b20dbcf6d310bad52b6cb98158b128c5b3c31720bae15c834210478"
+  }
+ ]
+}

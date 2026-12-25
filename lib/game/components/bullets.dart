@@ -302,6 +302,7 @@ class EnemyBullet extends PositionComponent
     this.fromBoss = fromBoss;
     this.gravity = gravity;
     _grazed = false;
+    _fade = 0;
     hitsTaken = 0;
     _hitFlash = 0;
     final side = gravity != 0 ? 22.0 : (fromBoss ? 18.0 : 14.0);
@@ -318,9 +319,27 @@ class EnemyBullet extends PositionComponent
     position.setValues(-9999, -9999);
   }
 
+  /// Harmless at once, but fades out where it is (cleared bullets).
+  void vanish() {
+    if (!active) return;
+    active = false;
+    _hitbox.collisionType = CollisionType.inactive;
+    _fade = _fadeSeconds;
+  }
+
+  static const double _fadeSeconds = 0.22;
+  double _fade = 0;
+  static final Paint _fadePaint = Paint();
+
   @override
   void update(double dt) {
-    if (!active) return;
+    if (!active) {
+      if (_fade > 0) {
+        _fade -= dt;
+        if (_fade <= 0) position.setValues(-9999, -9999);
+      }
+      return;
+    }
     // Slow-mo power-up stretches enemy time.
     final scaledDt = dt * game.enemyTimeScale;
     if (_hitFlash > 0) _hitFlash -= dt;
@@ -349,7 +368,16 @@ class EnemyBullet extends PositionComponent
 
   @override
   void render(Canvas canvas) {
-    if (!active) return;
+    if (!active) {
+      if (_fade <= 0) return;
+      final t = _fade / _fadeSeconds;
+      final grow = size * (1 + 0.6 * (1 - t));
+      _sprite.render(canvas,
+          position: (size - grow) / 2,
+          size: grow,
+          overridePaint: _fadePaint..color = Color.fromRGBO(255, 255, 255, t));
+      return;
+    }
     if (_isMortar) {
       // The shell art points up-right (-45°); spin it along the arc.
       canvas.save();
@@ -388,7 +416,7 @@ class EnemyBullet extends PositionComponent
     if (!active) return;
     if (other is PlayerShip) {
       // Ghost mode: shots pass straight through the phased-out ship.
-      if (game.player.ghosted) return;
+      if (game.player.ghosted || game.player.down) return;
       game.onPlayerHit(damage);
       deactivate();
     }

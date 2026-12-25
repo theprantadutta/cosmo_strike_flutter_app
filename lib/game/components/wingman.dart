@@ -24,14 +24,14 @@ class Wingman extends PositionComponent with HasGameReference<CosmoStrikeGame> {
 
   @override
   Future<void> onLoad() async {
-    position = _slot;
+    position = Vector2(-60, _slot.y); // flies in like the ship
   }
 
   @override
   void update(double dt) {
     // Ease toward the slot so the escort trails the ship's movement.
     position += (_slot - position) * (dt * 9).clamp(0, 1);
-    if (game.phase != GamePhase.playing) return;
+    if (game.phase != GamePhase.playing || game.player.down) return;
     _cooldown -= dt;
     if (_cooldown <= 0) {
       _cooldown = 0.34 * game.fireCooldownScale;

@@ -69,6 +69,10 @@ abstract class BossAttack {
   /// Telegraph start: capture aim into the boss scratchpad, spawn markers.
   void telegraph(Boss boss, CosmoStrikeGame game) {}
 
+  /// Every windup frame, [elapsed] seconds in. The hull holds still unless
+  /// the attack eases it into place here.
+  void updateTelegraph(Boss boss, CosmoStrikeGame game, double elapsed) {}
+
   /// Windup over: fire (using the CAPTURED aim).
   void execute(Boss boss, CosmoStrikeGame game);
 

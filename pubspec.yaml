@@ -87,6 +87,7 @@ dependencies:
 
   # HTTP client for backend communication
   http: ^1.6.0
+  crypto: ^3.0.6
 
   # SignalR for real-time multiplayer (replaces WebSocket)
   signalr_netcore: ^1.4.4

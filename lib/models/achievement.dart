@@ -109,7 +109,7 @@ class RunCommendationStats {
   final int levelsCleared;
   final int upgradesDrafted;
 
-  /// All 12 campaign levels cleared in this run without taking a hit.
+  /// The first 12 campaign levels cleared in this run without taking a hit.
   final bool flawlessCampaign;
   final DateTime endedAt;
 }
@@ -729,7 +729,7 @@ class Achievement {
       const Achievement(
         id: 'cmd_levels_12',
         title: 'Campaign Complete',
-        description: 'Clear all 12 campaign levels.',
+        description: 'Clear 12 campaign levels.',
         icon: Symbols.sports_score_rounded,
         type: AchievementType.special,
         category: CommendationCategory.campaign,
@@ -771,7 +771,7 @@ class Achievement {
       const Achievement(
         id: 'cmd_stars_36',
         title: 'Full Constellation',
-        description: 'Earn all 36 campaign stars.',
+        description: 'Earn 36 campaign stars.',
         icon: Symbols.auto_awesome_rounded,
         type: AchievementType.special,
         category: CommendationCategory.campaign,
@@ -1330,7 +1330,7 @@ class Achievement {
         id: 'cmd_flawless_campaign',
         title: 'Flawless',
         description:
-            'Clear all 12 levels in a single run without taking a hit.',
+            'Clear the first 12 levels in a single run without taking a hit.',
         icon: Symbols.new_releases_rounded,
         type: AchievementType.special,
         category: CommendationCategory.feats,

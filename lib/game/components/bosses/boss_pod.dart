@@ -102,6 +102,11 @@ class BossPod extends PositionComponent
     final hpFrac = (_hp / _maxHp).clamp(0.0, 1.0);
     final pulse = 0.5 + 0.5 * math.sin(_age * 6);
     final c = Offset(size.x / 2, size.y / 2);
+    final grow = popIn(_age, 0.4);
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.scale(grow);
+    canvas.translate(-c.dx, -c.dy);
     _heatPaint.color = CosmoPalette.pink
         .withValues(alpha: (0.10 + 0.16 * (1 - hpFrac)) * pulse);
     canvas.drawCircle(c, size.x * 0.55, _heatPaint);
@@ -110,5 +115,6 @@ class BossPod extends PositionComponent
       size: size,
       overridePaint: _flash > 0 ? _flashPaint : null,
     );
+    canvas.restore();
   }
 }

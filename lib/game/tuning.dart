@@ -104,6 +104,25 @@ class GameTuning {
   /// Overdrive.
   static const double overdriveShieldRadius = 70.0;
 
+  // ---- Losing a ship ----
+
+  /// Empty sky between the explosion and the next ship flying in.
+  static const double shipDownSeconds = 0.7;
+
+  /// How long a ship takes to fly in from the left edge.
+  static const double flyInSeconds = 0.75;
+
+  /// Protection left once a new ship has arrived.
+  static const double flyInGraceSeconds = 1.5;
+
+  /// The last ship: slow motion, then the continue / game-over screen.
+  static const double lastShipSlowMoSeconds = 0.6;
+  static const double lastShipSlowMoScale = 0.35;
+  static const double lastShipHoldSeconds = 0.7;
+
+  /// At or below this hull the ship carries a warning glow.
+  static const double lowHull = 0.34;
+
   // ---- Juice ----
 
   static const double bossWarningSeconds = 2.2;

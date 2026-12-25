@@ -1,3 +1,18 @@
+import 'package:flutter/foundation.dart';
+
+/// One area that arrived in a level pack.
+class PackArea {
+  const PackArea({
+    required this.biomeId,
+    required this.name,
+    required this.levelNames,
+  });
+
+  final String biomeId;
+  final String name;
+  final List<String> levelNames;
+}
+
 /// Campaign metadata shared by persistence (star rules), the level-select
 /// screen (names/grouping), and the gameplay layer (par targets shown on
 /// the LEVEL CLEAR overlay).
@@ -8,22 +23,58 @@
 class CampaignCatalog {
   CampaignCatalog._();
 
-  /// Total number of campaign levels. Adding a level means appending to
-  /// [levelNames] (+ a `LevelDef` in the game's LevelCatalog) — every
-  /// loop/star/unlock rule keys off this count.
-  static const int totalLevels = 12;
+  /// Levels that ship inside the app. The rest arrive as level packs from the
+  /// API (LevelPackService), one area at a time.
+  static const int coreLevels = 12;
 
-  /// Levels per biome (12 levels / 4 biomes).
+  /// Highest stage id the backend stores; rows above [totalLevels] can exist
+  /// for a level whose pack isn't on this device yet.
+  static const int maxStageId = 100;
+
+  /// Playable levels on this device right now — every loop/star/unlock rule
+  /// keys off this count.
+  static int get totalLevels => coreLevels + _packAreas.length * levelsPerBiome;
+
+  static final List<PackArea> _packAreas = [];
+
+  /// Bumped when an area arrives, so open screens can refresh.
+  static final ValueNotifier<int> revision = ValueNotifier(0);
+
+  /// Append the next area (its three levels directly follow the last ones).
+  static void addArea(PackArea area) {
+    assert(area.levelNames.length == levelsPerBiome);
+    _packAreas.add(area);
+    revision.value++;
+  }
+
+  @visibleForTesting
+  static void removePackAreas() => _packAreas.clear();
+
+  /// Levels per biome.
   static const int levelsPerBiome = 3;
 
   /// Max obtainable stars across the whole campaign.
-  static const int totalStars = totalLevels * 3;
+  static int get totalStars => totalLevels * 3;
 
   /// Biome ids in campaign order. Index = (level - 1) ~/ [levelsPerBiome].
-  static const List<String> biomeIds = ['asteroid', 'city', 'hive', 'crystal'];
+  static List<String> get biomeIds =>
+      [..._coreBiomeIds, for (final a in _packAreas) a.biomeId];
+  static const List<String> _coreBiomeIds = [
+    'asteroid',
+    'city',
+    'hive',
+    'crystal',
+  ];
 
   /// Display names per biome id.
-  static const Map<String, String> biomeNames = {
+  static String biomeName(String id) {
+    for (final a in _packAreas) {
+      if (a.biomeId == id) return a.name;
+    }
+    return _coreBiomeNames[id] ?? id;
+  }
+
+  static const Map<String, String> _coreBiomeNames = {
     'asteroid': 'ASTEROID BELT',
     'city': 'NEON RUINS',
     'hive': 'HIVE NEBULA',
@@ -31,7 +82,7 @@ class CampaignCatalog {
   };
 
   /// Display names per level (index 0 = level 1).
-  static const List<String> levelNames = [
+  static const List<String> _coreLevelNames = [
     // Asteroid Belt (1–3)
     'FIRST CONTACT',
     'ROCKFALL RUN',
@@ -50,13 +101,19 @@ class CampaignCatalog {
     'MOTHERSHIP',
   ];
 
-  static String biomeIdFor(int level) =>
-      biomeIds[((level - 1) ~/ levelsPerBiome).clamp(0, biomeIds.length - 1)];
+  static String biomeIdFor(int level) {
+    final ids = biomeIds;
+    return ids[((level - 1) ~/ levelsPerBiome).clamp(0, ids.length - 1)];
+  }
 
-  static String biomeNameFor(int level) => biomeNames[biomeIdFor(level)]!;
+  static String biomeNameFor(int level) => biomeName(biomeIdFor(level));
 
-  static String levelNameFor(int level) =>
-      levelNames[(level - 1).clamp(0, levelNames.length - 1)];
+  static String levelNameFor(int level) {
+    final i = (level - 1).clamp(0, totalLevels - 1);
+    if (i < coreLevels) return _coreLevelNames[i];
+    final p = i - coreLevels;
+    return _packAreas[p ~/ levelsPerBiome].levelNames[p % levelsPerBiome];
+  }
 
   /// Par clear time in seconds for the 2nd star's "fast clear" path.
   /// Levels get longer as waves grow, so par scales linearly — except the
@@ -65,7 +122,10 @@ class CampaignCatalog {
   static const Map<int, int> _parTimeOverrides = {10: 240, 11: 255, 12: 270};
 
   static int parTimeSeconds(int level) =>
-      _parTimeOverrides[level] ?? (90 + 10 * (level - 1));
+      _parTimeOverrides[level] ??
+      (level > coreLevels
+          ? 240 + 4 * (level - coreLevels)
+          : 90 + 10 * (level - 1));
 
   /// Par score for the 2nd star's alternative "high score" path.
   /// Retuned for the combo era: sustained kill chains multiply kill

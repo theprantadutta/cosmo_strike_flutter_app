@@ -42,6 +42,7 @@ import 'package:cosmo_strike_flutter_app/presentation/bloc/power_up/power_up_cub
 import 'package:cosmo_strike_flutter_app/services/rebrand/legacy_achievement_migration.dart';
 import 'package:cosmo_strike_flutter_app/services/rebrand/legacy_catalog_migration.dart';
 import 'package:cosmo_strike_flutter_app/services/rebrand/legacy_mode_migration.dart';
+import 'package:cosmo_strike_flutter_app/services/level_pack_service.dart';
 import 'package:cosmo_strike_flutter_app/services/run_checkpoint.dart';
 
 /// Global GetIt instance for dependency injection
@@ -57,6 +58,11 @@ Future<void> configureDependencies() async {
 
   // Initialize database defaults
   await database.initializeDefaults();
+
+  // Levels 13+ already downloaded to this device (small local files).
+  final levelPacks = LevelPackService(database.stageProgressDao);
+  getIt.registerSingleton<LevelPackService>(levelPacks);
+  await levelPacks.loadInstalled();
 
   // ==================== External Services ====================
   // These are services that already exist and have their own singleton patterns

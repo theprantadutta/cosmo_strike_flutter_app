@@ -120,23 +120,32 @@ class GamePools {
     Color color = ScorePopup.defaultColor,
     double scale = 1,
     double duration = 0.7,
+    double riseSpeed = 40,
   }) {
     final p = _popups[_po];
     _po = (_po + 1) % _popups.length;
-    p.show(at, text, color: color, scale: scale, duration: duration);
+    p.show(at, text, color: color, scale: scale, duration: duration,
+        riseSpeed: riseSpeed);
+  }
+
+  /// The last ship is gone: nothing it fired may still win the fight.
+  void clearPlayerBullets() {
+    for (final b in _playerBullets) {
+      b.deactivate();
+    }
   }
 
   /// Deactivate every live enemy bullet (revive grace / bomb sweep).
   void clearEnemyBullets() {
     for (final b in _enemyBullets) {
-      b.deactivate();
+      b.vanish();
     }
   }
 
   /// Deactivate only boss-fired bullets (boss phase-change fairness).
   void clearBossBullets() {
     for (final b in _enemyBullets) {
-      if (b.active && b.fromBoss) b.deactivate();
+      if (b.active && b.fromBoss) b.vanish();
     }
   }
 
@@ -146,7 +155,7 @@ class GamePools {
     final r2 = radius * radius;
     for (final b in _enemyBullets) {
       if (b.active && b.position.distanceToSquared(center) <= r2) {
-        b.deactivate();
+        b.vanish();
       }
     }
   }
