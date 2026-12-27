@@ -461,8 +461,9 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         SizedBox(height: cs(4)),
         for (var i = 0; i < rules.length; i++)
           Container(
-            padding: EdgeInsets.symmetric(vertical: cs(10)),
-            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
+            margin: EdgeInsets.only(bottom: cs(8)),
+            padding: EdgeInsets.symmetric(vertical: cs(9), horizontal: cs(14)),
+            decoration: csRowBox,
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(
                 width: cs(30),
@@ -775,8 +776,9 @@ class _RankRow extends StatelessWidget {
     );
     return Container(
       constraints: const BoxConstraints(minHeight: 48),
-      padding: EdgeInsets.symmetric(vertical: cs(12), horizontal: cs(4)),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
+      margin: EdgeInsets.only(bottom: cs(8)),
+      padding: EdgeInsets.symmetric(vertical: cs(11), horizontal: cs(14)),
+      decoration: csRowBox,
       child: Row(children: [
         SizedBox(
           width: cs(34),

@@ -53,15 +53,16 @@ class CsStatGrid extends StatelessWidget {
     final rows = <Widget>[];
     for (var i = 0; i < stats.length; i += columns) {
       final slice = stats.sublist(i, math.min(i + columns, stats.length));
-      rows.add(DecoratedBox(
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: cs(cellPadding)),
+      rows.add(Padding(
+          padding: EdgeInsets.symmetric(vertical: cs(cellPadding) * .8),
           child: Row(children: [
             for (var j = 0; j < columns; j++)
               Expanded(
                 child: j < slice.length
                     ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                        Text(slice[j].label.toUpperCase(),
+                            maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(labelSize, color: CsColors.ink60)),
+                        SizedBox(height: cs(4)),
                         // Stretch gives the FittedBox the cell width, so long
                         // values (1,000,000+, "STABLE") scale down instead of
                         // running into the next cell.
@@ -80,20 +81,13 @@ class CsStatGrid extends StatelessWidget {
                             ),
                           ),
                         ),
-                        SizedBox(height: cs(4)),
-                        Text(slice[j].label.toUpperCase(),
-                            maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(labelSize, color: CsColors.ink45)),
                       ])
                     : const SizedBox.shrink(),
               ),
           ]),
-        ),
       ));
     }
-    return DecoratedBox(
-      decoration: const BoxDecoration(border: Border(top: BorderSide(color: CsColors.hairline))),
-      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
-    );
+    return Column(mainAxisSize: MainAxisSize.min, children: rows);
   }
 }
 
@@ -636,7 +630,7 @@ class _CsSegmentedState<T> extends State<CsSegmented<T>> with SingleTickerProvid
   }
 }
 
-/// Paints the selected white stadium where [rect] says it is right now.
+/// Paints the selected block where [rect] says it is right now.
 class _SegmentPillPainter extends CustomPainter {
   _SegmentPillPainter(this.rect, {required Listenable repaint}) : super(repaint: repaint);
   final Rect? Function() rect;
@@ -645,7 +639,7 @@ class _SegmentPillPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final r = rect();
     if (r == null || r.isEmpty) return;
-    canvas.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(r.shortestSide / 2)), Paint()..color = CsColors.ink);
+    canvas.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(CsRadius.chip)), Paint()..color = CsColors.ink);
   }
 
   // Segment layout can change without the controller ticking (labels,
@@ -653,6 +647,66 @@ class _SegmentPillPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SegmentPillPainter old) => true;
 }
+
+/// The box every list row sits in.
+final csRowBox = BoxDecoration(
+  color: CsColors.raised,
+  borderRadius: BorderRadius.circular(CsRadius.tile),
+  border: Border.all(color: CsColors.lineSubtle, width: 1.2),
+);
+
+/// [csRowBox] for the row that is you.
+final csRowBoxOn = BoxDecoration(
+  color: CsColors.raised2,
+  borderRadius: BorderRadius.circular(CsRadius.tile),
+  border: Border.all(color: CsColors.ink, width: 2),
+);
+
+/// [csRowBox] for the open one: solid ink, print on it with `CsColors.onLight`.
+final csRowBoxSolid = BoxDecoration(
+  color: CsColors.ink,
+  borderRadius: BorderRadius.circular(CsRadius.tile),
+  border: Border.all(color: CsColors.ink, width: 1.2),
+);
+
+/// One line of a side menu, like a phone's list: a boxed key, solid when it is
+/// the open one.
+class CsNavKey extends StatelessWidget {
+  const CsNavKey({super.key, required this.label, required this.selected, required this.onTap, this.icon, this.leading});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.cs;
+    final ink = selected ? CsColors.onLight : CsColors.ink;
+    return CsPressable(
+      onTap: onTap,
+      scale: 0.98,
+      semanticLabel: label,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: EdgeInsets.symmetric(horizontal: cs(14), vertical: cs(8)),
+        decoration: selected ? csRowBoxSolid : csRowBox,
+        child: Row(children: [
+          if (leading != null) ...[leading!, SizedBox(width: cs(12))]
+          else if (icon != null) ...[Icon(icon, size: cs(19), color: ink), SizedBox(width: cs(12))],
+          Expanded(
+            child: Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: cs.type.display(15, weight: FontWeight.w700, em: 0, color: ink)),
+          ),
+          if (selected) Icon(Symbols.chevron_right_rounded, size: cs(17), color: ink),
+        ]),
+      ),
+    );
+  }
+}
+
 
 /// A hairline-separated list row: leading · title/subtitle · trailing.
 class CsListRow extends StatelessWidget {
@@ -697,13 +751,9 @@ class CsListRow extends StatelessWidget {
     final t = cs.type;
     final row = Container(
       constraints: const BoxConstraints(minHeight: 48),
-      padding: padding ?? EdgeInsets.symmetric(vertical: cs(12), horizontal: cs(2)),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: divider ? const BorderSide(color: CsColors.hairline) : BorderSide.none,
-          top: dividerTop ? const BorderSide(color: CsColors.hairline) : BorderSide.none,
-        ),
-      ),
+      margin: divider ? EdgeInsets.only(bottom: cs(8)) : null,
+      padding: padding ?? EdgeInsets.symmetric(vertical: cs(10), horizontal: cs(14)),
+      decoration: csRowBox,
       child: Row(children: [
         if (leading != null) ...[leading!, SizedBox(width: cs(14))],
         Expanded(

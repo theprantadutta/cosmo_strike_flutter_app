@@ -10,7 +10,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' as riverpod;
 import 'package:provider/provider.dart';
 import 'package:cosmo_strike_flutter_app/theme/lcd_palette.dart';
@@ -52,15 +51,15 @@ import 'package:cosmo_strike_flutter_app/ui/design/immersive.dart';
 import 'package:cosmo_strike_flutter_app/services/unified_user_service.dart';
 import 'package:cosmo_strike_flutter_app/services/walkthrough_service.dart';
 import 'package:cosmo_strike_flutter_app/utils/logger.dart';
+import 'package:cosmo_strike_flutter_app/widgets/launch_splash.dart';
 // import 'package:cosmo_strike_flutter_app/utils/performance_monitor.dart'; // temporarily disabled
 
 import 'firebase_options.dart';
 
 // ─── Startup safety net ────────────────────────────────────────────────────
 //
-// EVERY path out of main() must reach runApp() with the native splash gone.
-// FlutterNativeSplash.preserve() holds the launch image until something
-// removes it, so a startup that throws or hangs before LoadingScreen mounts
+// EVERY path out of main() must reach a real screen with the splash gone.
+// LaunchSplash covers the app until something takes it down, so a startup that throws or hangs before LoadingScreen mounts
 // used to leave the player on the splash with no error, no retry and nothing
 // reported. Now:
 //  * the whole bootstrap is bounded by [_bootstrapBudget];
@@ -80,7 +79,7 @@ const Duration _bootstrapBudget = Duration(seconds: 25);
 
 /// After runApp, lift the splash even if LoadingScreen never routes. Shorter
 /// than LoadingScreen's watchdog (18 s), so the watchdog always routes from a
-/// visible screen (the splash mirror) rather than from under the splash.
+/// visible screen rather than from under the splash.
 const Duration _splashSafetyNet = Duration(seconds: 15);
 
 /// Non-critical bootstrap steps give up waiting after this long.
@@ -164,22 +163,24 @@ void _installGlobalErrorHandlers() {
 }
 
 void main() async {
-  // Ensure Flutter is initialized and preserve splash screen
-  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  WidgetsFlutterBinding.ensureInitialized();
   if (DemoMode.perfLog) PerfMonitor.instance.start();
-  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
   // Before any init step: errors from here on are buffered for Crashlytics.
   _installGlobalErrorHandlers();
 
   AppLogger.lifecycle('Space Shooter Classic starting up...');
 
+  // Something to look at from the first moment. The real app takes over the
+  // same picture as soon as it can be built.
+  runApp(const LaunchSplash());
+  LaunchSplash.report(.12, 'Switching on');
+
   if (await _runBootstrap(isRetry: false)) {
+    LaunchSplash.report(.4, 'Warming up engines');
     _startApp();
   } else {
-    // Drop the native splash FIRST — otherwise the recovery screen renders
-    // underneath it and the app still looks frozen.
-    FlutterNativeSplash.remove();
+    LaunchSplash.skip();
     runApp(const _StartupRecoveryApp());
   }
 }
@@ -187,7 +188,7 @@ void main() async {
 /// Starts the real app. The splash is normally lifted by LoadingScreen as it
 /// routes; [_splashSafetyNet] lifts it anyway if that screen never mounts.
 void _startApp() {
-  Future.delayed(_splashSafetyNet, FlutterNativeSplash.remove);
+  Future.delayed(_splashSafetyNet, LaunchSplash.leave);
   runApp(const riverpod.ProviderScope(child: CosmoStrikeApp()));
 }
 
@@ -829,7 +830,7 @@ class _CosmoStrikeAppState extends State<CosmoStrikeApp>
                     data: mq.copyWith(
                       textScaler: mq.textScaler.clamp(minScaleFactor: 1.0, maxScaleFactor: 1.15),
                     ),
-                    child: child ?? const SizedBox.shrink(),
+                    child: LaunchSplash.over(child ?? const SizedBox.shrink()),
                   ),
                 );
               },

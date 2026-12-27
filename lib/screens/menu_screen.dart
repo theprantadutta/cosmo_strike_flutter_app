@@ -33,7 +33,7 @@ class MenuScreen extends StatelessWidget {
     return CsScaffold(
       title: 'Menu',
       trailing: [
-        Flexible(child: CsMeta(context.watch<AuthCubit>().state.publicLabel)),
+        CsMeta(context.watch<AuthCubit>().state.publicLabel),
         CsIconButton(
           icon: Symbols.share_rounded,
           bordered: false,

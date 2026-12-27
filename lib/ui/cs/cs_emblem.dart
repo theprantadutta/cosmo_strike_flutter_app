@@ -59,12 +59,10 @@ class _EmblemPainter extends CustomPainter {
     final top = (size.height - rows.length * d) / 2;
     final ink = Paint()
       ..isAntiAlias = d > 2.5
-      ..color = color ?? LcdColor(muted ? LcdToken.dim : LcdToken.ink);
+      ..color = color ?? LcdColor(muted ? LcdToken.light : LcdToken.ink);
     for (var y = 0; y < rows.length; y++) {
       for (var x = 0; x < 11; x++) {
         if (rows[y][x] != '#') continue;
-        // Muted ones are hollow checkers, so they read without colour too.
-        if (muted && (x + y).isOdd) continue;
         canvas.drawRect(Rect.fromLTWH(x * d, top + y * d, d * .9, d * .9), ink);
       }
     }

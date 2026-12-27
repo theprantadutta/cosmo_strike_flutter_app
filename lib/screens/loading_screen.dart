@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/auth/auth_cubit.dart';
@@ -23,6 +22,7 @@ import 'package:cosmo_strike_flutter_app/core/startup/startup_guard.dart';
 import 'package:cosmo_strike_flutter_app/core/startup/startup_reporter.dart';
 import 'package:cosmo_strike_flutter_app/utils/logger.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
+import 'package:cosmo_strike_flutter_app/widgets/launch_splash.dart';
 
 class LoadingScreen extends StatefulWidget {
   const LoadingScreen({super.key});
@@ -41,7 +41,7 @@ class _LoadingScreenState extends State<LoadingScreen>
   /// but a call that neither completes nor throws (now or in a future edit)
   /// would leave the player under the splash forever. If we haven't routed by
   /// then, lift the splash and go Home. Longer than main's 15 s splash safety
-  /// net, so by the time it fires the splash mirror is already showing.
+  /// net, so by the time it fires the splash is already gone.
   static const Duration _initWatchdog = Duration(seconds: 18);
 
   /// How long the error view stays before carrying the player Home anyway.
@@ -69,8 +69,8 @@ class _LoadingScreenState extends State<LoadingScreen>
   void initState() {
     super.initState();
 
-    // The NATIVE splash stays up for the whole startup (preserved in main);
-    // it is lifted in [_leaveLoadingScreen] right as we route.
+    // LaunchSplash covers this screen for the whole startup; it is told to go
+    // in [_leaveLoadingScreen], right as we route.
     //
     // Arm the watchdog BEFORE init starts, so a step that hangs on its very
     // first await is still covered.
@@ -496,19 +496,18 @@ class _LoadingScreenState extends State<LoadingScreen>
     }
   }
 
-  /// Lift the native splash just before the first real screen appears.
-  /// Removal is idempotent (main's safety net may already have done it).
+  /// Clears the splash away over the first real screen. Safe to call twice
+  /// (main's safety net may already have done it).
   void _liftSplash() {
-    FlutterNativeSplash.remove();
+    LaunchSplash.leave();
     // Warm the Hangar loadout so the first run applies it.
     unawaited(HangarService.instance.load());
-    // Ads (UMP consent + ATT + SDK) start once Home has drawn and the native
-    // launch animation (LaunchOverlay, up to ~0.8 s) is over: the SDK's
-    // WebView work runs on the main thread and would make both stutter.
-    Future.delayed(
-      const Duration(milliseconds: 1100),
-      () => unawaited(getIt<AdService>().initialize()),
-    );
+    // Ads (UMP consent + ATT + SDK) start once Home has drawn and the splash
+    // has cleared: the SDK's WebView work runs on the main thread and would
+    // make both stutter.
+    unawaited(LaunchSplash.gone
+        .then((_) => Future<void>.delayed(const Duration(milliseconds: 400)))
+        .then((_) => getIt<AdService>().initialize()));
   }
 
   Future<void> _updateProgress(
@@ -516,12 +515,12 @@ class _LoadingScreenState extends State<LoadingScreen>
     String message,
     String subMessage,
   ) async {
-    // Startup runs under the native splash, so progress is only logged.
+    LaunchSplash.report(.4 + progress * .6, message);
     AppLogger.lifecycle('Startup ${(progress * 100).round()}% — $message');
   }
 
   void _handleError(String error) {
-    FlutterNativeSplash.remove();
+    LaunchSplash.skip();
     if (!mounted || _navigated) return;
 
     setState(() {
@@ -555,15 +554,12 @@ class _LoadingScreenState extends State<LoadingScreen>
 
   @override
   Widget build(BuildContext context) {
-    // Normally hidden under the native splash. If the splash is lifted before
-    // init finishes (main's safety net), this draws the same mark + wordmark
-    // in the same place, so nothing visibly changes; a quiet loading line
-    // fades in under it.
+    // Hidden under LaunchSplash unless startup takes far too long.
     return Scaffold(
       backgroundColor: CsColors.bg,
       body: _hasError
           ? SafeArea(child: _buildErrorView())
-          : const _NativeSplashMirror(),
+          : const Center(child: CsLoadingLine(width: 120)),
     );
   }
 
@@ -580,51 +576,6 @@ class _LoadingScreenState extends State<LoadingScreen>
               onPressed: _retryInitialization,
             )
           : SizedBox(height: cs(1)),
-    );
-  }
-}
-
-/// Pixel-matches flutter_native_splash's layout: the 256dp splash mark centred
-/// on the screen and the 200x80dp branding centred at the bottom.
-class _NativeSplashMirror extends StatelessWidget {
-  const _NativeSplashMirror();
-
-  @override
-  Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    return Stack(
-      children: [
-        Center(
-          child: Image.asset(
-            'assets/images/brand/splash-mark.png',
-            width: 256,
-            height: 256,
-            gaplessPlayback: true,
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 24 + bottom,
-          child: Center(
-            child: Image.asset(
-              'assets/images/brand/splash-branding.png',
-              width: 200,
-              height: 80,
-            ),
-          ),
-        ),
-        Align(
-          alignment: const Alignment(0, 0.42),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 600),
-            curve: const Interval(0.5, 1),
-            builder: (_, v, child) => Opacity(opacity: v, child: child),
-            child: const CsLoadingLine(width: 120),
-          ),
-        ),
-      ],
     );
   }
 }

@@ -138,13 +138,9 @@ class NextUpView extends StatelessWidget {
             haptic: CsHaptic.selection,
             semanticLabel: 'Open Daily Directives',
             child: Container(
-              padding: EdgeInsets.symmetric(vertical: cs(10)),
-              decoration: const BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: CsColors.hairline),
-                  bottom: BorderSide(color: CsColors.hairline),
-                ),
-              ),
+              margin: EdgeInsets.only(bottom: cs(8)),
+              padding: EdgeInsets.symmetric(vertical: cs(9), horizontal: cs(14)),
+              decoration: csRowBox,
               child: Row(
                 children: [
                   Expanded(

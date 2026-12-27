@@ -358,8 +358,9 @@ class _RankRow extends StatelessWidget {
     final t = cs.type;
     return Container(
       constraints: const BoxConstraints(minHeight: 48),
-      padding: EdgeInsets.symmetric(vertical: cs(12), horizontal: cs(4)),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
+      margin: EdgeInsets.only(bottom: cs(8)),
+      padding: EdgeInsets.symmetric(vertical: cs(11), horizontal: cs(14)),
+      decoration: isYou ? csRowBoxOn : csRowBox,
       child: Row(children: [
         SizedBox(
           width: cs(34),

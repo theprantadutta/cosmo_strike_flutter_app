@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import '../game/game_assets.dart';
 import '../game/hangar.dart';
 import '../game/run_upgrades.dart';
 import '../presentation/bloc/coins/coins_cubit.dart';
@@ -146,14 +145,7 @@ class _ShipList extends StatelessWidget {
         SizedBox(height: cs(6)),
         Row(children: [
           // Static preview of the player sprite (same art the game flies).
-          Image.asset(
-            '${GameAssets.prefix}${GameAssets.playerShip}',
-            height: cs(40),
-            width: cs(60),
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.medium,
-            excludeFromSemantics: true,
-          ),
+          CsFlight(dot: cs(2.6)),
           SizedBox(width: cs(10)),
           Flexible(
             child: FittedBox(

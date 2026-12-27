@@ -55,7 +55,7 @@ const _kSections = <(IconData, String)>[
   (Symbols.notifications_rounded, 'Notifications'),
   (Symbols.person_rounded, 'Pilot'),
   (Symbols.help_rounded, 'Help'),
-  (Symbols.workspace_premium_rounded, 'Command'),
+  (Symbols.workspace_premium_rounded, 'All Access'),
   (Symbols.accessibility_new_rounded, 'Access'),
 ];
 
@@ -306,8 +306,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               controller: _railScrollController,
               padding: EdgeInsets.only(right: cs(8)),
               itemCount: _kSections.length,
-              separatorBuilder: (_, _) => SizedBox(height: cs(2)),
-              itemBuilder: (context, i) => _NavItem(
+              separatorBuilder: (_, _) => SizedBox(height: cs(6)),
+              itemBuilder: (context, i) => CsNavKey(
                 icon: _kSections[i].$1,
                 label: _kSections[i].$2,
                 selected: _selectedSection == i,
@@ -755,13 +755,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildControlItem(String control, String action, {bool first = false}) {
     final cs = context.cs;
     return Container(
-      padding: EdgeInsets.symmetric(vertical: cs(9)),
-      decoration: BoxDecoration(
-        border: Border(
-          top: first ? const BorderSide(color: CsColors.hairline) : BorderSide.none,
-          bottom: const BorderSide(color: CsColors.hairline),
-        ),
-      ),
+      margin: EdgeInsets.only(bottom: cs(8)),
+      padding: EdgeInsets.symmetric(vertical: cs(8), horizontal: cs(14)),
+      decoration: csRowBox,
       child: Row(
         children: [
           SizedBox(
@@ -1512,7 +1508,7 @@ extension _SettingsPremium on _SettingsScreenState {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   pro
-                      ? CsHeadline(const ['Strike ', 'Command'], prismIndex: 1, style: t.display(20, em: -0.02))
+                      ? CsHeadline(const ['All ', 'Access'], prismIndex: 1, style: t.display(20, em: -0.02))
                       : Text('All Access', style: t.display(20, em: -0.02)),
                   SizedBox(height: cs(3)),
                   Text(
@@ -1820,55 +1816,6 @@ extension _SettingsPremium on _SettingsScreenState {
   }
 }
 
-/// Category-list item (as on the store): 7% white fill + gold icon when
-/// selected, quiet ink otherwise. ≥44dp tall.
-class _NavItem extends StatelessWidget {
-  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = context.cs;
-    return CsPressable(
-      onTap: onTap,
-      scale: 0.98,
-      semanticLabel: label,
-      child: AnimatedContainer(
-        duration: CsMotion.base,
-        curve: CsMotion.standard,
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: EdgeInsets.symmetric(horizontal: cs(14), vertical: cs(9)),
-        decoration: BoxDecoration(
-          color: selected ? CsColors.fill07 : Colors.transparent,
-          borderRadius: BorderRadius.circular(CsRadius.tile),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: cs(20), color: selected ? CsColors.gold : CsColors.ink45),
-            SizedBox(width: cs(14)),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: cs.type.display(
-                  15,
-                  weight: selected ? FontWeight.w700 : FontWeight.w600,
-                  em: 0,
-                  color: selected ? CsColors.ink : CsColors.ink60,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// Settings row: hairline-separated, leading glyph, title, unclamped
 /// subtitle (settings copy is the documentation — never truncate it),
 /// trailing control.
@@ -1901,13 +1848,9 @@ class _SettingRow extends StatelessWidget {
     final t = cs.type;
     final row = Container(
       constraints: const BoxConstraints(minHeight: 52),
-      padding: EdgeInsets.symmetric(vertical: cs(11), horizontal: cs(2)),
-      decoration: BoxDecoration(
-        border: Border(
-          top: first ? const BorderSide(color: CsColors.hairline) : BorderSide.none,
-          bottom: const BorderSide(color: CsColors.hairline),
-        ),
-      ),
+      margin: EdgeInsets.only(bottom: cs(8)),
+      padding: EdgeInsets.symmetric(vertical: cs(10), horizontal: cs(14)),
+      decoration: csRowBox,
       child: Row(
         children: [
           Icon(icon, size: cs(20), color: iconColor),

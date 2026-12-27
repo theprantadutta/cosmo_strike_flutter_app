@@ -448,8 +448,9 @@ class _FeatureRow extends StatelessWidget {
     final t = cs.type;
     return Container(
       constraints: const BoxConstraints(minHeight: 48),
-      padding: EdgeInsets.symmetric(vertical: cs(9), horizontal: cs(2)),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
+      margin: EdgeInsets.only(bottom: cs(8)),
+      padding: EdgeInsets.symmetric(vertical: cs(8), horizontal: cs(14)),
+      decoration: csRowBox,
       child: Row(children: [
         Container(
           width: cs(34),

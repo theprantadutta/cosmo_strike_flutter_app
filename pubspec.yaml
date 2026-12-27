@@ -122,7 +122,6 @@ dependencies:
   material_ui: ^1.11.0
 
   # For Splash Screen
-  flutter_native_splash: ^2.4.8
   package_info_plus: ^10.2.2
   flame: ^1.38.2
   flame_audio: ^2.12.2
@@ -150,7 +149,6 @@ flutter:
 
   assets:
     - assets/audio/
-    - assets/images/brand/
     - assets/game/ui/
     # Gameplay sprites (Flutter asset dirs are not recursive — list each).
     - assets/game/player/

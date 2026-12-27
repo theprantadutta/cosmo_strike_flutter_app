@@ -378,8 +378,7 @@ except the splash, but **none of it has been run on an iPhone or iPad yet**.
    `pod install`. Run `flutter pub get`, and commit `Package.resolved` if the
    build changes it.
 3. **Check:** `flutter analyze` ("No issues found!") and `flutter test`.
-4. **Splash first**, it has never been compiled: see "check the animated
-   splash" below.
+4. **Launch first**: see "check the launch" below.
 5. **Test on an iPhone and an iPad:**
    - Levels 13+ download from `https://cosmostrike.pranta.dev/public/level-packs/`
      once the player is within 7 levels of them (so from level 6). Check they
@@ -462,12 +461,12 @@ Check App Store Connect for what is already done before repeating a step.
   Supply Drop shows once per launch and stays closed; the HUD/pause/quit
   confirm look right.
 
-### macOS: check the animated splash (new, Dec 2026)
-`LaunchOverlay` in `ios/Runner/SceneDelegate.swift` was written on Windows and
-has never been compiled or run. Build it and check on an iPhone and an iPad:
-the ship doesn't jump when the overlay takes over from the storyboard, its
-engine blinks while loading, the screen breaks up onto Home, taps work right after, and
-Reduce Motion gives a plain fade.
+### macOS: check the launch (new, Dec 2026)
+`LaunchScreen.storyboard` is now only the ship in the middle, and
+`SceneDelegate.swift` is empty again: the splash itself is Flutter
+(`lib/widgets/launch_splash.dart`). Edited on Windows, never built. Check on an
+iPhone and an iPad that the ship doesn't jump when Flutter takes over from the
+storyboard, that it clears onto Home, and that Reduce Motion skips the movement.
 
 ### macOS: App Store listing + screenshots refresh (to do, from Nov 2026)
 Google Play got a refreshed listing on 2026-11-23 (in review then). The App
@@ -519,19 +518,18 @@ no Directives / level-clear shots. Mirror Play on the Mac:
   installs over the store build. Never ship with the define.
 - Run `flutter analyze <file>` after edits and fix until **"No issues found!"**
   before committing.
-- ⚠️ **Never run `dart run flutter_native_splash:create`** (since Dec 2026): it
-  would overwrite the animated splash (styles, LaunchImage), strip
-  `android:screenOrientation="sensorLandscape"` from MainActivity and drop the
-  edge-to-edge style items. The package stays only for `preserve()`/`remove()`.
-- **Animated native splash:** the ship's dots switch on column by column, then
-  it dashes off and the LCD breaks up in blocks onto Home. Android 12+: the
-  system plays `drawable-v31/splash_launch.xml` (generated), then
-  `LaunchOverlay.kt` plays the exit; Android 7-11: still `launch_background`,
-  then the same exit. iOS: storyboard, then `LaunchOverlay` in
-  `SceneDelegate.swift` (written on Windows, never compiled). It never adds
-  loading time; `AdService` starts 1.1 s after Home so it doesn't stutter.
-  Shapes/timing live in three places: change `tools/retro/build_brand.py`,
-  `LaunchOverlay.kt` and `SceneDelegate.swift` together.
+- **Launch splash:** `lib/widgets/launch_splash.dart` (owner, Dec 2026: ship on
+  the left, content on the right). main.dart runs it before anything else, then
+  the real app draws it over every screen until Home is ready: name, a real
+  loading bar (`LaunchSplash.report`), a tip, signal and battery filling up.
+  Then the ship dashes off and the LCD breaks up onto Home. The phone's own
+  launch picture (Android `splash_launch.xml` / `launch_background.xml`, iOS
+  storyboard) can only be centred, so it is just the ship; Flutter starts from
+  the same picture and `LaunchOverlay.kt` hides the hand-over. Hull and dot size
+  live in `tools/retro/build_brand.py`, `LaunchOverlay.kt` and
+  `launch_splash.dart`: change them together. `flutter_native_splash` is gone;
+  don't add it back. Look: `SPLASH_PREVIEW=<folder> flutter test
+  test/launch_splash_test.dart`. `AdService` starts after it has cleared.
 - **Edge-to-edge (Play Console):** `MainActivity` calls
   `WindowCompat.enableEdgeToEdge(window)` and hides the bars via
   `WindowInsetsControllerCompat`. Never pass bar colours to
@@ -547,8 +545,7 @@ no Directives / level-clear shots. Mirror Play on the Mac:
   (`docs/retro/logo/`) for the store icon, launcher, splash and Home. Regenerate
   all of it with `python tools/retro/build_brand.py`, then
   `dart run flutter_launcher_icons`.
-  Icon/splash sources in `assets/branding/`
-  (not bundled); in-app brand art in `assets/images/brand/`.
+  Icon sources in `assets/branding/` (not bundled).
 - ⚠️ `.env` ships as a Flutter asset; AGP 9 drops dot-files from release
   APK/AABs unless `androidResources.ignoreAssetsPattern` (app
   `build.gradle.kts`) omits the dot-file rule. Keep it, and after toolchain

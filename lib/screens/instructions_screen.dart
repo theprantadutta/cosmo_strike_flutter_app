@@ -60,7 +60,7 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
                   for (var i = 0; i < _sections.length; i++)
                     Padding(
                       padding: EdgeInsets.only(bottom: cs(4)),
-                      child: _NavItem(
+                      child: CsNavKey(
                         icon: _sections[i].icon,
                         label: _sections[i].label,
                         selected: _selected == i,
@@ -302,55 +302,6 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
   }
 }
 
-/// Category-list item (as on the store): 7% white fill + gold icon when
-/// selected, quiet ink otherwise.
-class _NavItem extends StatelessWidget {
-  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
-  final IconData icon;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = context.cs;
-    return CsPressable(
-      onTap: onTap,
-      scale: 0.98,
-      semanticLabel: label,
-      child: AnimatedContainer(
-        duration: CsMotion.base,
-        curve: CsMotion.standard,
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: EdgeInsets.symmetric(horizontal: cs(14), vertical: cs(10)),
-        decoration: BoxDecoration(
-          color: selected ? CsColors.fill07 : Colors.transparent,
-          borderRadius: BorderRadius.circular(CsRadius.tile),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: cs(20), color: selected ? CsColors.gold : CsColors.ink45),
-            SizedBox(width: cs(14)),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: cs.type.display(
-                  15,
-                  weight: selected ? FontWeight.w700 : FontWeight.w600,
-                  em: 0,
-                  color: selected ? CsColors.ink : CsColors.ink60,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.section, required this.index});
   final _Section section;
@@ -375,13 +326,13 @@ class _SectionHeader extends StatelessWidget {
         ),
         if (section.sprite != null) ...[
           SizedBox(width: cs(16)),
-          Image.asset(
-            section.sprite!,
+          SizedBox(
             height: cs(56),
             width: cs(110),
-            alignment: Alignment.bottomRight,
-            fit: BoxFit.contain,
-            filterQuality: FilterQuality.medium,
+            child: Align(
+              alignment: Alignment.bottomRight,
+              child: CsPixelArt(section.sprite!, dot: cs(56) / (section.sprite!.contains('boss') ? 30 : 17)),
+            ),
           ),
         ],
       ],
@@ -417,13 +368,9 @@ class _RuleRow extends StatelessWidget {
     final cs = context.cs;
     final t = cs.type;
     return Container(
-      padding: EdgeInsets.symmetric(vertical: cs(12)),
-      decoration: BoxDecoration(
-        border: Border(
-          top: first ? const BorderSide(color: CsColors.hairline) : BorderSide.none,
-          bottom: const BorderSide(color: CsColors.hairline),
-        ),
-      ),
+      margin: EdgeInsets.only(bottom: cs(8)),
+      padding: EdgeInsets.symmetric(vertical: cs(11), horizontal: cs(14)),
+      decoration: csRowBox,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -455,13 +402,9 @@ class _InfoRow extends StatelessWidget {
     final cs = context.cs;
     final t = cs.type;
     return Container(
-      padding: EdgeInsets.symmetric(vertical: cs(12)),
-      decoration: BoxDecoration(
-        border: Border(
-          top: first ? const BorderSide(color: CsColors.hairline) : BorderSide.none,
-          bottom: const BorderSide(color: CsColors.hairline),
-        ),
-      ),
+      margin: EdgeInsets.only(bottom: cs(8)),
+      padding: EdgeInsets.symmetric(vertical: cs(11), horizontal: cs(14)),
+      decoration: csRowBox,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -513,17 +456,12 @@ class _PowerUpGrid extends StatelessWidget {
             for (final (file, name, effect) in items)
               Container(
                 width: w,
-                padding: EdgeInsets.symmetric(vertical: cs(9)),
-                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
+                margin: EdgeInsets.only(bottom: cs(8)),
+                padding: EdgeInsets.symmetric(vertical: cs(8), horizontal: cs(14)),
+                decoration: csRowBox,
                 child: Row(
                   children: [
-                    Image.asset(
-                      'assets/game/powerups/$file.png',
-                      width: cs(28),
-                      height: cs(28),
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.medium,
-                    ),
+                    CsPixelArt('assets/game/powerups/$file.png', dot: cs(28) / 13),
                     SizedBox(width: cs(12)),
                     Expanded(
                       child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle.copyWith(fontSize: cs(14))),

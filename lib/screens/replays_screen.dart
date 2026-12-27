@@ -206,13 +206,9 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
       scale: 0.99,
       child: Container(
         constraints: const BoxConstraints(minHeight: 48),
-        padding: EdgeInsets.symmetric(vertical: cs(12)),
-        decoration: BoxDecoration(
-          border: Border(
-            top: first ? const BorderSide(color: CsColors.hairline) : BorderSide.none,
-            bottom: const BorderSide(color: CsColors.hairline),
-          ),
-        ),
+        margin: EdgeInsets.only(bottom: cs(8)),
+        padding: EdgeInsets.symmetric(vertical: cs(11), horizontal: cs(14)),
+        decoration: csRowBox,
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

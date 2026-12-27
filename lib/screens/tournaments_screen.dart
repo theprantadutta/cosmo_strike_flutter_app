@@ -40,12 +40,10 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
       trailing: [
         if (tournamentsState.isOffline)
           const CsMeta('Offline', icon: Symbols.cloud_off_rounded),
-        Flexible(
-          child: CsPressable(
-            semanticLabel: 'Refresh',
-            onTap: () => ref.read(tournamentsProvider.notifier).refresh(),
-            child: SizedBox(height: 44, child: Center(child: CsMeta(_freshnessLabel(tournamentsState)))),
-          ),
+        CsPressable(
+          semanticLabel: 'Refresh',
+          onTap: () => ref.read(tournamentsProvider.notifier).refresh(),
+          child: SizedBox(height: 44, child: Center(child: CsMeta(_freshnessLabel(tournamentsState)))),
         ),
         CsIconButton(
           icon: Symbols.refresh_rounded,
@@ -226,8 +224,9 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
     final winRate = userStats['winRate'] ?? 0;
     Widget detail(String label, String value) => Container(
           constraints: const BoxConstraints(minHeight: 44),
-          padding: EdgeInsets.symmetric(vertical: cs(10)),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
+          margin: EdgeInsets.only(bottom: cs(8)),
+          padding: EdgeInsets.symmetric(vertical: cs(9), horizontal: cs(14)),
+          decoration: csRowBox,
           child: Row(children: [
             Expanded(child: Text(label, style: t.body)),
             Text(value, style: t.display(16, weight: FontWeight.w700, em: 0)),
@@ -313,8 +312,9 @@ class _EventRow extends StatelessWidget {
       scale: 0.99,
       semanticLabel: tm.name,
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: cs(14), horizontal: cs(2)),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
+        margin: EdgeInsets.only(bottom: cs(8)),
+        padding: EdgeInsets.symmetric(vertical: cs(13), horizontal: cs(14)),
+        decoration: csRowBox,
         // IntrinsicHeight lets the trailing chevron centre on the whole row.
         child: IntrinsicHeight(
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

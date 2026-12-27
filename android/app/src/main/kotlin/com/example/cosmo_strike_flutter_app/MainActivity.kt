@@ -22,7 +22,7 @@ class MainActivity : FlutterActivity() {
     /** This launch found an incomplete install (see [IncompleteInstall]). */
     private var incompleteInstall = false
 
-    /** Plays the end of the launch splash over the first Flutter frame. */
+    /** Hides the hand-over from the system splash to Flutter's. */
     private var launchOverlay: LaunchOverlay? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {

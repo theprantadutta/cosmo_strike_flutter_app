@@ -186,7 +186,7 @@ class _StoreScreenState extends State<StoreScreen>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (var i = 0; i < _tabLabels.length; i++) ...[
-                if (i > 0) SizedBox(height: cs(2)),
+                if (i > 0) SizedBox(height: cs(6)),
                 _buildRailItem(i),
               ],
             ],
@@ -197,50 +197,17 @@ class _StoreScreenState extends State<StoreScreen>
   }
 
   Widget _buildRailItem(int i) {
-    final cs = context.cs;
-    final t = cs.type;
     final on = _tabController.index == i;
-    return CsPressable(
+    return CsNavKey(
+      label: _tabLabels[i],
+      selected: on,
+      icon: _tabIcons[i],
+      leading: _tabIcons[i] == null
+          ? (on
+              ? CsPixelArt(CsCoinGlyph.asset, dot: context.cs(19) / 9, tint: CsColors.onLight)
+              : const CsCoinGlyph(size: 19))
+          : null,
       onTap: () => _tabController.animateTo(i),
-      semanticLabel: _tabLabels[i],
-      child: AnimatedContainer(
-        duration: CsMotion.base,
-        curve: CsMotion.standard,
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: EdgeInsets.symmetric(horizontal: cs(14), vertical: cs(11)),
-        decoration: BoxDecoration(
-          color: on ? CsColors.fill07 : Colors.transparent,
-          borderRadius: BorderRadius.circular(CsRadius.tile),
-        ),
-        child: Row(
-          children: [
-            // Credits uses the same gold coin as every balance/price.
-            if (_tabIcons[i] == null)
-              CsCoinGlyph(size: 20, opacity: on ? 1 : 0.55)
-            else
-              Icon(
-                _tabIcons[i],
-                size: cs(20),
-                color: on ? CsColors.gold : CsColors.ink45,
-              ),
-            SizedBox(width: cs(12)),
-            Flexible(
-              child: Text(
-                _tabLabels[i],
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: t.display(
-                  15,
-                  weight: on ? FontWeight.w700 : FontWeight.w600,
-                  em: 0,
-                  height: 1.1,
-                  color: on ? CsColors.ink : CsColors.ink60,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

@@ -205,19 +205,13 @@ Two things are **not committed** (gitignored) and must be provided locally:
 
 ### Branding
 
-The launcher icon and native splash are wired through the standalone
-`flutter_launcher_icons.yaml` and `flutter_native_splash.yaml` (these override
-pubspec; keep icon/splash config only there). Sources live in
-`assets/branding/`. Regenerate with:
+Icons and the launch picture are drawn from the logo by a script; the rest of
+the splash is `lib/widgets/launch_splash.dart`. Regenerate with:
 
 ```bash
+python tools/retro/build_brand.py
 dart run flutter_launcher_icons
-dart run flutter_native_splash:create
 ```
-
-> ⚠️ `flutter_native_splash:create` rewrites `AndroidManifest.xml` and **strips
-> `android:screenOrientation="sensorLandscape"`** from `MainActivity`. Re-add it
-> after every regeneration or the app boots in portrait.
 
 ## Release (Play Store)
 

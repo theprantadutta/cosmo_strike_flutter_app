@@ -351,10 +351,9 @@ class ChallengeRow extends StatelessWidget {
             : null);
 
     final row = Container(
-      padding: EdgeInsets.symmetric(vertical: cs(16)),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: CsColors.hairline)),
-      ),
+      margin: EdgeInsets.only(bottom: cs(8)),
+      padding: EdgeInsets.symmetric(vertical: cs(15), horizontal: cs(14)),
+      decoration: csRowBox,
       child: Row(
         children: [
           CsPop(
