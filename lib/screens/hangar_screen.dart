@@ -174,20 +174,21 @@ class _ShipList extends StatelessWidget {
               final owned = f.ownedWith(hangar.highestCleared);
               final isSel = f.id == selected.id;
               return entrance.wrap(i, CsTile(
-                state: isSel ? CsTileState.current : (owned ? CsTileState.done : CsTileState.locked),
+                state: isSel ? CsTileState.solid : (owned ? CsTileState.done : CsTileState.locked),
                 onTap: owned && !isSel ? () => hangar.selectFrame(f) : null,
                 padding: EdgeInsets.symmetric(horizontal: cs(14), vertical: cs(10)),
                 child: Row(children: [
                   Icon(owned ? Symbols.rocket_rounded : Symbols.lock_rounded,
-                      size: cs(18), color: owned ? CsColors.ink : CsColors.ink25),
+                      size: cs(18), color: isSel ? CsColors.onLight : (owned ? CsColors.ink : CsColors.ink25)),
                   SizedBox(width: cs(12)),
                   Expanded(
                     child: Text(f.name,
-                        maxLines: 1, style: t.rowTitle.copyWith(color: owned ? CsColors.ink : CsColors.ink30)),
+                        maxLines: 1, style: t.rowTitle.copyWith(
+                            color: isSel ? CsColors.onLight : (owned ? CsColors.ink : CsColors.ink45))),
                   ),
                   Text(
                     isSel ? 'FLYING' : (owned ? 'SELECT' : 'CLEAR L${f.unlockLevel.toString().padLeft(2, '0')}'),
-                    style: t.mono(9, color: isSel ? CsColors.mint : (owned ? CsColors.ink55 : CsColors.ink30)),
+                    style: t.mono(10, color: isSel ? CsColors.onLight : (owned ? CsColors.ink55 : CsColors.ink45)),
                   ),
                 ]),
               ));

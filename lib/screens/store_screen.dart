@@ -123,11 +123,11 @@ class _StoreScreenState extends State<StoreScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const CsBackButton(),
-                            SizedBox(width: cs(4)),
+                            SizedBox(width: cs(12)),
                             Text(
                               'ARMORY',
                               maxLines: 1,
-                              style: cs.type.mono(11, color: CsColors.ink, weight: FontWeight.w600),
+                              style: cs.type.mono(18, color: CsColors.ink, weight: FontWeight.w700, em: .05),
                             ),
                           ],
                         ),
@@ -204,7 +204,7 @@ class _StoreScreenState extends State<StoreScreen>
       icon: _tabIcons[i],
       leading: _tabIcons[i] == null
           ? (on
-              ? CsPixelArt(CsCoinGlyph.asset, dot: context.cs(19) / 9, tint: CsColors.onLight)
+              ? CsPixelArt(CsCoinGlyph.asset, dot: context.cs(19) / 9)
               : const CsCoinGlyph(size: 19))
           : null,
       onTap: () => _tabController.animateTo(i),
@@ -412,7 +412,19 @@ class _StoreScreenState extends State<StoreScreen>
       onTap: onTap,
       preview: preview,
       badge: showCommandBadge
-          ? const CsChip('All Access', kind: CsChipKind.gold, icon: Symbols.lock_rounded)
+          // Just the lock: the row above the grid says what opens it, and a
+          // word here covers the ship.
+          ? Semantics(
+              label: 'Included with All Access',
+              child: Container(
+                padding: EdgeInsets.all(cs(4)),
+                decoration: BoxDecoration(
+                  color: CsColors.ink,
+                  borderRadius: BorderRadius.circular(cs(4)),
+                ),
+                child: Icon(Symbols.lock_rounded, size: cs(13), color: CsColors.onLight, fill: 1),
+              ),
+            )
           : null,
       name: name,
       description: description,
@@ -968,10 +980,10 @@ class _StoreScreenState extends State<StoreScreen>
                 Text(kit.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
                 SizedBox(height: cs(3)),
                 Text(
-                  '${_kitContents(kit)} · ${kit.description}'.toUpperCase(),
-                  maxLines: 1,
+                  '${_kitContents(kit)} · ${kit.description}',
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: t.mono(10, em: 0.06, color: CsColors.ink55),
+                  style: t.body.copyWith(height: 1.3),
                 ),
               ],
             ),
@@ -1007,7 +1019,7 @@ class _StoreScreenState extends State<StoreScreen>
       priceLabel: price,
       equippedLabel: 'On',
       ownedLabel: productId == null ? 'Free' : 'Owned',
-      equipLabel: 'Switch on',
+      equipLabel: 'Use',
       onEquip: () {
         context.read<ThemeCubit>().setTheme(target);
         showCsToast(context, 'Backlight: ${target.displayName}.',
@@ -1416,7 +1428,7 @@ class _StoreScreenState extends State<StoreScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Symbols.confirmation_number_rounded, size: cs(26), color: offer.color),
+          const CsEmblem(CsEmblemKind.trophy, size: 44),
           const Spacer(),
           Text(
             offer.name,
@@ -1456,7 +1468,7 @@ class _StoreScreenState extends State<StoreScreen>
       preview: ColoredBox(
         color: CsColors.raised,
         child: Center(
-          child: Icon(item.icon, size: cs(34), color: CsColors.ink),
+          child: CsPixelArt(item.pixelArt, dot: cs(56) / 13),
         ),
       ),
       badge: owned > 0 ? CsChip('×$owned', kind: CsChipKind.mint) : null,
@@ -1529,7 +1541,7 @@ class _StoreScreenState extends State<StoreScreen>
         children: [
           Row(
             children: [
-              CsIconDisc(lead?.icon ?? Symbols.bolt_rounded, size: 34, color: CsColors.gold),
+              CsPixelArt((lead ?? PremiumPowerUpType.speedBoost).pixelArt, dot: cs(36) / 13),
               SizedBox(width: cs(12)),
               Expanded(
                 child: Column(
@@ -1540,7 +1552,7 @@ class _StoreScreenState extends State<StoreScreen>
                     SizedBox(height: cs(2)),
                     Text(
                       bundle.description,
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: t.display(11, weight: FontWeight.w400, em: 0, height: 1.25, color: CsColors.ink55),
                     ),
@@ -1551,17 +1563,22 @@ class _StoreScreenState extends State<StoreScreen>
           ),
           SizedBox(height: cs(10)),
           Expanded(
-            child: ClipRect(
-              child: Wrap(
-                spacing: cs(6),
-                runSpacing: cs(6),
-                children: [
-                  for (final entry in bundle.powerUps.entries)
-                    CsChip(
-                      '${entry.key.displayName} ×${entry.value}',
-                      icon: entry.key.icon,
-                    ),
-                ],
+            // Everything in the box, always: the list shrinks before it is cut.
+            child: LayoutBuilder(
+              builder: (context, box) => FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topLeft,
+                child: SizedBox(
+                  width: box.maxWidth,
+                  child: Wrap(
+                    spacing: cs(6),
+                    runSpacing: cs(6),
+                    children: [
+                      for (final entry in bundle.powerUps.entries)
+                        CsChip('${entry.key.displayName} ×${entry.value}'),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -1686,7 +1703,7 @@ class _ItemTile extends StatelessWidget {
                 SizedBox(height: cs(2)),
                 Text(
                   description,
-                  maxLines: cs.isCompact ? 1 : 2,
+                  maxLines: cs.isTablet ? 3 : (cs.isCompact ? 1 : 2),
                   overflow: TextOverflow.ellipsis,
                   style: t.display(11, weight: FontWeight.w400, em: 0, height: 1.25, color: CsColors.ink55),
                 ),

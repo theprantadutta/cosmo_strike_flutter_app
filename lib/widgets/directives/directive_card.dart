@@ -81,7 +81,7 @@ class DirectiveCard extends StatefulWidget {
     // padding + title row + reward line + bar + gaps, OR the Fly/Claim pill.
     final middle = (19.2 + 12.6) * s + 2 * cs(6) + _barHeight(cs);
     final pill = _pillHeight(cs);
-    return 2 * cs(8) + (middle > pill ? middle : pill);
+    return 2 * cs(5) + 2 + (middle > pill ? middle : pill);
   }
 
   /// [minHeight] plus one line of description: the board keeps cards at
@@ -183,16 +183,18 @@ class _CardBody extends StatelessWidget {
     // ── Density, from the height this card was given ──────────────────────
     final h = height.isFinite ? height : cs(150);
     final roomy = h >= cs(130);
-    final padV = roomy ? cs(18) : (h >= cs(110) ? cs(14) : cs(8));
+    final padV = roomy ? cs(18) : (h >= cs(110) ? cs(14) : cs(5));
     final padH = roomy ? cs(22) : cs(16);
-    final inner = h - 2 * padV;
+    // A pixel spare: text lines round up to whole pixels.
+    final inner = h - 2 * padV - 2;
 
     final barH = DirectiveCard._barHeight(cs);
     final pillH = DirectiveCard._pillHeight(cs);
     final titleSize = roomy ? 20.0 : 16.0;
     final titleH = titleSize * 1.2 * s;
     final rewardH = 12.6 * s;
-    final descLineH = 13 * 1.35 * s;
+    // From the real style: a line that is a hair taller overflows the card.
+    final descLineH = (t.body.fontSize! * (t.body.height ?? 1.35)).ceilToDouble();
     final gapS = cs(4);
     final gapM = cs(6);
     // Title row + reward + bar and their gaps (the minimum middle column).
@@ -268,7 +270,7 @@ class _CardBody extends StatelessWidget {
           ),
         ),
         SizedBox(width: cs(8)),
-        CsChip(c.difficulty.displayName),
+        FittedBox(fit: BoxFit.scaleDown, child: CsChip(c.difficulty.displayName)),
       ],
     );
 
@@ -297,7 +299,8 @@ class _CardBody extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        titleRow,
+        // The difficulty tag must not make the row taller than the title.
+        SizedBox(height: titleH.ceilToDouble(), child: titleRow),
         if (descLines > 0) ...[
           SizedBox(height: gapS),
           Text(

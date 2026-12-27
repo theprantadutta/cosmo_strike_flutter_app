@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:go_router/go_router.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 
 /// How to play (Prism Noir): a section list on the LEFT styled like the
-/// store's category list (selected = 7% white fill + gold icon) with a
-/// "Back to game" action under it, and the selected section on the RIGHT —
+/// store's category list (the open one is solid ink)
+/// and the selected section on the RIGHT —
 /// mono eyebrow, Syne headline, then hairline rows with Symbols glyphs or
 /// the real in-game sprites.
 class InstructionsScreen extends StatefulWidget {
@@ -32,7 +31,7 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
         sprite: 'assets/game/player/player_ship.png'),
     _Section(Symbols.touch_app_rounded, 'Controls', ['Fly by ', 'feel.']),
     _Section(Symbols.military_tech_rounded, 'Combat', ['Chain, graze, ', 'counter.']),
-    _Section(Symbols.flare_rounded, 'Power-Ups', ['Fly into the ', 'orbs.']),
+    _Section(Symbols.flare_rounded, 'Power-Ups', ['Fly into the ', 'badges.']),
     _Section(Symbols.warning_rounded, 'Bosses & Terrain', ['Read the ', 'tell.'],
         sprite: 'assets/game/bosses/boss_mothership.png'),
     _Section(Symbols.lightbulb_rounded, 'Field Notes', ['Fly like an ', 'ace.']),
@@ -69,17 +68,6 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
                     ),
                 ],
               ),
-            ),
-            // Short phones: the top-bar back arrow is enough; give the
-            // section list the room instead.
-            if (!cs.isCompact) SizedBox(height: cs(10)),
-            if (!cs.isCompact) CsButton.secondary(
-              onPressed: () => context.pop(),
-              label: 'Back to Game',
-              icon: Symbols.arrow_back_rounded,
-              // Phones: the compact pill so the label never truncates.
-              size: cs.isTablet ? CsButtonSize.regular : CsButtonSize.small,
-              expand: true,
             ),
           ],
         ),
@@ -195,7 +183,7 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
           _InfoRow(
             leading: CsIconDisc(Symbols.grid_view_rounded, color: CsColors.gold),
             title: 'Formation Wipe',
-            chip: 'bonus + orb',
+            chip: 'bonus + pickup',
             body: 'Destroy an entire formation fast for a wipe bonus, '
                 'Overdrive charge and a guaranteed pickup drop',
           ),
@@ -213,7 +201,7 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
             ('powerup_speed', 'Speed', 'move faster'),
             ('powerup_x2', '×2 Score', '10 seconds'),
             ('powerup_slowmo', 'Slow-Mo', 'slows enemies'),
-            ('powerup_magnet', 'Magnet', 'pulls orbs in'),
+            ('powerup_magnet', 'Magnet', 'pulls pickups in'),
             ('powerup_ghost', 'Ghost', 'phase through'),
             ('powerup_bomb', 'Bomb', 'clears screen'),
             ('powerup_life', 'Extra Life', '+1 ship'),
@@ -267,7 +255,7 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
       default:
         return const [
           _RuleRow(
-            'Wipe whole formations fast — the bonus and guaranteed orb '
+            'Wipe whole formations fast — the bonus and guaranteed pickup '
             'beat picking off stragglers',
             tip: true,
             first: true,
@@ -444,7 +432,7 @@ class _PowerUpGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     final t = cs.type;
-    final cols = cs.isTablet ? 3 : 2;
+    final cols = 2;
     return Padding(
       padding: EdgeInsets.only(bottom: cs(18)),
       child: LayoutBuilder(builder: (context, c) {

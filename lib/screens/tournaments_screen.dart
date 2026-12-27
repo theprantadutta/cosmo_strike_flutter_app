@@ -124,7 +124,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
       const CsLabel('Live now'),
       SizedBox(height: cs(4)),
       Text(
-        state.isLoading && state.activeTournaments.isEmpty ? '—' : '${live.length}',
+        state.isLoading && state.activeTournaments.isEmpty ? '--' : '${live.length}'.padLeft(2, '0'),
         maxLines: 1,
         style: t.scoreGiant.copyWith(height: 1.05, color: live.isEmpty ? CsColors.ink25 : CsColors.ink),
       ),

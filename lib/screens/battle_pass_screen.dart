@@ -201,7 +201,7 @@ String _daysRemainingText(BattlePassSeason season) {
 
 IconData _rewardIcon(BattlePassReward r) => switch (r.type) {
       BattlePassRewardType.xp => Symbols.star_rounded,
-      BattlePassRewardType.coins => Symbols.paid_rounded,
+      BattlePassRewardType.coins => Symbols.toll_rounded,
       BattlePassRewardType.theme => Symbols.palette_rounded,
       BattlePassRewardType.skin => Symbols.rocket_rounded,
       BattlePassRewardType.trail => Symbols.auto_awesome_rounded,
@@ -385,7 +385,8 @@ class _Header extends StatelessWidget {
       children: [
         Expanded(child: left),
         SizedBox(width: cs(24)),
-        Flexible(child: right),
+        Expanded(
+            child: Align(alignment: Alignment.topRight, heightFactor: 1, child: right)),
       ],
     );
   }
@@ -429,7 +430,7 @@ class _PremiumCard extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(cs(18), cs(12), cs(hasPremium ? 20 : 12), cs(12)),
       decoration: BoxDecoration(
         color: CsColors.gold.withValues(alpha: .06),
-        borderRadius: BorderRadius.circular(cs(20)),
+        borderRadius: BorderRadius.circular(CsRadius.tile),
         border: Border.all(color: CsColors.gold.withValues(alpha: .35)),
       ),
       child: Row(
@@ -600,7 +601,15 @@ class _TierStrip extends StatelessWidget {
             SizedBox(height: gap),
             SizedBox(
               height: tileH,
-              child: Align(alignment: Alignment.centerLeft, child: CsLabel('All Access', size: 10, color: CsColors.gold)),
+              child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        CsLabel('All', size: 10, color: CsColors.gold),
+                        CsLabel('Access', size: 10, color: CsColors.gold),
+                      ])),
             ),
           ],
         ),
@@ -677,18 +686,10 @@ class _TierStrip extends StatelessWidget {
     final tier = level.level;
     final reached = tier <= state.currentTier;
 
-    // No reward on this lane/tier: a quiet hairline dash instead of an
-    // empty card, so the reward-bearing tiles carry the strip.
+    // No reward on this lane/tier: an empty box, fainter than the full ones.
     if (reward == null) {
-      return SizedBox(
-        height: height,
-        child: const Center(
-          child: FractionallySizedBox(
-            widthFactor: 0.2,
-            child: SizedBox(height: 1, child: ColoredBox(color: CsColors.hairline)),
-          ),
-        ),
-      );
+      return CsTile(
+          state: CsTileState.locked, height: height, child: const SizedBox.expand());
     }
 
     final claimed = premium ? state.isPremiumTierClaimed(tier) : state.isFreeTierClaimed(tier);
@@ -709,17 +710,16 @@ class _TierStrip extends StatelessWidget {
 
     if (claimable) {
       return CsTile(
-        state: CsTileState.current,
+        state: CsTileState.solid,
         height: height,
         padding: EdgeInsets.zero,
         onTap: isClaiming ? null : () => onClaim(tier: tier, isPremium: premium, reward: reward),
         child: isClaiming
-            ? const Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)))
+            ? const Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: CsColors.onLight)))
             : _TileLabel(
                 icon: _rewardIcon(reward),
-                iconColor: premium ? CsColors.gold : CsColors.ink,
                 label: 'CLAIM · ${_rewardShort(reward)}',
-                color: CsColors.ink,
+                color: CsColors.onLight,
               ),
       );
     }

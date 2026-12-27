@@ -43,10 +43,11 @@ class SubscriptionLegalLinks extends StatelessWidget {
       decorationColor: CsColors.ink30,
     );
     return Wrap(
+      spacing: context.cs(18),
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ...leading,
-        if (!compact) Text('All Access auto-renews until cancelled  ·  ', style: quiet),
+        if (!compact) Text('All Access auto-renews until cancelled', style: quiet),
         _Link(
           label: compact ? 'Terms' : 'Terms of Use',
           style: link,
@@ -55,7 +56,6 @@ class SubscriptionLegalLinks extends StatelessWidget {
             mode: LaunchMode.externalApplication,
           ),
         ),
-        Text('  ·  ', style: quiet),
         _Link(
           label: compact ? 'Privacy' : 'Privacy Policy',
           style: link,

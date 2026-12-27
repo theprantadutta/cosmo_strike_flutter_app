@@ -80,6 +80,21 @@ enum PremiumPowerUpType {
     }
   }
 
+  /// Its badge: the same one the pickup wears in flight.
+  String get pixelArt {
+    final name = switch (this) {
+      PremiumPowerUpType.speedBoost => 'speed',
+      PremiumPowerUpType.invincibility => 'shield',
+      PremiumPowerUpType.scoreMultiplier => 'x2',
+      PremiumPowerUpType.slowMotion => 'slowmo',
+      PremiumPowerUpType.teleport => 'warp',
+      PremiumPowerUpType.ghostMode => 'ghost',
+      PremiumPowerUpType.magneticPickup => 'magnet',
+      PremiumPowerUpType.scoreShield => 'life',
+    };
+    return 'assets/game/powerups/powerup_$name.png';
+  }
+
   /// What the gear ACTUALLY does in a run — matches ArmedLoadout.apply
   /// exactly; don't promise what the engine doesn't do.
   String get description {
@@ -97,7 +112,7 @@ enum PremiumPowerUpType {
       case PremiumPowerUpType.ghostMode:
         return 'Phase through enemies and bullets for 12 seconds.';
       case PremiumPowerUpType.magneticPickup:
-        return 'Pickup orbs home toward you for 60 seconds.';
+        return 'Pickups home toward you for 60 seconds.';
       case PremiumPowerUpType.scoreShield:
         return 'One charge: a lethal hit restores half hull instead.';
     }

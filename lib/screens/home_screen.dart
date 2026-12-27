@@ -1129,18 +1129,18 @@ class _GameModeFirstLaunchSheetState extends State<_GameModeFirstLaunchSheet> {
     final cs = context.cs;
     final on = _selected == mode;
     return CsTile(
-      state: on ? CsTileState.current : CsTileState.future,
+      state: on ? CsTileState.solid : CsTileState.done,
       onTap: () => setState(() => _selected = mode),
       height: cs(64).clamp(48.0, 96.0),
       padding: EdgeInsets.symmetric(horizontal: cs(10), vertical: cs(8)),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(CsIcons.mode(mode), size: cs(18), color: on ? CsColors.ink : CsColors.ink45),
+        Icon(CsIcons.mode(mode), size: cs(20), color: on ? CsColors.onLight : CsColors.ink),
         SizedBox(height: cs(6)),
         Text(
           mode.name.toUpperCase(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: cs.type.mono(9, color: on ? CsColors.ink : CsColors.ink55),
+          style: cs.type.mono(11, color: on ? CsColors.onLight : CsColors.ink, weight: FontWeight.w600),
         ),
       ]),
     );

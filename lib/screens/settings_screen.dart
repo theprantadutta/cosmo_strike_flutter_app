@@ -28,6 +28,7 @@ import 'package:cosmo_strike_flutter_app/services/review_service.dart';
 import 'package:cosmo_strike_flutter_app/services/share_service.dart';
 import 'package:cosmo_strike_flutter_app/services/walkthrough_service.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart';
+import 'package:cosmo_strike_flutter_app/theme/lcd_palette.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/widgets/credits_dialog.dart';
 
@@ -56,7 +57,7 @@ const _kSections = <(IconData, String)>[
   (Symbols.person_rounded, 'Pilot'),
   (Symbols.help_rounded, 'Help'),
   (Symbols.workspace_premium_rounded, 'All Access'),
-  (Symbols.accessibility_new_rounded, 'Access'),
+  (Symbols.accessibility_new_rounded, 'Accessibility'),
 ];
 
 class _SettingsScreenState extends State<SettingsScreen> {
@@ -304,7 +305,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             radius: const Radius.circular(1),
             child: ListView.separated(
               controller: _railScrollController,
-              padding: EdgeInsets.only(right: cs(8)),
+              padding: EdgeInsets.zero,
               itemCount: _kSections.length,
               separatorBuilder: (_, _) => SizedBox(height: cs(6)),
               itemBuilder: (context, i) => CsNavKey(
@@ -316,12 +317,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ),
-        // Short phones: the top-bar back arrow is enough; give the
-        // section list the room instead.
-        if (!cs.isCompact) SizedBox(height: cs(10)),
-        if (!cs.isCompact) CsButton.secondary(
+        // From the menu the back key in the title bar is enough; from a paused
+        // run, say where it goes.
+        if (widget.fromRun && !cs.isCompact) SizedBox(height: cs(10)),
+        if (widget.fromRun && !cs.isCompact) CsButton.secondary(
           onPressed: () => context.pop(),
-          label: widget.fromRun ? 'Back to flight' : 'Back',
+          label: 'Back to flight',
           icon: Symbols.arrow_back_rounded,
           // Phones: the compact pill so the label never truncates.
           size: cs.isTablet ? CsButtonSize.regular : CsButtonSize.small,
@@ -612,15 +613,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// One-tap color-blind friendly sector. Toggling on applies the high-contrast
-  /// blue↔orange [GameTheme.highContrast] palette through the normal ThemeCubit
+  /// black-on-white [GameTheme.highContrast] display through the normal ThemeCubit
   /// path (persisted + synced); toggling off returns to Handset.
   Widget _buildColorBlindControl(ThemeState themeState) {
     final isOn = themeState.currentTheme == GameTheme.highContrast;
     return _buildSwitchRow(
       icon: Symbols.contrast_rounded,
       title: 'Color-Blind Friendly',
-      subtitle: 'High-contrast blue & orange gameplay palette that stays '
-          'distinct for all types of color blindness.',
+      subtitle: 'Black and white display. Danger and pickups differ by shape, '
+          'never only by colour.',
       value: isOn,
       first: true,
       onChanged: (value) async {
@@ -808,7 +809,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 final isSelected = _selectedGameMode == mode;
                 return CsTile(
                   width: w,
-                  state: isSelected ? CsTileState.current : CsTileState.future,
+                  state: isSelected ? CsTileState.solid : CsTileState.done,
                   padding: EdgeInsets.symmetric(horizontal: cs(10), vertical: cs(10)),
                   onTap: () async {
                     setState(() => _selectedGameMode = mode);
@@ -825,7 +826,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Icon(
                           CsIcons.mode(mode),
                           size: cs(16),
-                          color: isSelected ? CsColors.ink : CsColors.ink45,
+                          color: isSelected ? CsColors.onLight : CsColors.ink,
                         ),
                         SizedBox(width: cs(8)),
                         Expanded(
@@ -837,7 +838,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               12,
                               weight: FontWeight.w700,
                               em: 0,
-                              color: isSelected ? CsColors.ink : CsColors.ink60,
+                              color: isSelected ? CsColors.onLight : CsColors.ink,
                             ),
                           ),
                         ),
@@ -1894,12 +1895,13 @@ class _ThemeSwatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
+    final p = LcdPalette.byId(theme.wireId);
     return Container(
       width: cs(44),
       height: cs(28),
       decoration: BoxDecoration(
-        color: theme.backgroundColor,
-        borderRadius: BorderRadius.circular(cs(8)),
+        color: p.glow,
+        borderRadius: BorderRadius.circular(CsRadius.tile),
         border: Border.all(color: CsColors.lineSubtle),
       ),
       child: Row(
@@ -1908,12 +1910,12 @@ class _ThemeSwatch extends StatelessWidget {
           Container(
             width: cs(10),
             height: cs(10),
-            decoration: BoxDecoration(color: theme.shipColor, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(color: p.ink, borderRadius: BorderRadius.circular(2)),
           ),
           Container(
             width: cs(7),
             height: cs(7),
-            decoration: BoxDecoration(color: theme.secondaryColor, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: p.hot, borderRadius: BorderRadius.circular(1)),
           ),
         ],
       ),

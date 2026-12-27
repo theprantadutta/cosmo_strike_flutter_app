@@ -82,7 +82,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
     'Chain kills without taking a hit to climb the ×4 combo.',
     'Skim enemy fire to graze. Grazes fill the Overdrive meter.',
     'Full Overdrive: tap it for a piercing beam and double score.',
-    'Wipe a whole formation fast for a bonus and an orb.',
+    'Wipe a whole formation fast for a bonus and a pickup.',
     'Every boss attack telegraphs. Watch the windup, then move.',
     'Pick an upgrade after each clear. It stacks for the run.',
     'Hangar upgrades are permanent. Spend credits between runs.',

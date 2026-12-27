@@ -441,7 +441,7 @@ class Boss extends PositionComponent
       if (_shieldPopupCd <= 0) {
         _shieldPopupCd = 0.9;
         game.pools.scorePopup(
-          position + Vector2(-size.x * 0.3, -size.y * 0.4),
+          position + Vector2(-size.x * 0.3, -size.y * 0.5 - 14),
           'SHIELDED',
           color: CosmoPalette.violet,
         );

@@ -339,7 +339,7 @@ class StrikeCommandFooter extends StatelessWidget {
       style: fine,
       linkStyle: link,
       leading: [
-        if (status != null) Text('$status  ·  ', style: fine.copyWith(color: CsColors.cyan)),
+        if (status != null) Text('$status', style: fine.copyWith(color: CsColors.cyan)),
         CsPressable(
           onTap: restoring ? null : onRestore,
           semanticLabel: 'Restore purchases',
@@ -348,7 +348,6 @@ class StrikeCommandFooter extends StatelessWidget {
             child: Center(widthFactor: 1, child: Text(restoring ? 'Restoring…' : 'Restore purchases', style: link)),
           ),
         ),
-        Text('  ·  ', style: fine),
       ],
     );
   }
