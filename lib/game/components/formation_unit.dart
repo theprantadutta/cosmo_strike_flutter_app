@@ -62,6 +62,7 @@ class Formation extends Component with HasGameReference<CosmoStrikeGame> {
     _speed = anchorType.baseSpeed *
         level.speedScale *
         game.mode.difficultyMultiplier *
+        game.enemyMoveScale *
         spec.speedScale;
     _centerY = _top + _span * spec.y01;
     _gap01 = spec.gap01 ?? (0.2 + game.rng.nextDouble() * 0.6);
@@ -99,6 +100,7 @@ class Formation extends Component with HasGameReference<CosmoStrikeGame> {
       hpScale: level.hpScale,
       speedScale: level.speedScale *
           game.mode.difficultyMultiplier *
+        game.enemyMoveScale *
           spec.speedScale,
       fireRateScale: level.fireRateScale,
       scoreScale: level.scoreScale,

@@ -12,13 +12,10 @@ abstract final class GameAssets {
   static const String prefix = 'assets/game/';
 
   // ---- player ----
-  static const String playerShip = 'player/player_ship.png';
-  static const String playerShipUp = 'player/player_ship_up.png';
-  static const String playerShipDown =
-      'player/player_ship_down.png';
+  static const String playerShip = 'player/flight_ship.png';
   /// Hull patterns of the paid liveries, 21x15 per frame; `ionic` has 6
   /// frames and `prism` 8, the others one.
-  static String livery(String name) => 'player/livery_$name.png';
+  static String livery(String name) => 'player/flight_$name.png';
   static const List<String> liveryNames = [
     'aurum', 'vanta', 'redline', 'glacier', //
     'ionic', 'solstice', 'viridian', 'prism',
@@ -42,6 +39,7 @@ abstract final class GameAssets {
   static const String enemyTurret = 'enemies/enemy_turret.png';
 
   // ---- bosses ----
+  static const String bossScout = 'bosses/boss_scout.png';
   static const String bossDreadnought = 'bosses/boss_dreadnought.png';
   static const String bossHiveQueen = 'bosses/boss_hive_queen.png';
   static const String bossWarMachine = 'bosses/boss_war_machine.png';
@@ -130,8 +128,6 @@ abstract final class GameAssets {
 
   static const List<String> all = [
     playerShip,
-    playerShipUp,
-    playerShipDown,
     playerExhaustSheet,
     enemyDart,
     enemyWasp,
@@ -144,6 +140,7 @@ abstract final class GameAssets {
     enemyCrawler,
     enemySaucer,
     enemyTurret,
+    bossScout,
     bossDreadnought,
     bossHiveQueen,
     bossWarMachine,

@@ -107,7 +107,7 @@ class PlayerShip extends PositionComponent
   // ---- livery: a hull pattern of its own, some of them animated ----
   double _liveryTime = 0;
   static const double _liveryFps = 7;
-  static const double _hullDots = 21;
+  static const double _hullDots = 14;
 
   // ---- static render paints (no per-frame allocation) ----
   static final Paint _fadePaint = Paint();
@@ -199,8 +199,10 @@ class PlayerShip extends PositionComponent
   Future<void> onLoad() async {
     add(RectangleHitbox(
       collisionType: CollisionType.active,
-      size: Vector2(size.x * 0.7, size.y * 0.7),
-      position: size * 0.15,
+      // Forgiving: only the middle of the hull can be hit, so slipping
+      // between shots works.
+      size: Vector2(size.x * 0.5, size.y * 0.4),
+      position: Vector2(size.x * 0.25, size.y * 0.3),
     ));
     flyIn();
   }
@@ -602,7 +604,7 @@ class PlayerShip extends PositionComponent
 
     // Thrust behind the tail nozzles. Full burn on the way in.
     canvas.save();
-    canvas.translate(center.dx - 54, center.dy);
+    canvas.translate(center.dx - 38, center.dy);
     if (flyingIn) canvas.scale(1.5, 1);
     canvas.translate(-_exhaustSize.x / 2, -_exhaustSize.y / 2);
     _exhaust.getSprite().renderDots(canvas, _exhaustSize, paint: feedback);

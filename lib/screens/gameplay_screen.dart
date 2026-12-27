@@ -156,6 +156,7 @@ class _GameplayScreenState extends State<GameplayScreen>
   /// First-run pressure easing for this run (0 = none), from
   /// [GameTuning.onboardingEase].
   double _onboardingEase = 0;
+  bool _easeLevels = false;
 
   /// The onboarding_run_ended event fires once (game over OR quit).
   bool _onboardingRunEndTracked = false;
@@ -242,6 +243,7 @@ class _GameplayScreenState extends State<GameplayScreen>
         _dailySeed == null &&
         _tournamentId == null &&
         _mode != GameMode.knifeEdge;
+    _easeLevels = easeEligible;
     _onboardingEase = easeEligible ? GameTuning.onboardingEase(runsBefore) : 0;
     _trackFunnelStart(firstRun);
 
@@ -322,6 +324,7 @@ class _GameplayScreenState extends State<GameplayScreen>
       seed: _dailySeed,
       hangar: HangarService.instance.loadout,
       onboardingEase: _onboardingEase,
+      easeLevels: _easeLevels,
       // No continue offer in the onboarding runs: the game over (and its
       // instant Retry) comes straight up.
       allowRevive: RunContext.allowsRevive(

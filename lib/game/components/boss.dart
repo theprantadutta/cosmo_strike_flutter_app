@@ -34,7 +34,7 @@ class Boss extends PositionComponent
   })  : maxHp = (def.baseHp * hpScale * GameTuning.bossHullScale).round(),
         super(
           position: spawn,
-          size: Vector2(200, 152),
+          size: Vector2(def.width, def.height),
           anchor: Anchor.center,
           priority: 9,
         );
@@ -285,6 +285,8 @@ class Boss extends PositionComponent
         position.y, targetY, _velocity, 1, dt, _maxVerticalSpeed, 0.35);
   }
 
+  static const double _maxBraking = 6200;
+
   /// Critically damped spring toward [target] on one [axis] of [velocity]:
   /// eases in and out, keeps momentum, never overshoots from rest.
   static double _glide(double current, double target, Vector2 velocity,
@@ -296,7 +298,15 @@ class Boss extends PositionComponent
     final change = (current - target).clamp(-maxChange, maxChange).toDouble();
     final v = velocity[axis];
     final step = (v + omega * change) * dt;
-    velocity[axis] = (v - omega * step) * decay;
+    final next = (v - omega * step) * decay;
+    // A ram cut short by a phase change still carries all its speed: brake as
+    // hard as a ram itself does, never harder.
+    final limit = _maxBraking * dt;
+    if ((next - v).abs() > limit) {
+      velocity[axis] = v + limit * (next - v).sign;
+      return current + velocity[axis] * dt;
+    }
+    velocity[axis] = next;
     return current - change + (change + step) * decay;
   }
 

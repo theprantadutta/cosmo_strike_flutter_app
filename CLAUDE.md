@@ -248,9 +248,15 @@ downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
   bullet speed rise per level; clean flying raises fire rate/aim (hits ease it);
   idling draws a sniper volley. The basic gun does NOT shoot bullets down (laser
   and Overdrive do). ALL feel numbers live in `lib/game/tuning.dart`.
-  First runs are eased (`GameTuning.onboardingEase`: softer fire rate /
-  bullet speed / aimed share over the 3 onboarding runs), never for Daily
-  Run, Sector Cup or Knife Edge runs (decided in `gameplay_screen`).
+  **Early levels are easy on purpose** (owner, Dec 2026: "that's why new users
+  leave"): `GameTuning.levelEase` is full on levels 1-3 and fades out by level 8,
+  for every player; first runs also get `onboardingEase`, the stronger wins. It
+  softens fire, bullet and enemy speed, damage, rocks and bosses, stops the idle
+  sniper and repairs the hull between levels. Never for Daily Run, Sector Cup or
+  Knife Edge. `test/beginner_run_test.dart` flies levels 1-3 without dodging and
+  fails if they get hard again. Levels 1-2 have the small Scout boss.
+- **Room to dodge**: the ship in flight (`flight_ship.png`) is smaller than the
+  menu one and only the middle of its hull can be hit. Don't enlarge either.
 - **Upgrade draft** (`run_upgrades.dart`, `widgets/gameplay/upgrade_draft_overlay.dart`):
   pick 1 of 3 after every level clear; stacks for the run only.
 - **Hangar** (`hangar.dart`, `services/hangar_service.dart`, `screens/hangar_screen.dart`):

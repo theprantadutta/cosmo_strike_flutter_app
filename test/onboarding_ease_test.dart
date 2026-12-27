@@ -30,6 +30,19 @@ void main() {
     });
   });
 
+  group('GameTuning.levelEase', () {
+    test('full on the first levels, then a step less each level, then none', () {
+      for (var l = 1; l <= GameTuning.fullEaseLevel; l++) {
+        expect(GameTuning.levelEase(l), 1.0);
+      }
+      for (var l = GameTuning.fullEaseLevel + 1; l <= GameTuning.fullStrengthLevel; l++) {
+        expect(GameTuning.levelEase(l), lessThan(GameTuning.levelEase(l - 1)));
+      }
+      expect(GameTuning.levelEase(GameTuning.fullStrengthLevel), 0.0);
+      expect(GameTuning.levelEase(24), 0.0);
+    });
+  });
+
   group('GameTuning.eased', () {
     test('full ease applies the full-ease multiplier', () {
       expect(GameTuning.eased(GameTuning.onboardingFireRateScale, 1),

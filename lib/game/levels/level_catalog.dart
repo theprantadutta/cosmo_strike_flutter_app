@@ -1,5 +1,7 @@
 import 'package:flutter/painting.dart';
 
+import '../components/bosses/boss_attacks.dart';
+import '../components/bosses/boss_brain.dart';
 import '../components/power_up.dart' show PowerUpKind;
 import '../game_assets.dart';
 import 'formation.dart';
@@ -147,6 +149,23 @@ abstract final class LevelCatalog {
     return i < levels.length ? levels[i] : packs[i - levels.length];
   }
 
+  /// Level 1's boss: single shots, then a small open fan. Learn to sidestep.
+  static const List<BossPhase> _scoutFirst = [
+    BossPhase(untilHpFrac: 0.5, attacks: [AimedBurstAttack()]),
+    BossPhase(untilHpFrac: 0, attacks: [AimedBurstAttack(), AimedFanAttack()]),
+  ];
+
+  /// Level 2's: the same moves mixed, and it sweeps up and down at the end.
+  static const List<BossPhase> _scoutSecond = [
+    BossPhase(untilHpFrac: 0.5, attacks: [AimedFanAttack(), AimedBurstAttack()]),
+    BossPhase(
+      untilHpFrac: 0,
+      intervalScale: 0.9,
+      movement: BossMovement.sweepVertical,
+      attacks: [AimedFanAttack(), AimedBurstAttack()],
+    ),
+  ];
+
   static const List<LevelDef> levels = [
     // ===================== ASTEROID BELT (1-3) =====================
     // L1 teaches: formations are units (wipe them!) + threading a wall.
@@ -197,11 +216,16 @@ abstract final class LevelCatalog {
       ]),
       boss: BossDef(
         type: BossType.dreadnought,
-        baseHp: 60,
-        attackInterval: 2.2,
+        customName: 'Scout Leader',
+        customAsset: GameAssets.bossScout,
+        customPhases: _scoutFirst,
+        width: 104,
+        height: 84,
+        baseHp: 45,
+        attackInterval: 1.8,
         bulletSpeed: 180,
-        sprayCount: 8,
-        aimedCount: 2,
+        sprayCount: 3,
+        aimedCount: 1,
       ),
     ),
     // L2 teaches: serpentine chains weave + column dives drop from above.
@@ -265,11 +289,16 @@ abstract final class LevelCatalog {
       ]),
       boss: BossDef(
         type: BossType.dreadnought,
-        baseHp: 85,
-        attackInterval: 2.0,
-        bulletSpeed: 200,
-        sprayCount: 10,
-        aimedCount: 3,
+        customName: 'Scout Commander',
+        customAsset: GameAssets.bossScout,
+        customPhases: _scoutSecond,
+        width: 104,
+        height: 84,
+        baseHp: 62,
+        attackInterval: 1.8,
+        bulletSpeed: 190,
+        sprayCount: 5,
+        aimedCount: 2,
       ),
     ),
     // L3 teaches: pincers, the rear AMBUSH, and the canyon chase.

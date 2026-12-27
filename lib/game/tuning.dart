@@ -51,9 +51,36 @@ class GameTuning {
 
   /// Multipliers at FULL ease (the very first run); later runs blend
   /// toward 1.0 via [onboardingEase].
-  static const double onboardingFireRateScale = 0.7;
-  static const double onboardingBulletSpeedScale = 0.85;
-  static const double onboardingAimedScale = 0.5;
+  static const double onboardingFireRateScale = 0.5;
+  static const double onboardingBulletSpeedScale = 0.75;
+  static const double onboardingAimedScale = 0.3;
+
+  // The same ease also softens these, again at FULL ease.
+  static const double easeDamageScale = 0.45;
+  static const double easeEnemyMoveScale = 0.85;
+  static const double easeObstacleScale = 0.5;
+  static const double easeBossHullScale = 0.6;
+  static const double easeBossSprayScale = 0.7;
+
+  /// Longer gaps between a boss's attacks at full ease.
+  static const double easeBossIntervalScale = 1.6;
+
+  /// Holding still draws no sniper volley while the ease is above this.
+  static const double easeNoSniperAbove = 0.4;
+
+  // ---- First levels (everyone, every run) ----
+
+  /// The first level that plays at full strength.
+  static const int fullStrengthLevel = 8;
+
+  /// The last level at full ease.
+  static const int fullEaseLevel = 3;
+
+  /// Ease by campaign level: full through [fullEaseLevel], a step less each
+  /// level after it, none from [fullStrengthLevel] on. Same eligibility as the first-run ease; the
+  /// stronger of the two counts.
+  static double levelEase(int level) =>
+      ((fullStrengthLevel - level) / (fullStrengthLevel - fullEaseLevel)).clamp(0.0, 1.0);
 
   /// Ease strength (1 = full, 0 = none) for a run, given how many runs the
   /// player had started BEFORE it: 0 -> 1.0, 1 -> 0.67, 2 -> 0.33, 3+ -> 0.

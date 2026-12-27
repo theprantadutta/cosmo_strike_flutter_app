@@ -190,6 +190,7 @@ class ScriptRunner extends Component with HasGameReference<CosmoStrikeGame> {
       // Mines ride the set-piece rush — faster than their lazy default.
       speedScale: level.speedScale *
           game.mode.difficultyMultiplier *
+          game.enemyMoveScale *
           (1.2 * game.terrainScrollScale),
       fireRateScale: level.fireRateScale,
       scoreScale: level.scoreScale,

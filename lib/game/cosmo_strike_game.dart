@@ -138,6 +138,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     this.seed,
     this.hangar = const HangarLoadout(),
     this.onboardingEase = 0,
+    this.easeLevels = false,
     this.autopilot = false,
     this.allowRevive = true,
     this.warmLevelArt,
@@ -170,6 +171,23 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   /// [GameTuning.onboardingEase]. The screen passes 0 for Daily Runs,
   /// Sector Cup runs and Knife Edge, so those always fly at full pressure.
   final double onboardingEase;
+
+  /// Early levels fly softer ([GameTuning.levelEase]). Off for the runs that
+  /// must be the same for everyone (Daily Run, Sector Cup) and Knife Edge.
+  final bool easeLevels;
+
+  /// How much this level is eased right now (0..1).
+  double get ease => math.max(
+      onboardingEase, easeLevels ? GameTuning.levelEase(levelIndex) : 0);
+
+  double _eased(double atFullEase) => GameTuning.eased(atFullEase, ease);
+
+  /// Pressure for flying clean, which the ease holds back.
+  double get _pressure => director.intensity > 1
+      ? 1 + (director.intensity - 1) * (1 - ease)
+      : director.intensity;
+
+  double get enemyMoveScale => _eased(GameTuning.easeEnemyMoveScale);
 
   /// Permanent progression for this run: Hangar upgrade levels + the
   /// selected ship frame (starting upgrades and trade-offs).
@@ -525,7 +543,8 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
 
     _obstacleSpawner = ObstacleSpawner(
       biome: b,
-      perTenSeconds: level.obstaclesPerTenSeconds,
+      perTenSeconds: level.obstaclesPerTenSeconds *
+          _eased(GameTuning.easeObstacleScale),
     );
     // During the first-run tutorial the sky belongs to the guided beats —
     // the spawner mounts when the tutorial hands off (endTutorial).
@@ -601,7 +620,12 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
       onTick: () => bossWarningNotifier.value = false,
     ));
     add(Boss(
-      def: level.boss,
+      def: level.boss.softened(
+        hull: _eased(GameTuning.easeBossHullScale),
+        interval: _eased(GameTuning.easeBossIntervalScale),
+        bulletSpeed: _eased(GameTuning.onboardingBulletSpeedScale),
+        spray: _eased(GameTuning.easeBossSprayScale),
+      ),
       // BossDef.baseHp is per-level, but it grows far slower than the enemy
       // hpScale curve — so late bosses used to melt before their kit played
       // out. Track the difficulty curve at HALF rate so later fights last
@@ -706,6 +730,12 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   /// overlay — button tap or auto-continue).
   void advanceToNextLevel() {
     if (phase != GamePhase.levelClear) return;
+    // Repairs between the early levels: a full refit after level 1, less each
+    // level, none once the levels play at full strength.
+    if (ease > 0) {
+      player.health = math.min(1, player.health + ease);
+      healthNotifier.value = player.health.clamp(0, 1).toDouble();
+    }
     resumeEngine();
     _startLevel(levelIndex + 1);
   }
@@ -925,22 +955,21 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   double get aimedChance => _tutorialPending
       ? 0
       : (GameTuning.aimedChance(levelIndex) *
-                director.intensity *
-                GameTuning.eased(GameTuning.onboardingAimedScale, onboardingEase))
+                _pressure *
+                _eased(GameTuning.onboardingAimedScale))
             .clamp(0.0, 0.9);
 
   /// Enemy bullet speed multiplier (level curve x adaptive pressure).
   double get enemyBulletSpeedScale => _tutorialPending
       ? 1
       : GameTuning.enemyBulletSpeed(levelIndex) *
-            director.bulletSpeedScale *
-            GameTuning.eased(GameTuning.onboardingBulletSpeedScale, onboardingEase);
+            (1 + (_pressure - 1) * 0.5) *
+            _eased(GameTuning.onboardingBulletSpeedScale);
 
   /// Enemy fire-rate multiplier from adaptive pressure (x first-run ease).
   double get fireIntensity => _tutorialPending
       ? 1
-      : director.intensity *
-          GameTuning.eased(GameTuning.onboardingFireRateScale, onboardingEase);
+      : _pressure * _eased(GameTuning.onboardingFireRateScale);
 
   /// First-run tutorial analytics hook: `(beat, completed)` — fired with
   /// `completed: false` when a beat's prompt appears and `true` when the
@@ -955,7 +984,9 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
       _sampleAccumulator = 0;
       director.onPlayerPosition(player.position.x, player.position.y);
     }
-    if (director.idle && _hasThreats && director.consumeVolley()) {
+    if (ease <= GameTuning.easeNoSniperAbove &&
+        director.idle &&
+        _hasThreats && director.consumeVolley()) {
       _sniperVolley();
     }
   }
@@ -1234,7 +1265,10 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
       _loseLife();
       return;
     }
-    player.health -= damage * upgrades.damageTakenScale * hangar.damageTakenScale;
+    player.health -= damage *
+        upgrades.damageTakenScale *
+        hangar.damageTakenScale *
+        _eased(GameTuning.easeDamageScale);
     if (player.health <= 0 && player.consumeScoreShieldCharge()) {
       // Armed score shield: absorb the lethal hit instead of dying.
       player.health = 0.5;

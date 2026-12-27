@@ -68,8 +68,18 @@ SHIP = rows('''
 ..###############....
 ....#########........''')
 save('player/player_ship.png', bitmap(SHIP))
-save('player/player_ship_up.png', bitmap(SHIP))
-save('player/player_ship_down.png', bitmap(SHIP))
+# The same ship in flight, smaller so there is room to slip between shots.
+FLIGHT = rows('''
+...######.....
+.###########..
+...+####......
+++###--###....
+.o############
+++###+####....
+...+####......
+.###########..
+...######.....''')
+save('player/flight_ship.png', bitmap(FLIGHT))
 strip('player/player_exhaust_sheet.png', [bitmap(rows(f)) for f in ('''
 .......
 ..+.+oo
@@ -255,10 +265,10 @@ strip('fx/muzzle_flash_sheet.png', [bitmap(rows(f)) for f in
       ('.#...\n##o..\n####.\n##o..\n.#...', '.....\n#o...\n###..\n#o...\n.....', '.....\n.....\n#....\n.....\n.....')])
 strip('fx/warp_flash_sheet.png', [burst(17, r, 12, i, c) for i, (r, c) in enumerate([(1, 2), (3, 3), (5, 2), (6, 0), (7, 0)])])
 strip('fx/combo_burst_sheet.png', [burst(17, r, 8, i) for i, r in enumerate([2, 4, 6, 7])])
-im = Image.new('RGBA', (29, 21), CLEAR)
-ImageDraw.Draw(im).ellipse((0, 0, 28, 20), outline=INK)
-for y in range(21):
-    for x in range(29):
+im = Image.new('RGBA', (21, 15), CLEAR)
+ImageDraw.Draw(im).ellipse((0, 0, 20, 14), outline=INK)
+for y in range(15):
+    for x in range(21):
         if im.getpixel((x, y))[3] and (x + y) % 3 == 0:
             im.putpixel((x, y), CLEAR)
 save('fx/shield_bubble.png', im)
@@ -436,6 +446,20 @@ b.box(44, 11, 49, 17, DIM); b.box(24, 11, 40, 11, DIM)
 b.finish(); cores(b, 10, [(5, INK), (3.8, PAPER), (2.3, HOT)])
 save('bosses/boss_dreadnought.png', b.im)
 
+# Scout Leader: a small raider with one gun, the first boss anyone meets.
+save('bosses/boss_scout.png', bitmap(mirror(rows('''
+..............######......
+...........##########.....
+........#####++++####.....
+.....########++++#####....
+...######...########......
+............#######.......
+.........###########..##..
+......##############..####
+...##########oo##oo#######
+.#######---#########++####
+#######-ooo-########++####'''))))
+
 # Hive Queen: segmented abdomen, mandibles, wings.
 b = Half()
 for i, (x, r) in enumerate([(40, 7), (32, 9), (23, 10)]):
@@ -501,17 +525,17 @@ print(len(made), 'sprites')
 
 # -------------------------------------------------------------- liveries ----
 # Hull patterns: the same silhouette, a different paint job in LCD shades.
-def livery(fn, frames=1):
+def livery(fn, frames=1, ship=SHIP, dx=0, dy=0):
     out = []
     for f in range(frames):
-        im = bitmap(SHIP); src = im.copy()
+        im = bitmap(ship); src = im.copy()
         def solid(x, y): return 0 <= x < im.width and 0 <= y < im.height and src.getpixel((x, y))[3] > 0
         for y in range(im.height):
             for x in range(im.width):
                 c = src.getpixel((x, y))
                 if c[3] and c != PAPER:
                     edge = not all(solid(x + i, y + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-                    im.putpixel((x, y), fn(x, y, edge, f) or INK)
+                    im.putpixel((x, y), fn(x + dx, y + dy, edge, f) or INK)
         out.append(im)
     return out
 
@@ -519,22 +543,23 @@ def livery(fn, frames=1):
 def body(y): return 3 <= y <= 11
 
 
-LIVERIES = {
-    'aurum': livery(lambda x, y, e, f: PAPER if y in (6, 8) and 4 < x < 17 else HOT if y == 7 and x > 2 else None),
-    'vanta': livery(lambda x, y, e, f: INK if e else PAPER),
-    'redline': livery(lambda x, y, e, f: PAPER if body(y) and not e and (x + abs(y - 7)) % 5 == 0 else None),
-    'glacier': livery(lambda x, y, e, f: LIGHT if not e and (x + y) % 2 else None),
-    'solstice': livery(lambda x, y, e, f: None if x + y > 15 or e else DIM if x + y < 15 else PAPER),
-    'viridian': livery(lambda x, y, e, f: DIM if not e and (x + abs(y - 7)) % 4 < 2 else None),
-    'ionic': livery(lambda x, y, e, f: PAPER if x + abs(y - 7) == 2 + f * 4 and not e else DIM if not e and y in (6, 8) else None, 6),
-    'prism': livery(lambda x, y, e, f: [None, DIM, LIGHT, DIM][((x - f) // 2) % 4] if not e else None, 8),
+PATTERNS = {
+    'aurum': (lambda x, y, e, f: PAPER if y in (6, 8) and 4 < x < 17 else HOT if y == 7 and x > 2 else None, 1),
+    'vanta': (lambda x, y, e, f: INK if e else PAPER, 1),
+    'redline': (lambda x, y, e, f: PAPER if body(y) and not e and (x + abs(y - 7)) % 5 == 0 else None, 1),
+    'glacier': (lambda x, y, e, f: LIGHT if not e and (x + y) % 2 else None, 1),
+    'solstice': (lambda x, y, e, f: None if x + y > 15 or e else DIM if x + y < 15 else PAPER, 1),
+    'viridian': (lambda x, y, e, f: DIM if not e and (x + abs(y - 7)) % 4 < 2 else None, 1),
+    'ionic': (lambda x, y, e, f: PAPER if x + abs(y - 7) == 2 + f * 4 and not e else DIM if not e and y in (6, 8) else None, 6),
+    'prism': (lambda x, y, e, f: [None, DIM, LIGHT, DIM][((x - f) // 2) % 4] if not e else None, 8),
 }
-for name, fr in LIVERIES.items():
-    im = Image.new('RGBA', (SHIP_W := fr[0].width, fr[0].height), CLEAR)
-    sheet = Image.new('RGBA', (SHIP_W * len(fr), im.height), CLEAR)
-    for i, f in enumerate(fr):
-        sheet.paste(f, (i * SHIP_W, 0))
-    save(f'player/livery_{name}.png', sheet)
+for name, (fn, n) in PATTERNS.items():
+    for prefix, fr in (('livery', livery(fn, n)), ('flight', livery(fn, n, FLIGHT, 4, 3))):
+        w, h = fr[0].size
+        sheet = Image.new('RGBA', (w * n, h), CLEAR)
+        for i, f in enumerate(fr):
+            sheet.paste(f, (i * w, 0))
+        save(f'player/{prefix}_{name}.png', sheet)
 
 # ------------------------------------------------------------- menu icons ----
 # '#' ink, '+' half ink, 'o' paper

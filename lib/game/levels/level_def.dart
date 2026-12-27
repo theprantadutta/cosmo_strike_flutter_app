@@ -245,12 +245,38 @@ class BossDef {
   final String? customAsset;
   final List<BossPhase>? customPhases;
 
+  /// How big the hull is (art and hit area) in game units.
+  final double width, height;
+
   /// Pods look like shield generators instead of escorts.
   final bool? shieldPods;
 
   String get asset => customAsset ?? type.asset;
   String get name => customName ?? type.displayName;
   bool get podsAreShields => shieldPods ?? type == BossType.warMachine;
+
+  /// This boss made gentler for the early levels.
+  BossDef softened({
+    required double hull,
+    required double interval,
+    required double bulletSpeed,
+    required double spray,
+  }) =>
+      BossDef(
+        type: type,
+        baseHp: (baseHp * hull).round(),
+        attackInterval: attackInterval * interval,
+        bulletSpeed: this.bulletSpeed * bulletSpeed,
+        sprayCount: (sprayCount * spray).ceil(),
+        aimedCount: (aimedCount * spray).ceil(),
+        spawnsAdds: spawnsAdds,
+        customName: customName,
+        customAsset: customAsset,
+        customPhases: customPhases,
+        shieldPods: shieldPods,
+        width: width,
+        height: height,
+      );
 
   const BossDef({
     required this.type,
@@ -264,6 +290,8 @@ class BossDef {
     this.customAsset,
     this.customPhases,
     this.shieldPods,
+    this.width = 200,
+    this.height = 152,
   });
 }
 
