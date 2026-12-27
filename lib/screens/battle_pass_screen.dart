@@ -435,7 +435,7 @@ class _PremiumCard extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset('assets/images/ui/gem.png', width: cs(30), height: cs(30)),
+          CsPixelArt('assets/game/ui/gem.png', dot: cs(30) / 9),
           SizedBox(width: cs(14)),
           Flexible(
             child: Column(

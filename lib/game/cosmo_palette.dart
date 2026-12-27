@@ -1,6 +1,7 @@
 import 'package:flutter/painting.dart';
 
 import '../utils/constants.dart' show GameTheme;
+import '../theme/lcd_palette.dart';
 
 /// Prism Noir palette for the Cosmo Strike gameplay layer: a near-black
 /// #08080B field, graphite hulls, and the cyan → violet → pink → gold prism
@@ -62,8 +63,8 @@ class CosmoPalette {
   // Skin (purchased sector palette → gameplay tint only)
   // =========================================================================
 
-  static const Color defaultAccent = cyan;
-  static const Color defaultSecondary = pink;
+  static const Color defaultAccent = ink;
+  static const Color defaultSecondary = ink;
 
   static Color _accent = defaultAccent;
   static Color _secondary = defaultSecondary;
@@ -98,14 +99,10 @@ class CosmoPalette {
   static void resetSkin() =>
       applySkin(accent: defaultAccent, secondary: defaultSecondary);
 
-  /// Convenience mapping from the app's [GameTheme] (Sectors): the default
-  /// Prism Noir sector is the stock palette itself; every other sector tints
-  /// with its primary (accent) + secondary colour.
+  /// The display ([LcdPalette]) colours the whole scene in the shader, so the
+  /// art itself always stays in the neutral ink codes.
   static void applyGameTheme(GameTheme theme) {
-    if (theme == GameTheme.prismNoir) {
-      resetSkin();
-    } else {
-      applySkin(accent: theme.shipColor, secondary: theme.secondaryColor);
-    }
+    LcdPalette.use(LcdPalette.byId(theme.wireId));
+    applySkin(accent: ink, secondary: ink);
   }
 }

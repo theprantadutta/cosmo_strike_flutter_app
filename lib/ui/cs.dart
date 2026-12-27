@@ -11,6 +11,7 @@ export 'cs/cs_buttons.dart';
 export 'cs/cs_data.dart';
 export 'cs/cs_feedback.dart';
 export 'cs/cs_icons.dart';
+export 'cs/cs_lcd.dart';
 export 'cs/cs_markdown.dart';
 export 'cs/cs_motion.dart';
 export 'cs/cs_odometer.dart';

@@ -89,7 +89,7 @@ class _GameDPadState extends State<GameDPad> {
                 height: d,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: _pressed ? const Color(0x660A0A0D) : const Color(0x400A0A0D),
+                  color: _pressed ? CsColors.raised2 : CsColors.raised,
                   border: Border.all(color: _pressed ? CsColors.lineStrong : CsColors.lineSubtle),
                 ),
               ),

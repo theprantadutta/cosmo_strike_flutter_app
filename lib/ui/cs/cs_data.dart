@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 
 import '../../theme/cosmo_theme.dart';
 import 'cs_buttons.dart';
+import 'cs_lcd.dart';
 import 'cs_motion.dart';
 import 'cs_odometer.dart';
 import 'cs_prism.dart';
@@ -103,6 +104,9 @@ enum CsTileState {
   /// The focal item: prism ring + raised fill.
   current,
 
+  /// The focal item as a solid key; its content must use `CsColors.onLight`.
+  solid,
+
   /// Selected (non-focal) item: raised fill + strong border.
   selected,
 
@@ -154,20 +158,25 @@ class CsTile extends StatelessWidget {
     Widget inner = Padding(padding: pad, child: child);
 
     final Widget tile = switch (state) {
-      CsTileState.current => CsPrismRing(radius: radius, rotate: rotateRing, child: inner),
+      CsTileState.current => CsPrismRing(radius: radius, width: 2.5, fill: CsColors.raised2, child: inner),
+      CsTileState.solid => DecoratedBox(
+          decoration: BoxDecoration(color: CsColors.ink, borderRadius: br), child: inner),
       CsTileState.done => DecoratedBox(
-          decoration: BoxDecoration(borderRadius: br, border: Border.all(color: CsColors.lineSubtle)),
+          decoration: BoxDecoration(
+              color: CsColors.raised, borderRadius: br, border: Border.all(color: CsColors.lineSubtle, width: 1.3)),
           child: inner),
       CsTileState.selected => DecoratedBox(
           decoration: BoxDecoration(
-              color: CsColors.raised, borderRadius: br, border: Border.all(color: CsColors.lineStrong)),
+              color: CsColors.raised2, borderRadius: br, border: Border.all(color: CsColors.ink, width: 1.6)),
           child: inner),
       CsTileState.future => DecoratedBox(
-          decoration: BoxDecoration(color: CsColors.fill04, borderRadius: br), child: inner),
+          decoration: BoxDecoration(
+              color: CsColors.fill04, borderRadius: br, border: Border.all(color: CsColors.hairline)), child: inner),
       CsTileState.locked => DecoratedBox(
-          decoration: BoxDecoration(color: CsColors.fill03, borderRadius: br), child: inner),
+          decoration: BoxDecoration(
+              color: CsColors.fill03, borderRadius: br, border: Border.all(color: CsColors.track)), child: inner),
       CsTileState.pro => CustomPaint(
-          painter: _DashedRRectPainter(radius: radius, color: CsColors.gold.withValues(alpha: .3)),
+          painter: _DashedRRectPainter(radius: radius, color: CsColors.gold.withValues(alpha: .6)),
           child: DecoratedBox(
               decoration: BoxDecoration(color: CsColors.gold.withValues(alpha: .05), borderRadius: br),
               child: inner),
@@ -236,7 +245,8 @@ class CsAvatarRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     final d = cs(size);
-    final content = ClipOval(
+    final content = ClipRRect(
+      borderRadius: BorderRadius.circular(CsRadius.tile),
       child: image != null
           ? Image(image: image!, fit: BoxFit.cover, width: d, height: d)
           : Center(
@@ -250,11 +260,11 @@ class CsAvatarRing extends StatelessWidget {
       CsRingKind.prism => null,
       CsRingKind.silver => const [CsColors.rank2],
       CsRingKind.bronze => const [CsColors.rank3],
-      CsRingKind.none => const [Color(0x26FFFFFF)],
+      CsRingKind.none => const [CsColors.lineSubtle],
     };
     return SizedBox.square(
       dimension: d,
-      child: CsPrismRing(circle: true, fill: CsColors.raised, colors: colors, rotate: rotate, child: content),
+      child: CsPrismRing(fill: CsColors.raised, width: 2, colors: colors, rotate: rotate, child: content),
     );
   }
 }
@@ -273,7 +283,7 @@ class CsChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     final (Color? bg, Color fg, Color? border) = switch (kind) {
-      CsChipKind.outline => (null, CsColors.ink70, const Color(0x33FFFFFF)),
+      CsChipKind.outline => (null, CsColors.ink70, CsColors.lineSubtle),
       CsChipKind.solid => (CsColors.ink, CsColors.onLight, null),
       CsChipKind.gold => (CsColors.gold, CsColors.onLight, null),
       CsChipKind.mint => (CsColors.mint.withValues(alpha: .12), CsColors.mint, null),
@@ -292,7 +302,7 @@ class CsChip extends StatelessWidget {
       padding: pad,
       decoration: ShapeDecoration(
         color: bg,
-        shape: StadiumBorder(side: border == null ? BorderSide.none : BorderSide(color: border)),
+        shape: CsChipBox(side: border == null ? BorderSide.none : BorderSide(color: border)),
       ),
       child: text,
     );
@@ -334,7 +344,7 @@ class CsToggleChip extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 44),
         padding: EdgeInsets.symmetric(horizontal: cs(16)),
         decoration: ShapeDecoration(
-          shape: StadiumBorder(side: BorderSide(color: value ? const Color(0x33FFFFFF) : CsColors.hairline)),
+          shape: CsBox(side: BorderSide(color: value ? CsColors.lineSubtle : CsColors.hairline)),
         ),
         // Ink crossfades with the border instead of snapping.
         child: TweenAnimationBuilder<Color?>(
@@ -438,7 +448,7 @@ class _SwitchPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = t.clamp(0.0, 1.0);
     final alpha = enabled ? 1.0 : 0.4;
-    final track = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(size.height / 2));
+    final track = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(CsRadius.tile));
     final fill = Color.lerp(Colors.transparent, CsColors.ink, c)!;
     if (fill.a > 0) canvas.drawRRect(track, Paint()..color = fill.withValues(alpha: fill.a * alpha));
     final outline = Color.lerp(CsColors.lineStrong, CsColors.ink, c)!;
@@ -453,7 +463,10 @@ class _SwitchPainter extends CustomPainter {
     final r = (16 + 8 * c) / 2;
     final cx = size.height / 2 + (size.width - size.height) * t;
     final knob = Color.lerp(CsColors.ink45, CsColors.onLight, c)!;
-    canvas.drawCircle(Offset(cx, size.height / 2), r, Paint()..color = knob.withValues(alpha: knob.a * alpha));
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromCircle(center: Offset(cx, size.height / 2), radius: r), const Radius.circular(3)),
+        Paint()..color = knob.withValues(alpha: knob.a * alpha));
   }
 
   @override
@@ -600,7 +613,7 @@ class _CsSegmentedState<T> extends State<CsSegmented<T>> with SingleTickerProvid
       child: Container(
         padding: EdgeInsets.all(cs(4)),
         decoration: const ShapeDecoration(
-          shape: StadiumBorder(side: BorderSide(color: Color(0x24FFFFFF))),
+          shape: CsBox(side: BorderSide(color: CsColors.lineSubtle)),
         ),
         child: Stack(
           key: _stackKey,
@@ -715,7 +728,7 @@ class CsListRow extends StatelessWidget {
   }
 }
 
-/// The one Credits glyph (the gold coin). Use it wherever Credits appear —
+/// The one Credits glyph (the pixel coin). Use it wherever Credits appear —
 /// balances, prices, tabs — never a "$"/paid icon, which reads as real money.
 /// [size] is in design-frame px (scaled through `context.cs`).
 class CsCoinGlyph extends StatelessWidget {
@@ -723,12 +736,12 @@ class CsCoinGlyph extends StatelessWidget {
   final double size;
   final double opacity;
 
-  static const asset = 'assets/images/ui/coin.png';
+  static const asset = 'assets/game/ui/coin.png';
 
   @override
   Widget build(BuildContext context) {
     final d = context.cs(size);
-    final img = Image.asset(asset, width: d, height: d, excludeFromSemantics: true);
+    final img = SizedBox.square(dimension: d, child: CsPixelArt(asset, dot: d / 9, gap: .04));
     return opacity >= 1 ? img : Opacity(opacity: opacity, child: img);
   }
 }
@@ -796,7 +809,7 @@ class CsStars extends StatelessWidget {
   }
 }
 
-/// Small icon in a faint circle — for list leading glyphs.
+/// Small icon in a box — for list leading glyphs.
 class CsIconDisc extends StatelessWidget {
   const CsIconDisc(this.icon, {super.key, this.size = 36, this.color = CsColors.ink, this.fill = CsColors.raised});
   final IconData icon;
@@ -810,7 +823,10 @@ class CsIconDisc extends StatelessWidget {
     return Container(
       width: d,
       height: d,
-      decoration: BoxDecoration(color: fill, shape: BoxShape.circle, border: Border.all(color: CsColors.hairline)),
+      decoration: BoxDecoration(
+          color: fill,
+          borderRadius: BorderRadius.circular(CsRadius.chip),
+          border: Border.all(color: CsColors.lineSubtle, width: 1.3)),
       alignment: Alignment.center,
       child: Icon(icon, size: d * 0.5, color: color),
     );

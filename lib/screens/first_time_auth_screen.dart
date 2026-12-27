@@ -460,7 +460,7 @@ class _BrandSignInButton extends StatelessWidget {
       child: Container(
         constraints: BoxConstraints(minHeight: cs(48).clamp(44.0, 64.0)),
         padding: EdgeInsets.symmetric(horizontal: cs(26)),
-        decoration: const ShapeDecoration(color: CsColors.ink, shape: StadiumBorder()),
+        decoration: const ShapeDecoration(color: CsColors.ink, shape: CsBox()),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

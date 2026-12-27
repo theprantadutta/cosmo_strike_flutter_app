@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/theme/lcd_palette.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 /// D-Pad position presets for user preference
@@ -564,54 +565,15 @@ enum GameTheme {
   /// Thin holographic grid line color.
   Color get gridLine => shipColor.withValues(alpha: 0.10);
 
-  /// Player-facing sector name. [name]/[id] is kept stable for
+  /// The Dart name (`prismNoir`), the key of this theme's [LcdPalette].
+  String get wireId => toString().split('.').last;
+
+  /// Player-facing display name. [name]/[id] is kept stable for
   /// persistence/backend sync; UI shows this.
-  String get displayName {
-    switch (this) {
-      case GameTheme.prismNoir:
-        return 'Prism Noir';
-      case GameTheme.highContrast:
-        return 'High Contrast';
-      case GameTheme.neonGrid:
-        return 'Neon Grid';
-      case GameTheme.monochrome:
-        return 'Monochrome';
-      case GameTheme.crimson:
-        return 'Crimson Expanse';
-      case GameTheme.abyss:
-        return 'Abyssal Rift';
-      case GameTheme.ion:
-        return 'Ion Storm';
-      case GameTheme.aurora:
-        return 'Aurora Reach';
-      case GameTheme.solar:
-        return 'Solar Forge';
-    }
-  }
+  String get displayName => LcdPalette.byId(wireId).name;
 
   /// One-line Armory blurb.
-  String get description {
-    switch (this) {
-      case GameTheme.prismNoir:
-        return 'Stock prism on black. The default.';
-      case GameTheme.highContrast:
-        return 'Blue and orange. Colour-blind friendly.';
-      case GameTheme.neonGrid:
-        return 'Aqua and magenta on a dark grid.';
-      case GameTheme.monochrome:
-        return 'Graphite and white. Zero hue.';
-      case GameTheme.crimson:
-        return 'Red nebula, coral dust.';
-      case GameTheme.abyss:
-        return 'Deep-blue void, bioluminescent glow.';
-      case GameTheme.ion:
-        return 'Arc cyan through a storm of indigo.';
-      case GameTheme.aurora:
-        return 'Green and violet aurora skies.';
-      case GameTheme.solar:
-        return 'Sun-scorched orange and gold.';
-    }
-  }
+  String get description => LcdPalette.byId(wireId).description;
 
   /// Purchasable sectors (also included with Strike Command). Matches the
   /// backend ProductCatalog sector entries. Used by `AppBackground` to render

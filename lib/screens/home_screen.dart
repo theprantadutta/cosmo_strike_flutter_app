@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import '../debug/demo_mode.dart';
-import '../utils/title_case.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -441,7 +440,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
   Widget _buildTopBar(BuildContext context, AuthState authState) {
     final cs = context.cs;
     final t = cs.type;
-    final meta = t.mono(11, color: CsColors.ink60, em: 0.12);
+    final meta = t.mono(12, color: CsColors.ink, weight: FontWeight.w700, em: 0.06);
     final adsOn = getIt.isRegistered<AdService>() && getIt<AdService>().adsEnabled;
 
     Widget tapText(
@@ -467,14 +466,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
       return tooltip == null ? w : Tooltip(message: tooltip, excludeFromSemantics: true, child: w);
     }
 
-    return SizedBox(
-      height: 44,
+    return Container(
+      height: 50,
+      padding: const EdgeInsets.only(bottom: 6),
+      decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: CsColors.lineSubtle, width: 1.5))),
       child: Row(
         children: [
-          const CsLogoLockup(),
-          const Spacer(),
-          Flexible(
-            flex: 0,
+          Expanded(flex: 2, child: _buildMission(context)),
+          SizedBox(width: cs(16)),
+          Expanded(
+            flex: 5,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerRight,
@@ -560,7 +562,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                   CsIconButton(
                     key: HomeWalkthrough.settingsKey,
                     icon: Symbols.settings_rounded,
-                    bordered: false,
                     size: 38,
                     color: CsColors.ink70,
                     tooltip: 'Settings',
@@ -588,67 +589,103 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
     );
   }
 
-  /// Hero: mission label, the next level's name set huge with the prism on
-  /// its tail, and the LAUNCH pill + loadout + campaign access.
+  int _nextLevel(List<StageProgressRow> rows) => rows
+      .where((r) => r.unlocked)
+      .fold(1, (best, r) => r.stageId > best ? r.stageId : best);
+
+  /// "10 / CRYSTAL EXPANSE": where the next launch goes.
+  Widget _buildMission(BuildContext context) => StreamBuilder<List<StageProgressRow>>(
+        stream: _stagesStream,
+        builder: (context, snap) {
+          final level = _nextLevel(snap.data ?? const []);
+          return Text(
+            '${level.toString().padLeft(2, '0')}  /  ${CampaignCatalog.biomeNameFor(level)}'.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.type.mono(12, color: CsColors.ink, weight: FontWeight.w700, em: .08),
+          );
+        },
+      );
+
+  /// The game's name beside the logo ship, then one row of big keys.
   Widget _buildHero(BuildContext context, GameTheme theme) {
     final cs = context.cs;
-    final t = cs.type;
-    return StreamBuilder<List<StageProgressRow>>(
-      stream: _stagesStream,
-      builder: (context, snap) {
-        final rows = snap.data ?? const <StageProgressRow>[];
-        final unlocked = rows.where((r) => r.unlocked).map((r) => r.stageId);
-        final level = unlocked.isEmpty ? 1 : unlocked.reduce((a, b) => a > b ? a : b);
-        final name = titleCaseName(CampaignCatalog.levelNameFor(level));
-        final biome = CampaignCatalog.biomeNameFor(level);
-
-        // Entrance: mission label -> title -> actions fade up in sequence.
-        // Home stays mounted under pushed routes, so this plays on first
-        // mount only, never when the player comes back from a screen.
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CsFadeUp(
-              child: Text(
-                'MISSION ${level.toString().padLeft(2, '0')} / $biome',
-                style: t.mono(11, em: 0.16, color: CsColors.ink55),
+    final played = !FirstRunService.instance.isFirstGame;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: Row(children: [
+            Expanded(
+              flex: 9,
+              child: CsFadeUp(
+                child: const SizedBox.expand(
+                  // Fills the space a tablet has instead of floating in it.
+                  child: FittedBox(
+                    fit: BoxFit.contain,
+                    alignment: Alignment.centerLeft,
+                    child: CsHeroWordmark(),
+                  ),
+                ),
               ),
             ),
-            SizedBox(height: cs(16)),
-            CsFadeUp(index: 2, distance: 14, child: _HeroTitle(name: name)),
-            SizedBox(height: cs(22)),
-            CsFadeUp(index: 4, child: Wrap(
-              spacing: cs(14),
-              runSpacing: cs(8),
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                CsButton.primary(
-                  key: HomeWalkthrough.playButtonKey,
-                  label: 'Launch',
-                  trailingIcon: Symbols.arrow_forward_rounded,
-                  onPressed: () => _launch(context),
-                ),
-                // Daily Run: today's seeded run, scored on the daily board.
-                CsButton.secondary(
-                  label: 'Daily run',
-                  icon: Symbols.event_rounded,
-                  loading: _dailyLoading,
-                  onPressed: _dailyLoading ? null : _launchDailyRun,
-                ),
-                _buildLoadoutChip(theme),
-                CsButton.text(
-                  label: 'Campaign',
-                  size: CsButtonSize.small,
-                  icon: Symbols.grid_view_rounded,
-                  onPressed: () => context.push(AppRoutes.levelSelect),
-                ),
-              ],
-            )),
-          ],
-        );
-      },
+            const Expanded(flex: 11, child: _HeroShip()),
+          ]),
+        ),
+        SizedBox(height: cs(10)),
+        CsFadeUp(
+          index: 3,
+          child: Row(children: [
+            Expanded(
+              flex: 27,
+              child: _HomeKey(
+                key: HomeWalkthrough.playButtonKey,
+                label: played ? 'Launch' : 'First flight',
+                primary: true,
+                onTap: () => _launch(context),
+              ),
+            ),
+            SizedBox(width: cs(12)),
+            // Daily Run: today's seeded run, scored on the daily board.
+            Expanded(
+              flex: 20,
+              child: _HomeKey(
+                label: 'Daily run',
+                loading: _dailyLoading,
+                onTap: _dailyLoading ? null : _launchDailyRun,
+              ),
+            ),
+            SizedBox(width: cs(12)),
+            Expanded(
+              flex: 20,
+              child: _HomeKey(label: 'Campaign', onTap: () => context.push(AppRoutes.levelSelect)),
+            ),
+            SizedBox(width: cs(12)),
+            Expanded(
+              flex: 20,
+              child: _HomeKey(
+                key: HomeWalkthrough.cosmeticsKey,
+                label: 'Hangar',
+                onTap: () => context.push(AppRoutes.hangar),
+              ),
+            ),
+            SizedBox(width: cs(12)),
+            Expanded(flex: 10, child: _HomeKey(label: 'Mode', onTap: _pickMode)),
+            _buildGearKey(theme),
+          ]),
+        ),
+        SizedBox(height: cs(12)),
+      ],
     );
+  }
+
+  Future<void> _pickMode() async {
+    final settings = context.read<GameSettingsCubit>();
+    final picked = await showCsDialog<GameMode>(
+      context,
+      builder: (_) => _GameModeFirstLaunchSheet(initialMode: settings.state.gameMode),
+    );
+    if (picked != null) await settings.setGameMode(picked);
   }
 
   bool _dailyLoading = false;
@@ -677,36 +714,26 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
       getIt<AppDatabase>().stageProgressDao.watchAll();
 
 
-  /// "GEAR · 03 ▾" / "ARMED · AFTERBURNER ▾". Hidden with no inventory.
-  Widget _buildLoadoutChip(GameTheme theme) {
-    return BlocBuilder<PowerUpCubit, PowerUpState>(
-      builder: (context, powerUpState) {
-        if (powerUpState.totalOwned == 0) return const SizedBox.shrink();
-        final cs = context.cs;
-        final armed = powerUpState.armed;
-        final label = armed != null
-            ? 'ARMED · ${CsIcons.powerUpLabel(armed).toUpperCase()}'
-            : 'GEAR · ${powerUpState.totalOwned.toString().padLeft(2, '0')}';
-        return CsPressable(
-          onTap: () => _openLoadoutSheet(theme, powerUpState),
-          semanticLabel: 'Tactical Gear',
-          child: SizedBox(
-            height: 44,
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (armed != null) ...[
-                Icon(CsIcons.powerUp(armed), size: cs(16), color: CsColors.gold),
-                SizedBox(width: cs(6)),
-              ],
-              Text(label,
-                  style: cs.type.mono(12, em: 0.08, color: armed != null ? CsColors.gold : CsColors.ink60)),
-              SizedBox(width: cs(4)),
-              Icon(Symbols.expand_more_rounded, size: cs(16), color: CsColors.ink45),
-            ]),
-          ),
-        );
-      },
-    );
-  }
+  /// "GEAR 03" / "ARMED". Hidden with no inventory.
+  Widget _buildGearKey(GameTheme theme) => BlocBuilder<PowerUpCubit, PowerUpState>(
+        builder: (context, state) {
+          if (state.totalOwned == 0) return const SizedBox.shrink();
+          final armed = state.armed;
+          return Padding(
+            padding: EdgeInsets.only(left: context.cs(12)),
+            child: SizedBox(
+              width: context.cs(100),
+              child: _HomeKey(
+                label: armed != null ? 'Armed' : 'Gear ${state.totalOwned.toString().padLeft(2, '0')}',
+                semanticLabel: armed != null
+                    ? 'Tactical Gear, ${CsIcons.powerUpLabel(armed)} armed'
+                    : 'Tactical Gear, ${state.totalOwned} in stock',
+                onTap: () => _openLoadoutSheet(theme, state),
+              ),
+            ),
+          );
+        },
+      );
 
   void _openLoadoutSheet(GameTheme theme, PowerUpState state) {
     showCsDialog(
@@ -770,7 +797,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
         icon: Symbols.military_tech_rounded,
         label: 'Frontline',
         badge: 'T$passTier',
-        badgeColor: CsColors.pink,
         semanticLabel: 'Frontline, tier $passTier',
         onTap: () => context.push(AppRoutes.battlePass),
       ),
@@ -781,22 +807,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
         onTap: () => context.push(AppRoutes.tournaments),
       ),
       HomeNavItem(
-        key: HomeWalkthrough.cosmeticsKey,
-        icon: Symbols.rocket_rounded,
-        label: 'Hangar',
-        onTap: () => context.push(AppRoutes.hangar),
+        icon: Symbols.leaderboard_rounded,
+        label: 'Ranks',
+        semanticLabel: 'Standings',
+        onTap: () => context.push(AppRoutes.leaderboard),
       ),
       HomeNavItem(
         icon: Symbols.workspace_premium_rounded,
-        label: 'Command',
-        semanticLabel: 'Strike Command',
+        label: 'All access',
         onTap: () => context.push(AppRoutes.premiumBenefits),
       ),
       HomeNavItem(
         key: HomeWalkthrough.storeKey,
         icon: Symbols.storefront_rounded,
         label: 'Armory',
-        color: CsColors.gold,
         onTap: () => context.push(AppRoutes.store),
       ),
     ];
@@ -825,10 +849,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
   }
 }
 
-/// Lays out the menu: top bar, hero (vertically centred in the free space),
-/// bottom nav, with the eclipse scene bleeding off the right edge behind the
-/// content. Works from a 640x360 phone up to a 13" iPad: the scene is sized
-/// from the available height.
+/// Lays out the menu: top bar, hero, bottom nav, standing on a strip of the
+/// game's own ground.
 class _HomeLayout extends StatelessWidget {
   const _HomeLayout({required this.topBar, required this.hero, required this.nav});
   final Widget topBar;
@@ -840,338 +862,181 @@ class _HomeLayout extends StatelessWidget {
     final cs = context.cs;
     final pad = cs.screenPadding;
     final safe = MediaQuery.paddingOf(context);
-    return LayoutBuilder(builder: (context, c) {
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // Behind everything; bleeds past the screen padding to the edges.
-          Positioned(
-            left: -pad.left - safe.left,
-            top: -pad.top - safe.top,
-            right: -pad.right - safe.right,
-            bottom: -pad.bottom - safe.bottom,
-            child: const IgnorePointer(child: _EclipseHero()),
-          ),
-          // Full-bleed fade under the nav: the eclipse art dissolves into
-          // the canvas so the labels sit on near-black without a box.
-          Positioned(
-            left: -pad.left - safe.left,
-            right: -pad.right - safe.right,
-            bottom: -pad.bottom - safe.bottom,
-            height: cs(150) + pad.bottom + safe.bottom,
-            child: const IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0, 0.45, 1],
-                    colors: [Color(0x000A0A0D), Color(0xB30A0A0D), Color(0xF50A0A0D)],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              topBar,
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: c.maxWidth * 0.82),
-                    child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: hero),
-                  ),
-                ),
-              ),
-              nav,
-            ],
-          ),
-        ],
-      );
-    });
-  }
-}
-
-/// Two-line hero name: all but the last word on line 1, the last word on
-/// line 2 with its second half in prism ("Iron / Dread·nought").
-class _HeroTitle extends StatelessWidget {
-  const _HeroTitle({required this.name});
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final st = context.type.hero;
-    final words = name.split(' ');
-    final last = words.removeLast();
-    final cut = (last.length / 2).floor().clamp(1, last.length - 1);
-    final line2a = last.length > 1 ? last.substring(0, cut) : last;
-    final line2b = last.length > 1 ? last.substring(cut) : '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        if (words.isNotEmpty) Text(words.join(' '), maxLines: 1, style: st),
-        Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic, children: [
-          Text(line2a, maxLines: 1, style: st),
-          if (line2b.isNotEmpty) CsPrismText(line2b, style: st, maxLines: 1),
-        ]),
+        Positioned(
+          left: -pad.left - safe.left,
+          right: -pad.right - safe.right,
+          bottom: -pad.bottom - safe.bottom - cs(26),
+          height: cs(104) + safe.bottom,
+          child: const IgnorePointer(child: ExcludeSemantics(child: CsPixelGround())),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [topBar, SizedBox(height: cs(6)), Expanded(child: hero), nav],
+        ),
       ],
     );
   }
 }
 
-/// Home hero art: a near-black planet sinking off the bottom-right corner,
-/// its limb lit by a thin prism rim (an eclipse), a faint orbit line, and the
-/// player ship gliding over it with a lit engine. Black canvas + prism as the
-/// accent — the planet is painted once; only the ship animates.
-class _EclipseHero extends StatefulWidget {
-  const _EclipseHero();
+/// A big key in Home's action row.
+class _HomeKey extends StatelessWidget {
+  const _HomeKey({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.primary = false,
+    this.loading = false,
+    this.semanticLabel,
+  });
+  final String label;
+  final VoidCallback? onTap;
+  final bool primary;
+  final bool loading;
+  final String? semanticLabel;
 
   @override
-  State<_EclipseHero> createState() => _EclipseHeroState();
+  Widget build(BuildContext context) {
+    final cs = context.cs;
+    final fg = primary ? CsColors.onLight : CsColors.ink;
+    return CsPressable(
+      onTap: onTap,
+      haptic: CsHaptic.light,
+      semanticLabel: semanticLabel ?? label,
+      child: Container(
+        height: cs(58).clamp(48.0, 84.0),
+        padding: EdgeInsets.symmetric(horizontal: cs(8)),
+        alignment: Alignment.center,
+        decoration: ShapeDecoration(
+          color: primary ? CsColors.ink : CsColors.raised,
+          shape: CsBox(
+              side: BorderSide(color: primary ? CsColors.ink : CsColors.lineSubtle, width: 1.3)),
+        ),
+        child: ExcludeSemantics(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(
+                loading ? 'LOADING' : label.toUpperCase(),
+                maxLines: 1,
+                style: cs.type.display(primary ? 20 : 16,
+                    weight: FontWeight.w700, em: .05, height: 1, color: fg),
+              ),
+              if (primary)
+                Icon(Symbols.chevron_right_rounded, size: cs(28), weight: 700, color: fg),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _EclipseHeroState extends State<_EclipseHero> with SingleTickerProviderStateMixin {
-  late final AnimationController _drift =
-      AnimationController(vsync: this, duration: const Duration(seconds: 6));
+/// The Twin Engine inside its fading frames, engine running, firing dashes.
+/// Moves in whole dots, a few times a second, like an old screen saver.
+class _HeroShip extends StatefulWidget {
+  const _HeroShip();
+
+  @override
+  State<_HeroShip> createState() => _HeroShipState();
+}
+
+class _HeroShipState extends State<_HeroShip> with SingleTickerProviderStateMixin {
+  late final AnimationController _clock =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Respect the system "reduce motion" setting.
-    if (MediaQuery.of(context).disableAnimations) {
-      _drift.stop();
-    } else if (!_drift.isAnimating) {
-      _drift.repeat();
+    if (CsReduceMotion.of(context)) {
+      _clock.stop();
+    } else if (!_clock.isAnimating) {
+      _clock.repeat();
     }
   }
 
   @override
   void dispose() {
-    _drift.dispose();
+    _clock.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, c) {
-      final w = c.maxWidth, h = c.maxHeight;
-      final geo = _EclipseGeometry(Size(w, h));
-      final shipW = math.min(w * 0.2, h * 0.3);
-      return Stack(clipBehavior: Clip.none, children: [
-        Positioned.fill(
-          child: RepaintBoundary(child: CustomPaint(painter: _EclipsePainter(geo))),
-        ),
-        AnimatedBuilder(
-          animation: _drift,
-          builder: (context, child) {
-            final t = _drift.value * 2 * math.pi;
-            final bob = math.sin(t) * h * 0.012;
-            final sway = math.sin(t * 0.5) * w * 0.008;
-            return Positioned(
-              left: geo.ship.dx - shipW / 2 + sway,
-              top: geo.ship.dy - shipW * 0.33 + bob,
-              width: shipW,
-              child: Transform.rotate(
-                angle: -0.06 + math.cos(t) * 0.012,
-                child: CustomPaint(
-                  painter: _ThrustPainter(pulse: 0.75 + 0.25 * math.sin(t * 4)),
-                  child: child,
-                ),
-              ),
-            );
-          },
-          child: Image.asset('assets/images/ui/ship-hero.png', fit: BoxFit.contain),
-        ),
-      ]);
-    });
-  }
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: LayoutBuilder(builder: (context, c) {
+          final dot = math.min(c.maxWidth / 38, c.maxHeight / 19);
+          return Stack(alignment: Alignment.center, children: [
+            Positioned.fill(child: CustomPaint(painter: _FramesPainter(dot))),
+            AnimatedBuilder(
+              animation: _clock,
+              builder: (context, _) {
+                final step = (_clock.value * 16).floor();
+                final bob = const [0, 0, 1, 1, 1, 1, 0, 0][step ~/ 2] * dot;
+                return Transform.translate(
+                  offset: Offset(0, bob),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    CsPixelArt('assets/game/player/player_exhaust_sheet.png',
+                        dot: dot, frames: 3, frame: step),
+                    CsPixelArt(CsPixelArt.ship, dot: dot),
+                    SizedBox(
+                      width: dot * 10,
+                      height: dot,
+                      child: CustomPaint(painter: _ShotsPainter(dot, step)),
+                    ),
+                  ]),
+                );
+              },
+            ),
+          ]);
+        }),
+      );
 }
 
-/// Shared layout for the scene so the painter and the ship agree.
-class _EclipseGeometry {
-  _EclipseGeometry(this.size)
-      : r = _radius(size),
-        center = Offset(size.width * 0.80, size.height * 0.44 + _radius(size)),
-        ship = Offset(size.width * 0.66, size.height * 0.30);
-
-  // The scene spans the whole screen; the planet lives in the right ~40%.
-  static double _radius(Size s) => math.min(s.height * 0.72, s.width * 0.42);
-
-  final Size size;
-  final double r;
-  final Offset center;
-  final Offset ship;
-
-  /// Direction the light comes from (top-left), as a unit vector.
-  static const light = Offset(-0.62, -0.78);
-}
-
-class _EclipsePainter extends CustomPainter {
-  _EclipsePainter(this.g);
-  final _EclipseGeometry g;
+class _FramesPainter extends CustomPainter {
+  _FramesPainter(this.dot);
+  final double dot;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final c = g.center, r = g.r;
-    final bounds = Offset.zero & size;
-    final litPoint = c + _EclipseGeometry.light * r;
-
-    // Fades anything on the dark (bottom-right) side of the planet.
-    Shader litMask(double reach) => LinearGradient(
-          begin: Alignment(
-            (litPoint.dx / size.width) * 2 - 1,
-            (litPoint.dy / size.height) * 2 - 1,
-          ),
-          end: Alignment(
-            ((c.dx - _EclipseGeometry.light.dx * r * reach) / size.width) * 2 - 1,
-            ((c.dy - _EclipseGeometry.light.dy * r * reach) / size.height) * 2 - 1,
-          ),
-          colors: const [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-        ).createShader(bounds);
-
-    // 1. Atmosphere: soft prism-violet halo hugging the lit limb.
-    canvas.saveLayer(bounds, Paint());
-    final haloR = r * 1.32;
-    canvas.drawCircle(
-      c,
-      haloR,
-      Paint()
-        ..shader = RadialGradient(
-          colors: const [Color(0x00A78BFA), Color(0x55A78BFA), Color(0x22FF8AD8), Color(0x00FF8AD8)],
-          stops: [r / haloR - 0.02, r / haloR, (r / haloR + 1) / 2, 1],
-        ).createShader(Rect.fromCircle(center: c, radius: haloR)),
-    );
-    canvas.drawRect(bounds, Paint()..shader = litMask(0.6)..blendMode = BlendMode.dstIn);
-    canvas.restore();
-
-    // 2. Orbit, back half (hidden behind the planet's body below).
-    final orbit = Rect.fromCenter(center: c, width: r * 3.1, height: r * 0.62);
-    final orbitPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = const Color(0x33FFFFFF);
-    canvas.save();
-    canvas.translate(c.dx, c.dy);
-    canvas.rotate(-0.2);
-    canvas.translate(-c.dx, -c.dy);
-    canvas.drawArc(orbit, math.pi, math.pi, false, orbitPaint);
-    canvas.restore();
-
-    // 3. Body: graphite sphere, faintly lit from the top-left.
-    final body = Rect.fromCircle(center: c, radius: r);
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.55, -0.7),
-          radius: 1.05,
-          colors: [Color(0xFF22222B), Color(0xFF121218), Color(0xFF09090C)],
-          stops: [0, 0.45, 1],
-        ).createShader(body),
-    );
-
-    // 4. Surface texture: a few faint latitude bands, clipped to the body.
-    canvas.save();
-    canvas.clipPath(Path()..addOval(body));
-    canvas.translate(c.dx, c.dy);
-    canvas.rotate(-0.2);
-    final band = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = const Color(0x08FFFFFF);
-    for (final k in [-0.55, -0.25, 0.1]) {
-      canvas.drawOval(Rect.fromCenter(center: Offset(0, r * k), width: r * 2.4, height: r * 0.34), band);
+    final c = size.center(Offset.zero);
+    for (var i = 0; i < 4; i++) {
+      final r = Rect.fromCenter(
+          center: c, width: dot * (17 + i * 5.5), height: dot * (9.5 + i * 3));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(r, const Radius.circular(5)),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2
+          ..color = CsColors.lineSubtle.withValues(alpha: .8 - i * .17),
+      );
     }
-    canvas.restore();
-
-    // 5. Rim light: prism stroke + soft glow, fading round to the dark side.
-    canvas.saveLayer(bounds, Paint());
-    final sweep = SweepGradient(
-      colors: const [CsColors.cyan, CsColors.violet, CsColors.pink, CsColors.gold, CsColors.cyan],
-      transform: GradientRotation(math.atan2(_EclipseGeometry.light.dy, _EclipseGeometry.light.dx) - 1.2),
-    ).createShader(body);
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.03
-        ..shader = sweep
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.035),
-    );
-    canvas.drawCircle(
-      c,
-      r - 0.75,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..shader = sweep,
-    );
-    canvas.drawRect(bounds, Paint()..shader = litMask(0.35)..blendMode = BlendMode.dstIn);
-    canvas.restore();
-
-    // 6. Orbit, front half (crosses in front of the planet).
-    canvas.save();
-    canvas.translate(c.dx, c.dy);
-    canvas.rotate(-0.2);
-    canvas.translate(-c.dx, -c.dy);
-    canvas.drawArc(
-      orbit,
-      0,
-      math.pi,
-      false,
-      orbitPaint
-        ..shader = LinearGradient(
-          colors: const [Color(0x00FFFFFF), Color(0x66FFFFFF), Color(0x00FFFFFF)],
-          stops: const [0.1, 0.45, 0.9],
-        ).createShader(orbit),
-    );
-    canvas.restore();
   }
 
   @override
-  bool shouldRepaint(_EclipsePainter old) => old.g.size != g.size;
+  bool shouldRepaint(_FramesPainter old) => old.dot != dot;
 }
 
-/// Engine glow + a short fading prism trail behind the ship's tail.
-class _ThrustPainter extends CustomPainter {
-  _ThrustPainter({required this.pulse});
-  final double pulse;
+class _ShotsPainter extends CustomPainter {
+  _ShotsPainter(this.dot, this.step);
+  final double dot;
+  final int step;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
-    final tail = Offset(size.width * 0.06, size.height * 0.5);
-    final trailRect = Rect.fromLTWH(tail.dx - size.width * 1.1, tail.dy - 1, size.width * 1.1, 2);
-    canvas.drawRect(
-      trailRect,
-      Paint()
-        ..shader = const LinearGradient(
-          colors: [Color(0x007CF5FF), Color(0x337CF5FF), Color(0x99A78BFA)],
-          stops: [0, 0.6, 1],
-        ).createShader(trailRect),
-    );
-    final glowR = size.height * 0.42 * pulse;
-    canvas.drawCircle(
-      tail,
-      glowR,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [CsColors.cyan.withValues(alpha: 0.85 * pulse), const Color(0x007CF5FF)],
-        ).createShader(Rect.fromCircle(center: tail, radius: glowR)),
-    );
+    final p = Paint()..color = CsColors.ink;
+    for (var i = 0; i < 3; i++) {
+      final x = ((i * 4 + step) % 12 - 1) * dot;
+      if (x < 0 || x > size.width - dot * 2) continue;
+      canvas.drawRect(Rect.fromLTWH(x, 0, dot * 2, dot * .9), p);
+    }
   }
 
   @override
-  bool shouldRepaint(_ThrustPainter old) => old.pulse != pulse;
+  bool shouldRepaint(_ShotsPainter old) => old.step != step || old.dot != dot;
 }
 
-/// Overflow for the secondary tools that used to crowd the top bar.
 class _HomeMoreMenu extends StatelessWidget {
   const _HomeMoreMenu({required this.onShare, required this.onAbout, required this.onHelp, this.onDebugLogs});
   final VoidCallback onShare;
@@ -1204,7 +1069,7 @@ class _HomeMoreMenu extends StatelessWidget {
             );
         return [
           row(0, Symbols.help_rounded, 'How to play'),
-          row(1, Symbols.share_rounded, 'Share Cosmo Strike'),
+          row(1, Symbols.share_rounded, 'Share the game'),
           row(2, Symbols.info_rounded, 'About'),
           if (onDebugLogs != null) row(3, Symbols.bug_report_rounded, 'Debug logs'),
         ];
@@ -1212,7 +1077,16 @@ class _HomeMoreMenu extends StatelessWidget {
       child: SizedBox(
         width: 44,
         height: 44,
-        child: Icon(Symbols.more_horiz_rounded, size: context.cs(22), color: CsColors.ink70),
+        child: Center(
+          child: Container(
+            width: context.cs(38),
+            height: context.cs(38),
+            decoration: const ShapeDecoration(
+                color: CsColors.raised,
+                shape: CsBox(side: BorderSide(color: CsColors.lineSubtle, width: 1.3))),
+            child: Icon(Symbols.more_horiz_rounded, size: context.cs(22), color: CsColors.ink),
+          ),
+        ),
       ),
     );
   }

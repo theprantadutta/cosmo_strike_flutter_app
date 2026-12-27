@@ -1,101 +1,56 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/cosmo_theme.dart';
 
-/// A small Prism Noir planet: graphite sphere lit from the top-left with a
-/// thin prism rim and a soft violet halo — the compact sibling of the home
-/// screen's eclipse. [dim] fades it for locked states. Static paint.
+/// A small banded planet with a ring, printed in dots. [dim] fades it for
+/// locked states. Static paint.
 class CsPlanet extends StatelessWidget {
   const CsPlanet({super.key, required this.size, this.dim = false});
   final double size;
   final bool dim;
 
   @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      opacity: dim ? 0.4 : 1,
-      child: SizedBox.square(
-        dimension: size,
-        child: const RepaintBoundary(child: CustomPaint(painter: _PlanetPainter())),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Opacity(
+        opacity: dim ? 0.4 : 1,
+        child: SizedBox.square(
+          dimension: size,
+          child: const RepaintBoundary(child: CustomPaint(painter: _PlanetPainter())),
+        ),
+      );
 }
 
 class _PlanetPainter extends CustomPainter {
   const _PlanetPainter();
 
-  static const _light = Offset(-0.62, -0.78);
-
   @override
   void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.shortestSide * 0.36;
-    final body = Rect.fromCircle(center: c, radius: r);
-    final bounds = Offset.zero & size;
-    final lit = c + _light * r;
-    final dark = c - _light * r * 0.5;
-    Shader litMask() => LinearGradient(
-          begin: Alignment(lit.dx / size.width * 2 - 1, lit.dy / size.height * 2 - 1),
-          end: Alignment(dark.dx / size.width * 2 - 1, dark.dy / size.height * 2 - 1),
-          colors: const [Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-        ).createShader(bounds);
-
-    // Halo.
-    canvas.saveLayer(bounds, Paint());
-    final haloR = size.shortestSide / 2;
-    canvas.drawCircle(
-      c,
-      haloR,
-      Paint()
-        ..shader = RadialGradient(
-          colors: const [Color(0x00A78BFA), Color(0x66A78BFA), Color(0x00FF8AD8)],
-          stops: [r / haloR - 0.02, r / haloR, 1],
-        ).createShader(Rect.fromCircle(center: c, radius: haloR)),
-    );
-    canvas.drawRect(bounds, Paint()..shader = litMask()..blendMode = BlendMode.dstIn);
-    canvas.restore();
-
-    // Body.
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.55, -0.7),
-          radius: 1.05,
-          colors: [Color(0xFF26262F), Color(0xFF131319), Color(0xFF09090C)],
-          stops: [0, 0.45, 1],
-        ).createShader(body),
-    );
-
-    // Prism rim, fading toward the dark side.
-    canvas.saveLayer(bounds, Paint());
-    final sweep = SweepGradient(
-      colors: const [CsColors.cyan, CsColors.violet, CsColors.pink, CsColors.gold, CsColors.cyan],
-      transform: GradientRotation(math.atan2(_light.dy, _light.dx) - 1.2),
-    ).createShader(body);
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.06
-        ..shader = sweep
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.06),
-    );
-    canvas.drawCircle(
-      c,
-      r - 0.5,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = math.max(1.2, r * 0.025)
-        ..shader = sweep,
-    );
-    canvas.drawRect(bounds, Paint()..shader = litMask()..blendMode = BlendMode.dstIn);
-    canvas.restore();
+    const n = 41; // dots across
+    final d = size.shortestSide / n;
+    final paint = Paint()..isAntiAlias = d > 2.5;
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        final dx = x - 20.0, dy = y - 20.0;
+        final inside = dx * dx + dy * dy <= 13.2 * 13.2;
+        // The ring: a flat, tilted ellipse.
+        final u = dx * .95 + dy * -.32, v = dx * .32 + dy * .95;
+        final e = (u * u) / (19.5 * 19.5) + (v * v) / (4.6 * 4.6);
+        final ring = e > .80 && e < 1.12;
+        LcdToken? ink;
+        if (inside) {
+          final shade = (dx * .75 + dy * .62) / 13.2;
+          ink = shade > .62 || (shade > .38 && (x + y).isEven)
+              ? LcdToken.ink
+              : const {-9, -4, -3, 2, 7}.contains(dy.toInt())
+                  ? LcdToken.dim
+                  : LcdToken.light;
+        }
+        if (ring && (!inside || v > 0)) ink = LcdToken.ink;
+        if (inside && v > 0 && e >= 1.12 && e < 1.45) ink = LcdToken.glow;
+        if (ink == null) continue;
+        canvas.drawRect(Rect.fromLTWH(x * d, y * d, d * .9, d * .9),
+            paint..color = LcdColor(ink));
+      }
+    }
   }
 
   @override

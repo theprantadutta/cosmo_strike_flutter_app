@@ -364,7 +364,7 @@ class _ShipSlot extends StatefulWidget {
 
 class _ShipSlotState extends State<_ShipSlot>
     with SingleTickerProviderStateMixin {
-  static const Color _lost = Color(0x61F4F3F7); // 38% ink, hollow
+  static const Color _lost = CsColors.lineSubtle; // 38% ink, hollow
 
   late final AnimationController _c = AnimationController(vsync: this)
     ..addStatusListener((s) {
@@ -426,9 +426,11 @@ class _ShipSlotState extends State<_ShipSlot>
     super.dispose();
   }
 
-  Widget _ship(Color color, {required bool filled}) => CustomPaint(
+  Widget _ship(Color color, {required bool filled}) => SizedBox.fromSize(
         size: widget.size,
-        painter: _ShipIconPainter(color: color, filled: filled),
+        child: FittedBox(
+          child: CsPixelArt(CsPixelArt.ship, dot: 2, gap: 0, tint: color),
+        ),
       );
 
   @override
@@ -522,40 +524,7 @@ class _ShipDownTagState extends State<_ShipDownTag>
   }
 }
 
-/// The lives HUD ship: an arrowhead pointing right (the player's heading)
-/// with a notched tail — filled when in reserve, a 1.4px outline when lost.
-class _ShipIconPainter extends CustomPainter {
-  const _ShipIconPainter({required this.color, required this.filled});
 
-  final Color color;
-  final bool filled;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    const stroke = 1.4;
-    final path = Path()
-      ..moveTo(stroke, stroke)
-      ..lineTo(w - stroke, h / 2)
-      ..lineTo(stroke, h - stroke)
-      ..lineTo(w * 0.3, h / 2)
-      ..close();
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..isAntiAlias = true
-        ..style = filled ? PaintingStyle.fill : PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ShipIconPainter old) =>
-      old.color != color || old.filled != filled;
-}
 
 /// Kill-chain readout: prism "×2" (ink at ×1) + mono "CHAIN 12". Appears
 /// from a 2-chain on. The count pops on every link, the whole readout pops
@@ -689,8 +658,8 @@ class _EffectChip extends StatelessWidget {
   };
 
   static const ShapeDecoration _chip = ShapeDecoration(
-    color: Color(0xB30A0A0D),
-    shape: StadiumBorder(side: BorderSide(color: CsColors.hairline)),
+    color: CsColors.scrim,
+    shape: CsBox(side: BorderSide(color: CsColors.hairline)),
   );
 
   @override

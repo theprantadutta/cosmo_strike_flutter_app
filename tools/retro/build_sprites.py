@@ -535,3 +535,19 @@ for name, fr in LIVERIES.items():
     for i, f in enumerate(fr):
         sheet.paste(f, (i * SHIP_W, 0))
     save(f'player/livery_{name}.png', sheet)
+
+# ------------------------------------------------------------- menu icons ----
+# '#' ink, '+' half ink, 'o' paper
+ICONS = {
+    'coin': ['..#####..', '.#ooooo#.', '#oo###oo#', '#oo#ooo+#', '#oo#ooo+#', '#oo#ooo+#', '#oo###o+#', '.#ooo++#.', '..#####..'],
+    'gem': ['.........', '..#####..', '.#o#o#+#.', '#########', '#oo#o#++#', '.#o#o#+#.', '..#o#+#..', '...###...', '....#....'],
+    'star': ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..#####..', '.##...##.', '.#.....#.'],
+    'medal': ['#.#...#.#', '.#.#.#.#.', '..#.#.#..', '...###...', '..#ooo#..', '.#oo#oo#.', '.#o###o#.', '.#oo#oo#.', '..#####..'],
+}
+for name, rows in ICONS.items():
+    im = Image.new('RGBA', (len(rows[0]), len(rows)), CLEAR)
+    for y, r in enumerate(rows):
+        for x, c in enumerate(r):
+            if c != '.':
+                im.putpixel((x, y), {'#': INK, '+': DIM, 'o': PAPER}[c])
+    save(f'ui/{name}.png', im)

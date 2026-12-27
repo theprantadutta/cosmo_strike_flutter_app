@@ -270,8 +270,7 @@ String _thousands(int n) {
   return b.toString();
 }
 
-/// The four sectors as big editorial type. Opacity fades with distance from
-/// the selected sector (100 / 30 / 15%). Never scrolls — scales down to fit.
+/// The act's four sectors as a phone menu: one key each, the open one solid.
 class _SectorList extends StatelessWidget {
   const _SectorList({
     required this.act,
@@ -288,83 +287,59 @@ class _SectorList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    final t = cs.type;
-    final nameStyle = t.display(cs.isTablet ? 44 : 36, em: -0.03, height: 1.05);
-    const per = CampaignCatalog.levelsPerBiome;
-
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final b in _sectorsOf(act))
-              Builder(
-                builder: (context) {
-                  final first = b * per + 1;
-                  var stars = 0;
-                  for (var l = first; l < first + per; l++) {
-                    stars += byStage[l]?.stars ?? 0;
-                  }
-                  final distance = (b - selectedBiome).abs();
-                  final opacity = distance == 0
-                      ? 1.0
-                      : (distance == 1 ? 0.3 : 0.15);
-                  final isSel = distance == 0;
-                  return CsPressable(
-                    onTap: () => onSelect(b),
-                    semanticLabel:
-                        CampaignCatalog.biomeName(CampaignCatalog.biomeIds[b]),
-                    child: AnimatedOpacity(
-                      opacity: opacity,
-                      duration: CsMotion.base,
-                      curve: CsMotion.standard,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: cs(2)),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            SizedBox(
-                              width: cs(30),
-                              child: Text(
-                                _pad(b + 1),
-                                style: t.mono(
-                                  11,
-                                  color: isSel ? CsColors.ink55 : CsColors.ink,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              titleCaseName(
-                                CampaignCatalog.biomeName(
-                                    CampaignCatalog.biomeIds[b]),
-                              ),
-                              maxLines: 1,
-                              style: nameStyle,
-                            ),
-                            SizedBox(width: cs(14)),
-                            Text(
-                              '$stars/${per * 3}',
-                              style: t.mono(
-                                11,
-                                em: 0.04,
-                                color: isSel ? CsColors.gold : CsColors.ink,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+    return LayoutBuilder(builder: (context, box) {
+      final gap = cs(8);
+      final height = ((box.maxHeight - gap * (_sectorsPerAct - 1)) / _sectorsPerAct)
+          .clamp(24.0, cs(60));
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, b) in _sectorsOf(act).indexed) ...[
+            if (i > 0) SizedBox(height: gap),
+            _row(context, b, height),
           ],
+        ],
+      );
+    });
+  }
+
+  Widget _row(BuildContext context, int b, double height) {
+    final cs = context.cs;
+    const per = CampaignCatalog.levelsPerBiome;
+    var stars = 0;
+    for (var l = b * per + 1; l <= (b + 1) * per; l++) {
+      stars += byStage[l]?.stars ?? 0;
+    }
+    final open = b == selectedBiome;
+    final fg = open ? CsColors.onLight : CsColors.ink;
+    return CsPressable(
+      onTap: () => onSelect(b),
+      semanticLabel: CampaignCatalog.biomeName(CampaignCatalog.biomeIds[b]),
+      child: Container(
+        height: height,
+        padding: EdgeInsets.symmetric(horizontal: cs(16)),
+        decoration: ShapeDecoration(
+          color: open ? CsColors.ink : CsColors.raised,
+          shape: CsBox(
+              side: BorderSide(color: open ? CsColors.ink : CsColors.lineSubtle, width: 1.3)),
         ),
+        child: Row(children: [
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                titleCaseName(CampaignCatalog.biomeName(CampaignCatalog.biomeIds[b])),
+                maxLines: 1,
+                style: cs.type.display(18, weight: FontWeight.w700, em: 0, height: 1.1, color: fg),
+              ),
+            ),
+          ),
+          SizedBox(width: cs(12)),
+          Text('$stars / ${per * 3}',
+              style: cs.type.mono(13, weight: FontWeight.w700, em: 0, color: fg)),
+        ]),
       ),
     );
   }
@@ -609,7 +584,7 @@ class _LevelTile extends StatelessWidget {
     final current = isNext && unlocked && !cleared;
 
     final state = current
-        ? CsTileState.current
+        ? CsTileState.solid
         : isSelected
         ? CsTileState.selected
         : !unlocked
@@ -618,18 +593,20 @@ class _LevelTile extends StatelessWidget {
         ? CsTileState.done
         : CsTileState.future;
 
-    final numColor = !unlocked
-        ? CsColors.ink25
-        : (current || isSelected ? CsColors.ink : CsColors.ink60);
+    final numColor = current
+        ? CsColors.onLight
+        : !unlocked
+            ? CsColors.ink25
+            : CsColors.ink;
 
     final Widget foot;
     if (!unlocked) {
       foot = Icon(Symbols.lock_rounded, size: cs(16), color: CsColors.ink25);
     } else if (current) {
       foot = Text(
-        'NEXT →',
+        'NEXT',
         maxLines: 1,
-        style: t.display(10, weight: FontWeight.w700, em: 0.12, height: 1),
+        style: t.display(11, weight: FontWeight.w700, em: 0.08, height: 1, color: CsColors.onLight),
       );
     } else if (cleared) {
       foot = CsStars(stars, size: 12);
@@ -648,7 +625,6 @@ class _LevelTile extends StatelessWidget {
       semanticLabel: 'Level $level${unlocked ? '' : ', locked'}',
       child: CsTile(
         state: state,
-        rotateRing: current,
         padding: EdgeInsets.all(cs(9)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -657,7 +633,7 @@ class _LevelTile extends StatelessWidget {
             Text(
               _pad(level),
               maxLines: 1,
-              style: t.mono(11, em: 0.04, color: numColor),
+              style: t.mono(17, weight: FontWeight.w700, em: 0, color: numColor),
             ),
             FittedBox(
               fit: BoxFit.scaleDown,

@@ -13,6 +13,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' as riverpod;
 import 'package:provider/provider.dart';
+import 'package:cosmo_strike_flutter_app/theme/lcd_palette.dart';
+import 'package:cosmo_strike_flutter_app/theme/lcd_repaint.dart';
 import 'package:cosmo_strike_flutter_app/core/di/injection.dart';
 import 'package:cosmo_strike_flutter_app/debug/demo_mode.dart';
 import 'package:cosmo_strike_flutter_app/debug/perf_monitor.dart';
@@ -600,7 +602,7 @@ class _StartupRecoveryAppState extends State<_StartupRecoveryApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Cosmo Strike',
+      title: kGameName,
       theme: buildCosmoTheme(),
       debugShowCheckedModeBanner: false,
       // The app is on package:material_ui; its own delegates are required or
@@ -615,7 +617,7 @@ class _StartupRecoveryAppState extends State<_StartupRecoveryApp> {
               child: Stack(
                 children: [
                   CsEmptyState.error(
-                    title: "Cosmo Strike couldn't launch",
+                    title: "Space Shooter Classic couldn't start",
                     message: 'This is usually temporary. Your progress is '
                         'saved on this device.',
                     action: CsButton.primary(
@@ -796,15 +798,21 @@ class _CosmoStrikeAppState extends State<CosmoStrikeApp>
         ],
         child: BlocBuilder<ThemeCubit, ThemeState>(
           builder: (context, themeState) {
+            final display = LcdPalette.byId(themeState.currentTheme.wireId);
+            if (!identical(display, LcdPalette.current)) {
+              LcdPalette.use(display);
+              WidgetsBinding.instance
+                  .addPostFrameCallback((_) => LcdRepaint.all());
+            }
             return MaterialApp.router(
-              title: 'Cosmo Strike',
+              title: kGameName,
               debugShowCheckedModeBanner: false,
               routerConfig: appRouter,
               // The app is on package:material_ui (Flutter 3.50 split), so its
               // own Material/Cupertino localization delegates are required.
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
-              // Prism Noir: one look for every menu. Purchased color themes
-              // (ThemeCubit) now tint gameplay only — see cosmo_palette.dart.
+              // One look for every screen; the chosen display (ThemeCubit)
+              // recolours all of it through LcdPalette.
               theme: buildCosmoTheme(),
               darkTheme: buildCosmoTheme(),
               themeMode: ThemeMode.dark,

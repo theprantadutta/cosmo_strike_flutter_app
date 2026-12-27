@@ -6,19 +6,19 @@ import 'cs_motion.dart';
 import 'cs_prism.dart';
 
 enum CsButtonVariant {
-  /// Solid white pill, black text. ONE per screen — the main action.
+  /// Solid ink key. ONE per screen — the main action.
   primary,
 
-  /// 1px outlined pill.
+  /// Outlined key.
   secondary,
 
   /// Text only, 55% ink.
   text,
 
-  /// Gold pill for premium / upsell.
+  /// Solid key for premium / upsell.
   premium,
 
-  /// Prism-ringed pill (e.g. CLAIM ALL chip on game over).
+  /// Heavy-bordered key (e.g. CLAIM ALL on game over).
   prism,
 }
 
@@ -306,23 +306,24 @@ class CsButton extends StatelessWidget {
 
     final Widget body = switch (variant) {
       CsButtonVariant.primary => DecoratedBox(
-          decoration: const ShapeDecoration(color: CsColors.ink, shape: StadiumBorder()),
+          decoration: const ShapeDecoration(color: CsColors.ink, shape: CsBox()),
           child: content,
         ),
       CsButtonVariant.premium => DecoratedBox(
-          decoration: const ShapeDecoration(color: CsColors.gold, shape: StadiumBorder()),
+          decoration: const ShapeDecoration(color: CsColors.gold, shape: CsBox()),
           child: content,
         ),
       CsButtonVariant.secondary => DecoratedBox(
           decoration: const ShapeDecoration(
-            shape: StadiumBorder(side: BorderSide(color: CsColors.lineStrong)),
+            color: CsColors.raised,
+            shape: CsBox(side: BorderSide(color: CsColors.lineSubtle, width: 1.3)),
           ),
           child: content,
         ),
       CsButtonVariant.prism => CsPrismRing(
           radius: CsRadius.pill,
-          fill: CsColors.bg,
-          width: 1.2,
+          fill: CsColors.raised,
+          width: 2,
           child: content,
         ),
       CsButtonVariant.text => content,
@@ -380,7 +381,10 @@ class CsIconButton extends StatelessWidget {
           width: d,
           height: d,
           decoration: bordered
-              ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: CsColors.lineStrong))
+              ? BoxDecoration(
+                  color: CsColors.raised,
+                  borderRadius: BorderRadius.circular(CsRadius.pill),
+                  border: Border.all(color: CsColors.lineSubtle, width: 1.3))
               : null,
           alignment: Alignment.center,
           child: Icon(icon, size: d * 0.52, color: color),
@@ -395,7 +399,7 @@ class CsIconButton extends StatelessWidget {
   }
 }
 
-/// Back arrow used in [CsTopBar]; bare glyph with a 44dp target.
+/// Back key used in [CsTopBar], 44dp.
 class CsBackButton extends StatelessWidget {
   const CsBackButton({super.key, this.onPressed});
   final VoidCallback? onPressed;
@@ -409,9 +413,10 @@ class CsBackButton extends StatelessWidget {
       child: SizedBox(
         width: 44,
         height: 44,
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Icon(Symbols.arrow_back_rounded, size: cs(24).clamp(22.0, 30.0), color: CsColors.ink),
+        child: DecoratedBox(
+          decoration: const ShapeDecoration(
+              color: CsColors.raised, shape: CsBox(side: BorderSide(color: CsColors.lineSubtle, width: 1.3))),
+          child: Icon(Symbols.chevron_left_rounded, size: cs(26).clamp(24.0, 32.0), weight: 700, color: CsColors.ink),
         ),
       ),
     );

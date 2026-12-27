@@ -1585,7 +1585,7 @@ class _Hud extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _ScoreBlock(game: game),
+                  _HudPlate(child: _ScoreBlock(game: game)),
                   SizedBox(height: cs(6)),
                   HudChainReadout(game: game),
                 ],
@@ -1599,7 +1599,7 @@ class _Hud extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IgnorePointer(child: HudLifePips(game: game)),
+              IgnorePointer(child: _HudPlate(child: HudLifePips(game: game))),
               SizedBox(width: cs(14)),
               CsIconButton(
                 icon: Symbols.pause_rounded,
@@ -1616,6 +1616,28 @@ class _Hud extends StatelessWidget {
           child: IgnorePointer(child: _BossBar(game: game)),
         ),
       ],
+    );
+  }
+}
+
+/// A solid piece of panel under a readout, so the ground scrolling behind it
+/// never eats the text.
+class _HudPlate extends StatelessWidget {
+  const _HudPlate({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.cs;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: LcdColor(LcdToken.glow, .92),
+        borderRadius: BorderRadius.all(Radius.circular(4)),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: cs(10), vertical: cs(6)),
+        child: child,
+      ),
     );
   }
 }
@@ -1701,6 +1723,7 @@ class _ScoreBlock extends StatelessWidget {
           builder: (_, hp, _) => CsProgressLine(
             value: hp,
             width: cs(200),
+            height: cs(8),
             // Live feedback: ease briefly, never trail a hit by ~1 s.
             duration: CsMotion.slow,
             gradient: hp <= 0.3 ? _lowHull : CsGradients.progress,
@@ -1722,7 +1745,7 @@ class _BossBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    final style = cs.type.mono(11, em: 0.14, color: const Color(0xA6F4F3F7));
+    final style = cs.type.mono(11, em: 0.14, color: CsColors.ink70);
     return RepaintBoundary(
       child: ValueListenableBuilder<double>(
         valueListenable: game.bossHealthNotifier,
@@ -1731,7 +1754,7 @@ class _BossBar extends StatelessWidget {
           final hp = boss.clamp(0.0, 1.0);
           return _FadeAway(
             fadeIn: true,
-            child: Column(
+            child: _HudPlate(child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1753,11 +1776,11 @@ class _BossBar extends StatelessWidget {
               CsProgressLine(
                 value: hp,
                 duration: CsMotion.slow,
-                height: cs(3).clamp(2.0, 4.0),
+                height: cs(8),
                 gradient: CsGradients.prism,
               ),
             ],
-            ),
+            )),
           );
         },
       ),
@@ -1792,7 +1815,7 @@ class _ActionButtons extends StatelessWidget {
 
 /// Opacity of an action button with nothing to fire (missiles ×0, meter
 /// not full) — clearly "not yet" next to the fully lit ready state.
-const double _emptyActionOpacity = 0.38;
+const double _emptyActionOpacity = 0.55;
 
 /// Small missile launcher: rocket + ammo; double-tap anywhere also fires.
 /// Empty = whole chip at 38%; armed = full ink with a strong rim, and one
@@ -1825,7 +1848,7 @@ class _MissileChip extends StatelessWidget {
                   height: d,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: CsColors.bg,
+                    color: CsColors.raised,
                     border: Border.all(
                       color: armed ? CsColors.ink : CsColors.lineStrong,
                       width: armed ? 1.5 : 1,
@@ -1864,7 +1887,7 @@ class _OverdriveButton extends StatelessWidget {
   /// Visual size, scaled but kept a comfortable thumb target.
   static double sizeFor(CsLayout cs) => cs(72).clamp(64.0, 96.0);
 
-  static const Color _dim = Color(0x61F4F3F7); // 38% ink
+  static const Color _dim = CsColors.ink70;
 
   @override
   Widget build(BuildContext context) {
@@ -1891,7 +1914,7 @@ class _OverdriveButton extends StatelessWidget {
                     size: size,
                     stroke: 3,
                     trackColor: CsColors.hairline,
-                    fill: CsColors.bg,
+                    fill: CsColors.raised,
                     child: _label(cs, size, Symbols.bolt_rounded, 'ACTIVE', CsColors.gold),
                   );
                 } else if (ready) {
@@ -1912,7 +1935,7 @@ class _OverdriveButton extends StatelessWidget {
                     trackColor: CsColors.hairline,
                     // Solid disc: the % text sat on 60% black and vanished
                     // over the city floor.
-                    fill: CsColors.bg,
+                    fill: CsColors.raised,
                     child: _label(cs, size, Symbols.bolt_rounded, '$pct%', _dim,
                         textColor: CsColors.ink60),
                   );
@@ -1981,9 +2004,9 @@ class _BossWarning extends StatelessWidget {
         height: 2,
         decoration: const BoxDecoration(
           gradient: LinearGradient(colors: [
-            Color(0x00FF8AD8),
+            LcdColor(LcdToken.hot, 0),
             CsColors.pink,
-            Color(0x00FF8AD8),
+            LcdColor(LcdToken.hot, 0),
           ]),
         ),
       );
@@ -2278,7 +2301,7 @@ class _HitPulseState extends State<_HitPulse>
   /// gradient per frame.
   static const RadialGradient _hitVignette = RadialGradient(
     radius: 1.15,
-    colors: [Color(0x00FF4D6D), Color(0xB3FF4D6D)],
+    colors: [LcdColor(LcdToken.hot, 0), LcdColor(LcdToken.hot, .7)],
     stops: [0.5, 1.0],
   );
 
@@ -2660,7 +2683,7 @@ class _TutorialBanner extends StatelessWidget {
   final VoidCallback onSkip;
 
   static const ShapeDecoration _panel = ShapeDecoration(
-    color: Color(0xE6141419),
+    color: CsColors.raised,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(CsRadius.tile)),
       side: BorderSide(color: CsColors.lineSubtle),

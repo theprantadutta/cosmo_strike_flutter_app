@@ -291,7 +291,7 @@ class _StateToggle extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: cs(16)),
           decoration: ShapeDecoration(
             color: value ? CsColors.ink : Colors.transparent,
-            shape: StadiumBorder(
+            shape: CsBox(
               side: BorderSide(color: value ? CsColors.ink : CsColors.lineStrong),
             ),
           ),

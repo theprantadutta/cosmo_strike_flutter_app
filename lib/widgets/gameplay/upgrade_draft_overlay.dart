@@ -45,7 +45,7 @@ class _UpgradeDraftOverlayState extends State<UpgradeDraftOverlay> {
     final cs = context.cs;
     final t = cs.type;
     return GameplayOverlayFrame(
-      scrim: const Color(0xF20A0A0D),
+      scrim: CsColors.scrim,
       washes: const [CsWash.violetTopRight, CsWash.cyanBottomLeft],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

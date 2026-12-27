@@ -139,7 +139,7 @@ class _SyncStatusIndicatorState extends State<SyncStatusIndicator>
     final cs = context.cs;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: cs(3), vertical: cs(1)),
-      decoration: ShapeDecoration(color: color, shape: const StadiumBorder()),
+      decoration: ShapeDecoration(color: color, shape: const CsBox()),
       constraints: BoxConstraints(minWidth: cs(12), minHeight: cs(12)),
       alignment: Alignment.center,
       child: Text(

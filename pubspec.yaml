@@ -151,7 +151,7 @@ flutter:
   assets:
     - assets/audio/
     - assets/images/brand/
-    - assets/images/ui/
+    - assets/game/ui/
     # Gameplay sprites (Flutter asset dirs are not recursive — list each).
     - assets/game/player/
     - assets/game/enemies/
@@ -163,27 +163,17 @@ flutter:
     - PRIVACY.md
     - .env
 
-  # Prism Noir type. Syne ships upstream as a variable font; static
-  # instances (400-800) are cut from it with fontTools so FontWeight maps to
-  # real masters on every platform. IBM Plex Mono covers labels and numbers.
+  # One family everywhere, as in the designs (OFL, assets/fonts/).
   fonts:
-    - family: Syne
+    - family: JetBrainsMono
       fonts:
-        - asset: assets/fonts/syne/Syne-400.ttf
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
           weight: 400
-        - asset: assets/fonts/syne/Syne-500.ttf
+        - asset: assets/fonts/JetBrainsMono-Medium.ttf
           weight: 500
-        - asset: assets/fonts/syne/Syne-600.ttf
+        - asset: assets/fonts/JetBrainsMono-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/syne/Syne-700.ttf
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
           weight: 700
-        - asset: assets/fonts/syne/Syne-800.ttf
+        - asset: assets/fonts/JetBrainsMono-ExtraBold.ttf
           weight: 800
-    - family: IBMPlexMono
-      fonts:
-        - asset: assets/fonts/IBMPlexMono-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/IBMPlexMono-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/IBMPlexMono-SemiBold.ttf
-          weight: 600

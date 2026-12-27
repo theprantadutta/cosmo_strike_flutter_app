@@ -1,4 +1,4 @@
-// Cosmo Strike — Prism Noir design tokens + ThemeData.
+// Cosmo Strike — design tokens + ThemeData for the retro LCD look.
 //
 // Every value is in logical px at the 960x432 reference frame (a ~2412x1080
 // landscape phone). Screens never read these raw sizes directly for layout —
@@ -8,37 +8,91 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'lcd_palette.dart';
+
+/// A colour that follows the chosen display ([LcdPalette.current]).
+///
+/// It stays `const`, so every `const` widget, style and default argument in the
+/// app keeps working, while its channels are read from the live palette each
+/// time something is painted. After a display change `LcdRepaint` redraws what
+/// is on screen.
+class LcdColor extends Color {
+  const LcdColor(this.token, [this.opacityFactor = 1]) : super(0xFF000000);
+
+  final LcdToken token;
+  final double opacityFactor;
+
+  Color get _now {
+    final p = LcdPalette.current;
+    return switch (token) {
+      LcdToken.glow => p.glow,
+      LcdToken.paper => p.paper,
+      LcdToken.edge => p.edge,
+      LcdToken.panel => p.panel,
+      LcdToken.line => p.line,
+      LcdToken.light => p.light,
+      LcdToken.dim => p.dim,
+      LcdToken.ink => p.ink,
+      LcdToken.hot => p.hot,
+      LcdToken.onInk => p.onInk,
+    };
+  }
+
+  @override
+  double get a => opacityFactor;
+  @override
+  double get r => _now.r;
+  @override
+  double get g => _now.g;
+  @override
+  double get b => _now.b;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LcdColor &&
+      other.token == token &&
+      other.opacityFactor == opacityFactor;
+
+  @override
+  int get hashCode => Object.hash(token, opacityFactor);
+}
+
+enum LcdToken { glow, paper, edge, panel, line, light, dim, ink, hot, onInk }
+
+/// The UI's colours, all inks of the current LCD display. The old accent names
+/// (cyan, gold, …) are kept as roles: a display only has full ink, half ink and
+/// one accent, so meaning comes from fill, weight and words, never from hue.
 class CsColors {
   CsColors._();
 
-  static const bg = Color(0xFF0A0A0D);
-  static const bgGame = Color(0xFF08080B);
-  static const raised = Color(0xFF141419);
-  static const raised2 = Color(0xFF1E1E26);
-  static const scrim = Color(0xD10A0A0D);
+  static const bg = LcdColor(LcdToken.paper);
+  static const bgGame = LcdColor(LcdToken.edge);
+  static const raised = LcdColor(LcdToken.panel);
+  static const raised2 = LcdColor(LcdToken.glow);
+  static const scrim = LcdColor(LcdToken.edge, .86);
 
-  static const ink = Color(0xFFF4F3F7);
-  static const ink70 = Color(0xB3F4F3F7);
-  static const ink60 = Color(0x99F4F3F7);
-  static const ink55 = Color(0x8CF4F3F7);
-  static const ink45 = Color(0x73F4F3F7);
-  static const ink30 = Color(0x4DF4F3F7);
-  static const ink25 = Color(0x40F4F3F7);
-  static const onLight = Color(0xFF0A0A0D);
+  static const ink = LcdColor(LcdToken.ink);
+  static const ink70 = LcdColor(LcdToken.dim);
+  static const ink60 = LcdColor(LcdToken.dim);
+  static const ink55 = LcdColor(LcdToken.dim);
+  static const ink45 = LcdColor(LcdToken.dim);
+  static const ink30 = LcdColor(LcdToken.dim, .7);
+  static const ink25 = LcdColor(LcdToken.dim, .6);
+  static const onLight = LcdColor(LcdToken.onInk);
 
-  static const hairline = Color(0x1AFFFFFF);
-  static const track = Color(0x1FFFFFFF);
-  static const lineSubtle = Color(0x29FFFFFF);
-  static const lineStrong = Color(0x40FFFFFF);
-  static const fill03 = Color(0x08FFFFFF);
-  static const fill04 = Color(0x0AFFFFFF);
-  static const fill07 = Color(0x12FFFFFF);
+  static const hairline = LcdColor(LcdToken.line, .6);
+  static const track = LcdColor(LcdToken.line, .5);
+  static const lineSubtle = LcdColor(LcdToken.line);
+  static const lineStrong = LcdColor(LcdToken.dim);
+  static const fill03 = LcdColor(LcdToken.panel, .45);
+  static const fill04 = LcdColor(LcdToken.panel, .7);
+  static const fill07 = LcdColor(LcdToken.panel);
 
-  static const cyan = Color(0xFF7CF5FF);
-  static const violet = Color(0xFFA78BFA);
-  static const pink = Color(0xFFFF8AD8);
-  static const gold = Color(0xFFFFD58A);
-  static const mint = Color(0xFF9BFFC8);
+  static const cyan = ink;
+  static const violet = ink70;
+  static const pink = LcdColor(LcdToken.hot);
+  static const gold = ink;
+  static const mint = ink;
 
   // Semantic aliases — use these names in screens so meaning stays consistent.
   static const success = mint;
@@ -46,36 +100,24 @@ class CsColors {
   static const danger = pink;
   static const info = cyan;
   static const xp = violet;
-  static const rank2 = Color(0xFFD9D8E3);
-  static const rank3 = Color(0xFFE9A07A);
+  static const rank2 = ink70;
+  static const rank3 = lineSubtle;
 }
 
+/// An LCD has no gradients: these are flat ink, kept for the widgets that take
+/// a [Gradient].
 class CsGradients {
   CsGradients._();
 
-  static const prism = LinearGradient(
-    colors: [CsColors.cyan, CsColors.violet, CsColors.pink, CsColors.gold],
-    stops: [0, .35, .65, 1],
-  );
-  static const prismText = LinearGradient(
-    colors: [CsColors.cyan, CsColors.pink, CsColors.gold],
-  );
-  static const progress = LinearGradient(colors: [CsColors.cyan, CsColors.pink]);
-  static const complete = LinearGradient(colors: [CsColors.mint, CsColors.cyan]);
-  static const gold = LinearGradient(colors: [CsColors.gold, Color(0xFFFFB86B)]);
+  static const _flat = LinearGradient(colors: [CsColors.ink, CsColors.ink]);
+  static const prism = _flat;
+  static const prismText = _flat;
+  static const progress = _flat;
+  static const complete = _flat;
+  static const gold = _flat;
 
-  /// Conic "prism" sweep used for rings (CSS `conic-gradient(from 200deg …)`).
-  static SweepGradient sweep({double rotation = 0}) => SweepGradient(
-        colors: const [
-          CsColors.cyan,
-          CsColors.violet,
-          CsColors.pink,
-          CsColors.gold,
-          CsColors.mint,
-          CsColors.cyan,
-        ],
-        transform: GradientRotation(1.92 + rotation),
-      );
+  static SweepGradient sweep({double rotation = 0}) =>
+      const SweepGradient(colors: [CsColors.ink, CsColors.ink]);
 }
 
 class CsSpace {
@@ -95,7 +137,19 @@ class CsSpace {
 
 class CsRadius {
   CsRadius._();
-  static const tile = 14.0, card = 22.0, pill = 999.0, chip = 999.0;
+  static const tile = 7.0, card = 10.0, pill = 8.0, chip = 5.0;
+}
+
+/// The one button / key shape: a softly squared box, like a phone's keys.
+class CsBox extends RoundedRectangleBorder {
+  const CsBox({super.side})
+      : super(borderRadius: const BorderRadius.all(Radius.circular(CsRadius.pill)));
+}
+
+/// [CsBox] for chips.
+class CsChipBox extends RoundedRectangleBorder {
+  const CsChipBox({super.side})
+      : super(borderRadius: const BorderRadius.all(Radius.circular(CsRadius.chip)));
 }
 
 /// Motion tokens. The full table of which interaction uses which token, its
@@ -190,8 +244,8 @@ class CsMotion {
 
 class CsFonts {
   CsFonts._();
-  static const display = 'Syne';
-  static const mono = 'IBMPlexMono';
+  static const display = 'JetBrainsMono';
+  static const mono = 'JetBrainsMono';
 }
 
 /// Responsive metrics for the current screen.
@@ -282,11 +336,7 @@ class CsType {
       );
 
   /// THE numeric style: every score, stat value and big counter goes through
-  /// this. Syne's default figures are old-style and its zero is a flat,
-  /// extra-wide lozenge (even with `lnum`) that doesn't read as a digit at a
-  /// glance — a run-start "0" looked like a pill. IBM Plex Mono SemiBold has
-  /// a dotted zero, equal-width (tabular) figures so counting values don't
-  /// jitter, and still reads heavy beside Syne 800 headlines.
+  /// this: tabular figures, so counting values don't jitter.
   TextStyle number(
     double size, {
     FontWeight weight = FontWeight.w600,
@@ -304,7 +354,7 @@ class CsType {
         fontFeatures: const [FontFeature.tabularFigures()],
       );
 
-  TextStyle get hero => display(76, em: -0.04, height: 0.9);
+  TextStyle get hero => display(76, em: -0.06, height: 1);
   TextStyle get scoreGiant => number(84, em: -0.04, height: 0.9);
   TextStyle get title => display(40, em: -0.04, height: 1);
   TextStyle get section => display(36, em: -0.03, height: 1.05);
@@ -312,7 +362,7 @@ class CsType {
   TextStyle get statValue => number(24, em: 0, height: 1.1);
   TextStyle get rowTitle => display(16, weight: FontWeight.w700, em: 0, height: 1.2);
   TextStyle get body => display(13, weight: FontWeight.w400, em: 0, height: 1.35, color: CsColors.ink60);
-  TextStyle get button => display(14, weight: FontWeight.w700, em: 0.12, height: 1);
+  TextStyle get button => display(14, weight: FontWeight.w700, em: 0.08, height: 1);
   TextStyle get nav => display(12, weight: FontWeight.w600, em: 0.14, height: 1, color: CsColors.ink70);
   TextStyle get label => mono(11, color: CsColors.ink55);
   TextStyle get micro => mono(9, color: CsColors.ink45);
@@ -360,7 +410,7 @@ ThemeData buildCosmoTheme() {
         .apply(fontFamily: CsFonts.display, bodyColor: CsColors.ink, displayColor: CsColors.ink),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: CsColors.cyan,
-      selectionColor: Color(0x557CF5FF),
+      selectionColor: LcdColor(LcdToken.light),
       selectionHandleColor: CsColors.cyan,
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -417,7 +467,7 @@ ThemeData buildCosmoTheme() {
       activeTrackColor: CsColors.ink,
       inactiveTrackColor: CsColors.track,
       thumbColor: CsColors.ink,
-      overlayColor: Color(0x14FFFFFF),
+      overlayColor: LcdColor(LcdToken.light, .4),
       thumbShape: RoundSliderThumbShape(enabledThumbRadius: 7, elevation: 0, pressedElevation: 0),
       trackShape: RectangularSliderTrackShape(),
       showValueIndicator: ShowValueIndicator.never,
@@ -485,7 +535,7 @@ ThemeData buildCosmoTheme() {
       style: TextButton.styleFrom(
         foregroundColor: CsColors.ink60,
         textStyle: t.button,
-        shape: const StadiumBorder(),
+        shape: const CsBox(),
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
@@ -494,7 +544,7 @@ ThemeData buildCosmoTheme() {
         foregroundColor: CsColors.onLight,
         elevation: 0,
         textStyle: t.button,
-        shape: const StadiumBorder(),
+        shape: const CsBox(),
         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
       ),
     ),
@@ -503,7 +553,7 @@ ThemeData buildCosmoTheme() {
         foregroundColor: CsColors.ink,
         side: const BorderSide(color: CsColors.lineStrong),
         textStyle: t.button,
-        shape: const StadiumBorder(),
+        shape: const CsBox(),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
       ),
     ),

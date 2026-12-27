@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/cosmo_theme.dart';
 import 'cs_buttons.dart';
+import 'cs_lcd.dart';
 
 /// A soft radial color wash behind content (10-18% alpha). Positions are
 /// fractional (0..1) of the screen; [rx]/[ry] are radii as fractions too.
@@ -20,8 +21,8 @@ class CsWash {
   static const pinkBottomRight = CsWash(CsColors.pink, .75, .8, alpha: .10);
 }
 
-/// Near-black canvas + optional washes + a sparse static starfield.
-/// Painted once (no animation) — cheap on every device.
+/// The lit LCD panel every menu sits on. [washes] and [color] are accepted for
+/// older call sites; an LCD has one background.
 class CsBackground extends StatelessWidget {
   const CsBackground({
     super.key,
@@ -40,59 +41,11 @@ class CsBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     return RepaintBoundary(
       child: CustomPaint(
-        painter: _BgPainter(color, washes, stars),
+        painter: CsLcdPanelPainter(stars: stars),
         child: child ?? const SizedBox.expand(),
       ),
     );
   }
-}
-
-class _BgPainter extends CustomPainter {
-  _BgPainter(this.color, this.washes, this.stars);
-  final Color color;
-  final List<CsWash> washes;
-  final bool stars;
-
-  // Fixed star positions (fractional) — the same sparse sky on every screen.
-  static const _stars = [
-    Offset(.12, .30), Offset(.26, .76), Offset(.41, .20), Offset(.55, .62),
-    Offset(.72, .62), Offset(.84, .18), Offset(.63, .88), Offset(.07, .66),
-    Offset(.93, .45), Offset(.35, .52), Offset(.78, .34), Offset(.48, .08),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..color = color);
-    for (final w in washes) {
-      final c = Offset(w.cx * size.width, w.cy * size.height);
-      final rx = w.rx * size.width, ry = w.ry * size.height;
-      canvas.save();
-      canvas.translate(c.dx, c.dy);
-      canvas.scale(1, ry / rx);
-      final r = Rect.fromCircle(center: Offset.zero, radius: rx);
-      canvas.drawCircle(
-        Offset.zero,
-        rx,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [w.color.withValues(alpha: w.alpha), w.color.withValues(alpha: 0)],
-            stops: const [0, .7],
-          ).createShader(r),
-      );
-      canvas.restore();
-    }
-    if (stars) {
-      final p = Paint()..color = const Color(0x73FFFFFF);
-      for (final s in _stars) {
-        canvas.drawCircle(Offset(s.dx * size.width, s.dy * size.height), 0.8, p);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BgPainter old) =>
-      old.color != color || old.stars != stars || old.washes != washes;
 }
 
 /// Standard screen top bar: back arrow + MONO TITLE on the left, meta on the
@@ -119,15 +72,18 @@ class CsTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     final t = cs.type;
-    return SizedBox(
-      height: 44,
+    return Container(
+      height: 48,
+      decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: CsColors.lineSubtle, width: 1.5))),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
           if (leading != null)
             leading!
           else if (showBack) ...[
             CsBackButton(onPressed: onBack),
-            SizedBox(width: cs(4)),
+            SizedBox(width: cs(12)),
           ],
           // Expanded (not Flexible + Spacer) so trailing meta sits flush right.
           Expanded(
@@ -137,7 +93,7 @@ class CsTopBar extends StatelessWidget {
                     title!.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: t.mono(11, color: CsColors.ink, weight: FontWeight.w600),
+                    style: t.mono(18, color: CsColors.ink, weight: FontWeight.w700, em: .05),
                   ),
           ),
           for (var i = 0; i < trailing.length; i++) ...[
@@ -196,7 +152,7 @@ class CsLabel extends StatelessWidget {
 
 /// The app shell for every non-gameplay screen.
 ///
-/// Near-black canvas (+ optional washes) → landscape SafeArea (notch/cutout and
+/// LCD panel → landscape SafeArea (notch/cutout and
 /// home indicator aware) → screen padding → optional [CsTopBar] → [body].
 /// Tablets automatically get the same composition at a larger scale.
 class CsScaffold extends StatelessWidget {

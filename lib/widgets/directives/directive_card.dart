@@ -317,7 +317,7 @@ class _CardBody extends StatelessWidget {
           width: double.infinity,
           height: barH,
           gradient: barGradient,
-          trackColor: const Color(0x33FFFFFF),
+          trackColor: CsColors.lineSubtle,
         ),
         SizedBox(height: gapM),
         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: reward),

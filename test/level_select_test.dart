@@ -40,12 +40,9 @@ void main() {
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    await font('Syne', [
-      for (final w in [400, 500, 600, 700, 800]) 'assets/fonts/syne/Syne-$w.ttf'
-    ]);
-    await font('IBMPlexMono', [
-      for (final w in ['Regular', 'Medium', 'SemiBold'])
-        'assets/fonts/IBMPlexMono-$w.ttf'
+    await font('JetBrainsMono', [
+      for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold'])
+        'assets/fonts/JetBrainsMono-$w.ttf'
     ]);
   });
   tearDown(() async {

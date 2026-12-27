@@ -402,7 +402,7 @@ List<Color>? _ringFor(int rank, bool isYou) {
     1 => const [CsColors.gold],
     2 => const [CsColors.rank2],
     3 => const [CsColors.rank3],
-    _ => const [Color(0x26FFFFFF)],
+    _ => const [CsColors.lineSubtle],
   };
 }
 

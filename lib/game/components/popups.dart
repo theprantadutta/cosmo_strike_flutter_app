@@ -43,7 +43,7 @@ class ScorePopup extends PositionComponent
     _paint = TextPaint(
       // Always the theme's full ink; [color] only marks intent.
       style: TextStyle(
-        fontFamily: 'IBMPlexMono',
+        fontFamily: 'JetBrainsMono',
         color: LcdPalette.current.ink,
         fontSize: 15,
         fontWeight: FontWeight.w600,

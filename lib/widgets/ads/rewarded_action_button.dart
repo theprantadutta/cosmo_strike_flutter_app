@@ -102,7 +102,7 @@ class _RewardedActionButtonState extends State<RewardedActionButton> {
             constraints: const BoxConstraints(minHeight: 48),
             padding: EdgeInsets.symmetric(horizontal: cs(18), vertical: cs(8)),
             decoration: const ShapeDecoration(
-              shape: StadiumBorder(side: BorderSide(color: CsColors.lineStrong)),
+              shape: CsBox(side: BorderSide(color: CsColors.lineStrong)),
             ),
             child: Row(
               children: [

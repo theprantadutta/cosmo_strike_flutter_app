@@ -314,7 +314,7 @@ class _PriceButton extends StatelessWidget {
           constraints: BoxConstraints(minHeight: cs(34).clamp(34.0, 44.0)),
           padding: EdgeInsets.symmetric(horizontal: cs(14)),
           decoration: const ShapeDecoration(
-            shape: StadiumBorder(side: BorderSide(color: CsColors.lineStrong)),
+            shape: CsBox(side: BorderSide(color: CsColors.lineStrong)),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (loading)

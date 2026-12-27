@@ -572,7 +572,7 @@ class _Avatar extends StatelessWidget {
       child: CsPrismRing(
         circle: true,
         fill: CsColors.raised,
-        colors: const [Color(0x26FFFFFF)],
+        colors: const [CsColors.lineSubtle],
         child: ClipOval(
           child: photoUrl == null
               ? initials

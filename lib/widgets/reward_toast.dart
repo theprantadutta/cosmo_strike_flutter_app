@@ -213,7 +213,7 @@ class _RewardToastViewState extends State<_RewardToastView> with SingleTickerPro
     final cs = context.cs;
     final t = cs.type;
     final glyph = d.icon == RewardToast._coinIcon
-        ? Image.asset('assets/images/ui/coin.png', width: cs(20), height: cs(20))
+        ? const CsCoinGlyph(size: 20)
         : Icon(d.icon, size: cs(20), color: d.accent);
 
     return Container(
@@ -221,7 +221,7 @@ class _RewardToastViewState extends State<_RewardToastView> with SingleTickerPro
       padding: EdgeInsets.fromLTRB(cs(14), cs(10), cs(20), cs(10)),
       decoration: const ShapeDecoration(
         color: CsColors.raised2,
-        shape: StadiumBorder(side: BorderSide(color: CsColors.lineSubtle)),
+        shape: CsBox(side: BorderSide(color: CsColors.lineSubtle)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

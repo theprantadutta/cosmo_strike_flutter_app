@@ -338,7 +338,7 @@ class _CsToastState extends State<_CsToast> with SingleTickerProviderStateMixin 
                     padding: EdgeInsets.symmetric(horizontal: cs(18), vertical: cs(11)),
                     decoration: ShapeDecoration(
                       color: CsColors.raised2,
-                      shape: const StadiumBorder(side: BorderSide(color: CsColors.lineSubtle)),
+                      shape: const CsBox(side: BorderSide(color: CsColors.lineSubtle)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

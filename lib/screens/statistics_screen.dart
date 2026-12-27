@@ -551,7 +551,7 @@ class _DangerButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: ShapeDecoration(
           color: CsColors.pink.withValues(alpha: .12),
-          shape: const StadiumBorder(side: BorderSide(color: CsColors.pink)),
+          shape: const CsBox(side: BorderSide(color: CsColors.pink)),
         ),
         child: Text(label.toUpperCase(), maxLines: 1, style: cs.type.button.copyWith(color: CsColors.pink)),
       ),

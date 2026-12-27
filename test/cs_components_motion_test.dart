@@ -205,8 +205,12 @@ void main() {
   });
 
   group('CsProgressLine / CsRingProgress', () {
-    double widthFactor(WidgetTester tester) =>
-        tester.widget<FractionallySizedBox>(find.byType(FractionallySizedBox)).widthFactor!;
+    double widthFactor(WidgetTester tester) => tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((w) => w.painter)
+        .whereType<CsBlocksPainter>()
+        .single
+        .value;
 
     testWidgets('fill animates to the new value and settles', (tester) async {
       await tester.pumpWidget(_app(SizedBox(

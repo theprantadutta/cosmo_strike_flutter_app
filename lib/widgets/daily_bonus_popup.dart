@@ -341,7 +341,7 @@ class _WeekRow extends StatelessWidget {
           ? Icon(Symbols.check_circle_rounded, size: cs(18), color: CsColors.mint)
           : (reward.bonusItem != null
               ? Icon(Symbols.redeem_rounded, size: cs(18), color: CsColors.gold)
-              : Image.asset('assets/images/ui/coin.png', width: cs(18), height: cs(18)));
+              : const CsCoinGlyph(size: 18));
 
       // Tiles stagger in after the dialog card starts landing; today's tile
       // pops once it has arrived.

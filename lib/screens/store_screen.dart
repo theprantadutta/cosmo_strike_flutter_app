@@ -764,7 +764,7 @@ class _StoreScreenState extends State<StoreScreen>
             ),
           ),
           const Spacer(),
-          Image.asset('assets/images/ui/coin.png', width: cs(28), height: cs(28)),
+          const CsCoinGlyph(size: 28),
           SizedBox(height: cs(8)),
           Text(
             option.name,

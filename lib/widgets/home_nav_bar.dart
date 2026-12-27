@@ -3,10 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 
-/// Home's bottom navigation: equal-width [HomeNavItem] cells under a
-/// hairline. The bar itself is transparent: Home's layout fades the
-/// eclipse art into the canvas behind it edge to edge (a filled box here
-/// read as a slab pasted over the planet).
+/// Home's bottom navigation: equal-width [HomeNavItem] cells in
+/// one panel, split by short rules, standing on Home's strip of ground.
 ///
 /// The cells fade up in a short stagger when the bar first mounts. Home
 /// stays mounted under pushed routes, so coming back never replays it.
@@ -17,25 +15,24 @@ class HomeNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: CsColors.hairline)),
+      decoration: const ShapeDecoration(
+        color: CsColors.raised,
+        shape: CsBox(side: BorderSide(color: CsColors.lineSubtle, width: 1.3)),
       ),
-      child: Padding(
-        padding: EdgeInsets.only(top: context.cs(4)),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (i, item) in items.indexed)
-              Expanded(child: CsFadeUp(index: i, distance: 8, child: item)),
+      child: Row(
+        children: [
+          for (final (i, item) in items.indexed) ...[
+            if (i > 0) Container(width: 1.3, height: context.cs(20), color: CsColors.lineSubtle),
+            Expanded(child: CsFadeUp(index: i, distance: 8, child: item)),
           ],
-        ),
+        ],
       ),
     );
   }
 }
 
-/// One Home nav destination: icon (with an optional mono badge / gold
-/// dot) over a label, filling its cell with a ≥48dp touch target.
+/// One Home nav destination: a label with an optional badge and "ready"
+/// block, filling its cell with a ≥48dp touch target.
 class HomeNavItem extends StatelessWidget {
   const HomeNavItem({
     super.key,
@@ -43,9 +40,7 @@ class HomeNavItem extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.badge,
-    this.badgeColor = CsColors.mint,
     this.dot = false,
-    this.color,
     this.semanticLabel,
   });
 
@@ -53,71 +48,50 @@ class HomeNavItem extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final String? badge;
-  final Color badgeColor;
   final bool dot;
-  final Color? color;
   final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
     final t = cs.type;
-    final fg = color ?? CsColors.ink70;
-    final iconSize = cs(20);
     return CsPressable(
       onTap: onTap,
       semanticLabel: semanticLabel ?? label,
       // Fixed height (FittedBox needs a bounded box, or it grows to keep
       // the content's aspect ratio across the full cell width).
       child: SizedBox(
-        height: math.max(48.0, cs(54)),
+        height: math.max(48.0, cs(50)),
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: cs(4), vertical: cs(5)),
           // The pressable carries the full semantic label (badge included).
           child: ExcludeSemantics(
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Column(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Icon(icon, size: iconSize, color: fg),
-                          if (dot)
-                            Positioned(
-                              right: -cs(2),
-                              top: -cs(1),
-                              // Pops in when a reward becomes ready.
-                              child: CsPop(
-                                trigger: dot,
-                                playOnMount: true,
-                                peak: 1.4,
-                                child: Container(
-                                  width: cs(6),
-                                  height: cs(6),
-                                  decoration: const BoxDecoration(color: CsColors.gold, shape: BoxShape.circle),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      if (badge != null) ...[
-                        SizedBox(width: cs(5)),
-                        // Pops when the progress / tier changes.
-                        CsPop(
-                          trigger: badge,
-                          peak: 1.18,
-                          child: Text(badge!, maxLines: 1, style: t.mono(10, color: badgeColor, em: 0.04)),
-                        ),
-                      ],
-                    ],
-                  ),
-                  SizedBox(height: cs(4)),
-                  Text(label.toUpperCase(), maxLines: 1, style: t.nav.copyWith(color: fg)),
+                  if (dot) ...[
+                    // Pops in when a reward becomes ready.
+                    CsPop(
+                      trigger: dot,
+                      playOnMount: true,
+                      peak: 1.4,
+                      child: Container(width: cs(8), height: cs(8), color: CsColors.pink),
+                    ),
+                    SizedBox(width: cs(6)),
+                  ],
+                  Text(label.toUpperCase(),
+                      maxLines: 1, style: t.mono(13, weight: FontWeight.w700, em: .05, color: CsColors.ink)),
+                  if (badge != null) ...[
+                    SizedBox(width: cs(6)),
+                    // Pops when the progress / tier changes.
+                    CsPop(
+                      trigger: badge,
+                      peak: 1.18,
+                      child: Text(badge!, maxLines: 1, style: t.mono(11, color: CsColors.ink70, em: 0)),
+                    ),
+                  ],
                 ],
               ),
             ),

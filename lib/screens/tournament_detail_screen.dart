@@ -764,7 +764,7 @@ class _RankRow extends StatelessWidget {
             1 => const [CsColors.gold],
             2 => const [CsColors.rank2],
             3 => const [CsColors.rank3],
-            _ => const [Color(0x26FFFFFF)],
+            _ => const [CsColors.lineSubtle],
           };
     final d = cs(40);
     final initials = Center(

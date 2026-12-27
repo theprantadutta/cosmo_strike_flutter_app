@@ -4,9 +4,10 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/cosmo_theme.dart';
+import 'cs_lcd.dart';
 import 'cs_motion.dart';
 
-/// Paints [child] with the prism text gradient (cyan → pink → gold).
+/// Paints [child] with the prism text gradient (one ink).
 /// Use for the ONE word per screen that matters (e.g. "nought", "Pro", "#1").
 class CsPrismText extends StatelessWidget {
   const CsPrismText(
@@ -25,19 +26,13 @@ class CsPrismText extends StatelessWidget {
   final TextAlign? textAlign;
 
   @override
-  Widget build(BuildContext context) {
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (bounds) => gradient.createShader(Offset.zero & bounds.size),
-      child: Text(
+  Widget build(BuildContext context) => Text(
         text,
-        style: (style ?? context.type.title).copyWith(color: Colors.white),
+        style: (style ?? context.type.title).copyWith(color: CsColors.ink),
         maxLines: maxLines,
         textAlign: textAlign,
         overflow: maxLines == null ? null : TextOverflow.ellipsis,
-      ),
-    );
-  }
+      );
 }
 
 /// Wraps any widget in the prism gradient (icons, glyphs, custom paint).
@@ -66,7 +61,7 @@ class CsHairline extends StatelessWidget {
       : Container(height: 1, color: color);
 }
 
-/// Square-ended progress line (2px by default) on a 12% white track.
+/// Progress as a row of blocks, at least 5px tall.
 ///
 /// Animates when [value] changes (implicitly: [duration], default
 /// `CsMotion.lingering` 900 ms on `easeOutSoft`); the first build shows the
@@ -111,17 +106,15 @@ class CsProgressLine extends StatelessWidget {
     final reduce = CsReduceMotion.of(context);
     final line = SizedBox(
       width: width,
-      height: height,
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: trackColor),
+      height: math.max(height, 5),
+      child: RepaintBoundary(
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: v),
           duration: !animate ? Duration.zero : (reduce ? CsMotion.instant : duration),
           curve: reduce ? Curves.linear : curve,
-          builder: (_, t, _) => FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: t,
-            child: DecoratedBox(decoration: BoxDecoration(gradient: gradient)),
+          builder: (_, t, _) => CustomPaint(
+            size: Size.infinite,
+            painter: CsBlocksPainter(t, on: gradient.colors.last, off: trackColor),
           ),
         ),
       ),
@@ -385,22 +378,24 @@ class _ArcPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.shortestSide / 2 - stroke / 2;
     if (fill.a > 0) canvas.drawCircle(c, r, Paint()..color = fill);
-    final base = Paint()
+    // Ticks, like the meters.
+    final rect = Rect.fromCircle(center: c, radius: r);
+    final n = (r * 2 * math.pi / (stroke * 2.2 + 2)).round().clamp(12, 40);
+    final step = 2 * math.pi / n;
+    var lit = (value * n).floor();
+    if (value > 0) lit = math.max(1, lit);
+    if (value < 1) lit = math.min(lit, n - 1);
+    final on = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..color = CsColors.ink;
+    final off = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
       ..color = track;
-    canvas.drawCircle(c, r, base);
-    if (value <= 0) return;
-    final rect = Rect.fromCircle(center: c, radius: r);
-    final arc = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = value >= 1 ? StrokeCap.butt : StrokeCap.round
-      ..shader = const SweepGradient(
-        colors: [CsColors.cyan, CsColors.violet, CsColors.pink, CsColors.gold, CsColors.mint, CsColors.cyan],
-        transform: GradientRotation(-math.pi / 2),
-      ).createShader(rect);
-    canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * value, false, arc);
+    for (var i = 0; i < n; i++) {
+      canvas.drawArc(rect, -math.pi / 2 + step * i, step * .7, false, i < lit ? on : off);
+    }
   }
 
   @override
