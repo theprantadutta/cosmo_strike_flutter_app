@@ -29,7 +29,9 @@ void main() {
   vec3 panel = mix(uGlow, uPaper, smoothstep(0.05, 0.62, length(d)));
 
   vec3 ink = panel;
-  ink = mix(ink, uLight, step(0.17, level));
+  // Scenery gets a tone of its own, half as strong as the faintest object.
+  ink = mix(ink, mix(panel, uLight, 0.5), step(0.17, level));
+  ink = mix(ink, uLight, step(0.285, level));
   ink = mix(ink, uDim, step(0.45, level));
   ink = mix(ink, uInk, step(0.72, level));
   ink = mix(ink, uHot, step(0.30, s.r - s.b) * step(0.30, level));

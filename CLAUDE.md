@@ -257,6 +257,11 @@ downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
   fails if they get hard again. Levels 1-2 have the small Scout boss.
 - **Room to dodge**: the ship in flight (`flight_ship.png`) is smaller than the
   menu one and only the middle of its hull can be hit. Don't enlarge either.
+- **Good or bad at a glance** (owner, Dec 2026: "it looks like noise"): a solid
+  badge with a light symbol, its name and closing brackets = take it; open
+  outlines, spikes and pointed stars with a clear edge = danger; scenery only
+  ever uses the faint "mist" tone. Nothing hostile may look like a badge. Look:
+  `RETRO_PICKUPS=1 RETRO_PREVIEW=<folder> flutter test test/retro_preview_test.dart`.
 - **Upgrade draft** (`run_upgrades.dart`, `widgets/gameplay/upgrade_draft_overlay.dart`):
   pick 1 of 3 after every level clear; stacks for the run only.
 - **Hangar** (`hangar.dart`, `services/hangar_service.dart`, `screens/hangar_screen.dart`):

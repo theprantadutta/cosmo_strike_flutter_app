@@ -29,7 +29,7 @@ class Starfield extends PositionComponent
 
   final Paint _paint = Paint()
     ..isAntiAlias = false
-    ..color = const Color(0xFF545454);
+    ..color = const Color(0xFF3E3E3E);
 
   @override
   void update(double dt) {

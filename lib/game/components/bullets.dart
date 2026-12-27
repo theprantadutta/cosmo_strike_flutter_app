@@ -92,7 +92,7 @@ class PlayerBullet extends PositionComponent
   @override
   void render(Canvas canvas) {
     if (!active) return;
-    // A solid dash: ours. Hostile fire is always a hollow dot.
+    // A solid dash: ours. Hostile fire is always a pointed star.
     _sprite.renderDots(canvas, size);
   }
 

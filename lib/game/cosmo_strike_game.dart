@@ -823,6 +823,9 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     for (final popup in children.whereType<ScorePopup>()) {
       if (popup.active) popup.renderTree(canvas);
     }
+    for (final pickup in children.whereType<PowerUp>()) {
+      pickup.renderTree(canvas);
+    }
   }
 
   @override

@@ -4,15 +4,18 @@ LCD dot, into assets/game/.  Run from the app root:
     python tools/retro/build_sprites.py [--sheet out.png]
 
 Colours are codes, not final colours: lib/game/lcd/ maps them to the theme.
-  # ink   + dim   : light   - screen (opaque)   o accent   . transparent
+  # ink   + dim   : light   , mist   - screen (opaque)   o accent   . transparent
+
+Reading the screen at a glance: solid badge = take it, open outline or spikes =
+danger, mist = scenery. Dangers and pickups get a one-dot clear edge.
 """
 import math, os, random, sys
 from PIL import Image, ImageDraw
 
 OUT = 'assets/game/'
 C = {'#': (255, 255, 255, 255), '+': (150, 150, 150, 255), ':': (84, 84, 84, 255),
-     '-': (0, 0, 0, 255), 'o': (255, 106, 60, 255), '.': (0, 0, 0, 0)}
-INK, DIM, LIGHT, PAPER, HOT, CLEAR = (C[k] for k in '#+:-o.')
+     ',': (62, 62, 62, 255), '-': (0, 0, 0, 255), 'o': (255, 106, 60, 255), '.': (0, 0, 0, 0)}
+INK, DIM, LIGHT, MIST, PAPER, HOT, CLEAR = (C[k] for k in '#+:,-o.')
 made = {}
 
 
@@ -34,13 +37,33 @@ def bitmap(r):
     return im
 
 
+def cleared(im):
+    """One dot of empty screen around the shape, so scenery never touches it."""
+    out = Image.new('RGBA', (im.width + 2, im.height + 2), CLEAR)
+    for y in range(im.height):
+        for x in range(im.width):
+            if im.getpixel((x, y))[3]:
+                for dx, dy in ((0, 1), (2, 1), (1, 0), (1, 2)):
+                    out.putpixel((x + dx, y + dy), PAPER)
+    out.alpha_composite(im, (1, 1))
+    return out
+
+
+EDGED = ('enemies/', 'bosses/', 'powerups/', 'terrain/obstacle_',
+         'projectiles/bullet_enemy', 'projectiles/bullet_boss', 'projectiles/mortar')
+
+
 def save(path, im):
+    if path.startswith(EDGED) and not path.endswith('_sheet.png'):
+        im = cleared(im)
     os.makedirs(os.path.dirname(OUT + path), exist_ok=True)
     im.save(OUT + path, optimize=True)
     made[path] = im
 
 
 def strip(path, frames):
+    if path.startswith(EDGED):
+        frames = [cleared(f) for f in frames]
     w = max(f.width for f in frames); h = max(f.height for f in frames)
     w = h = max(w, h)
     im = Image.new('RGBA', (w * len(frames), h), CLEAR)
@@ -199,18 +222,21 @@ o+######
 +######.
 #.......''')))
 save('projectiles/beam_segment.png', bitmap(['########'] * 3))
-# Hostile fire is always hollow, ours is always a solid dash.
+# Hostile fire is always a pointed star with a hole, ours a solid dash.
 save('projectiles/bullet_enemy.png', bitmap(rows('''
-.oo.
-o--o
-o--o
-.oo.''')))
-save('projectiles/bullet_boss.png', bitmap(rows('''
+..o..
 .ooo.
-o---o
-o-o-o
-o---o
-.ooo.''')))
+oo-oo
+.ooo.
+..o..''')))
+save('projectiles/bullet_boss.png', bitmap(rows('''
+...o...
+..ooo..
+.oo-oo.
+oo---oo
+.oo-oo.
+..ooo..
+...o...''')))
 save('projectiles/mortar_shell.png', bitmap(rows('''
 ...ooo
 ..o--o
@@ -220,22 +246,26 @@ oo-o+.
 ..o...''')))
 
 # --------------------------------------------------------------- pickups ----
+# Always the same solid badge with a light symbol: nothing hostile looks so.
 GLYPH = {
-    'shield': '#####|#-#-#|#---#|.#-#.|..#..', 'life': '.#.#.|#####|#####|.###.|..#..',
-    'bomb': '...#.|.###.|#####|#####|.###.', 'x2': '#.#.#|.#..#|#.#.#|...#.|...##',
-    'weapon': '#....|###..|#####|###..|#....', 'speed': '#.#..|.#.#.|..#.#|.#.#.|#.#..',
-    'slowmo': '#####|.###.|..#..|.#.#.|#####', 'magnet': '##.##|##.##|#...#|##.##|.###.',
-    'ghost': '.###.|#.#.#|#####|#####|#.#.#', 'missiles': '..#..|.###.|.###.|.###.|#.#.#'}
+    'shield': '#######|###...#|###...#|###...#|.##..#.|..#.#..|...#...',
+    'life': '.##.##.|#######|#######|#######|.#####.|..###..|...#...',
+    'bomb': '....#.#|...#.#.|..###..|.#####.|.#####.|.#####.|..###..',
+    'x2': '.......|....###|#.#...#|.#..###|#.#.#..|....###|.......',
+    'weapon': '...#...|..###..|.#####.|#######|..###..|..###..|..###..',
+    'speed': '#..#...|##.##..|.##.##.|..##.##|.##.##.|##.##..|#..#...',
+    'slowmo': '#######|.#...#.|.#####.|...#...|..#.#..|.#####.|#######',
+    'magnet': '###.###|#.#.#.#|###.###|###.###|###.###|#######|.#####.',
+    'ghost': '..###..|.#####.|#.##.##|#.##.##|#######|#######|#.#.#.#',
+    'missiles': '...#...|..###..|..#.#..|..###..|..###..|.#####.|##.#.##'}
 for name, g in GLYPH.items():
-    im = Image.new('RGBA', (9, 9), PAPER)
-    d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, 8, 8), outline=INK)
-    for p in ((0, 0), (8, 0), (0, 8), (8, 8)):
+    im = Image.new('RGBA', (11, 11), INK)
+    for p in ((0, 0), (10, 0), (0, 10), (10, 10)):
         im.putpixel(p, CLEAR)
     for y, row in enumerate(g.split('|')):
         for x, ch in enumerate(row):
             if ch == '#':
-                im.putpixel((x + 2, y + 2), INK)
+                im.putpixel((x + 2, y + 2), PAPER)
     save(f'powerups/powerup_{name}.png', im)
 
 # -------------------------------------------------------------------- fx ----
@@ -323,14 +353,14 @@ def terrain(kind, seed):
             else:
                 deep = y - top
                 if kind == 'city':
-                    col = DIM if (x % 4 == 1 and y % 3 == 0) else LIGHT if (x + y) % 2 and y % 3 else CLEAR
+                    col = LIGHT if (x % 4 == 1 and y % 3 == 0) else MIST if (x + y) % 2 and y % 3 else CLEAR
                 elif kind == 'hive':
-                    col = DIM if ((x + (y // 4 % 2) * 4) % 8 == 0 or y % 4 == 0) and rng.random() < .7 - deep * .03 else LIGHT if deep < 7 or (x + y) % 2 else CLEAR
+                    col = LIGHT if ((x + (y // 4 % 2) * 4) % 8 == 0 or y % 4 == 0) and rng.random() < .7 - deep * .03 else MIST if deep < 7 or (x + y) % 2 else CLEAR
                 elif kind == 'crystal':
-                    col = DIM if (x + deep) % 7 == 0 else LIGHT if (x - y) % 5 == 0 else CLEAR
+                    col = LIGHT if (x + deep) % 7 == 0 else MIST if (x - y) % 5 == 0 else CLEAR
                 else:
                     r = rng.random(); fade = max(0, 1 - deep / 16)
-                    col = DIM if r > .97 - .22 * fade else LIGHT if r > .78 - .4 * fade else CLEAR
+                    col = LIGHT if r > .97 - .22 * fade else MIST if r > .78 - .4 * fade else CLEAR
             im.putpixel((x, y), col)
     return im
 

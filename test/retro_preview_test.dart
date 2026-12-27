@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:cosmo_strike_flutter_app/game/cosmo_strike_game.dart';
+import 'package:cosmo_strike_flutter_app/game/components/power_up.dart';
 import 'package:cosmo_strike_flutter_app/theme/lcd_palette.dart';
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,6 +57,12 @@ void main() {
         }
 
         await fly(11);
+        if (Platform.environment['RETRO_PICKUPS'] != null) {
+          for (final (i, k) in PowerUpKind.values.indexed) {
+            game.add(PowerUp(kind: k, spawn: Vector2(330.0 + (i % 5) * 110, 130.0 + (i ~/ 5) * 130)));
+          }
+          await fly(.5);
+        }
         await save('wave');
         game.spawnBoss();
         await fly(5.4);

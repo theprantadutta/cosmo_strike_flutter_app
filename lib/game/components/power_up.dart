@@ -5,6 +5,7 @@ import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/painting.dart';
 
+import '../../theme/lcd_palette.dart';
 import '../cosmo_palette.dart';
 import '../cosmo_strike_game.dart';
 import '../game_assets.dart';
@@ -76,6 +77,15 @@ enum PowerUpKind {
         PowerUpKind.ghost => 'GHOST',
       };
 
+  /// Its name on screen, under the badge while it floats by.
+  String get tag => switch (this) {
+        PowerUpKind.weapon => 'WEAPON',
+        PowerUpKind.life => 'SHIP',
+        PowerUpKind.x2 => 'SCORE ×2',
+        PowerUpKind.missiles => 'MISSILES',
+        _ => label,
+      };
+
   String get asset => switch (this) {
         PowerUpKind.weapon => GameAssets.powerupWeapon,
         PowerUpKind.shield => GameAssets.powerupShield,
@@ -95,7 +105,7 @@ class PowerUp extends PositionComponent
   PowerUp({required this.kind, required Vector2 spawn})
       : super(
           position: spawn,
-          size: Vector2(28, 28),
+          size: Vector2(40, 40),
           anchor: Anchor.center,
           priority: 8,
         );
@@ -142,11 +152,52 @@ class PowerUp extends PositionComponent
 
   @override
   void render(Canvas canvas) {
-    // A box with its symbol, hopping one dot so it reads as a pickup.
-    canvas.save();
-    if (_age * 3 % 1 < 0.5) canvas.translate(0, -LcdScreen.cell);
+    if (!game.lcdPass) {
+      _renderTag(canvas);
+      return;
+    }
+    // A solid badge inside brackets that keep closing in on it: "take me".
     _sprite.renderDots(canvas, size, scale: popIn(_age, 0.3));
-    canvas.restore();
+    const dot = LcdScreen.cell;
+    final r = (_age * 2.5 % 1 < 0.5 ? 9 : 8) * dot;
+    final c = size.x / 2;
+    for (final sx in const [-1.0, 1.0]) {
+      for (final sy in const [-1.0, 1.0]) {
+        for (final (dx, dy) in const [(0, 0), (1, 0), (2, 0), (0, 1), (0, 2)]) {
+          canvas.drawRect(
+              Rect.fromCenter(
+                  center: Offset(
+                      c + sx * (r - dx * dot), c + sy * (r - dy * dot)),
+                  width: dot,
+                  height: dot),
+              _bracket);
+        }
+      }
+    }
+  }
+
+  static final Paint _bracket = Paint()
+    ..isAntiAlias = false
+    ..color = const Color(0xFFFFFFFF);
+
+  late final TextPaint _tag = TextPaint(
+    style: TextStyle(
+      fontFamily: 'JetBrainsMono',
+      color: LcdPalette.current.ink,
+      fontSize: 12,
+      fontWeight: FontWeight.w800,
+      letterSpacing: 0.6,
+    ),
+  );
+
+  /// Drawn over the LCD, not through it: dots would eat the letters.
+  void _renderTag(Canvas canvas) {
+    if (_age < 0.25) return;
+    // Above the badge when the ground is right below.
+    final low = position.y > game.playfieldBottom - 70;
+    _tag.render(canvas, '+${kind.tag}',
+        Vector2(size.x / 2, low ? -28 : size.y + 28),
+        anchor: Anchor.center);
   }
 
   @override

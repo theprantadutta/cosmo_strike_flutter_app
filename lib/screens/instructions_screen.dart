@@ -201,8 +201,8 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
       case 3:
         return const [
           _Lead(
-            'Destroyed enemies sometimes drop pickup orbs — fly into '
-            'them to collect.',
+            'Solid badges with a name are good: fly into them. '
+            'Everything else out there hurts.',
           ),
           _PowerUpGrid(items: [
             ('powerup_weapon', 'Weapon', 'tier up'),

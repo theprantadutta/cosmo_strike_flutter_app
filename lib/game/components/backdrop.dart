@@ -30,9 +30,9 @@ class Backdrop extends PositionComponent
   final Paint _imagePaint = Paint()..isAntiAlias = false;
 
   /// The painted pieces are rastered at one texel per LCD dot and turned into
-  /// strong greys; [_faint] then keeps them all in the lightest ink.
+  /// strong greys; [_faint] then keeps them all in the scenery tone.
   static const double _dot = 1 / LcdScreen.cell;
-  static const double _faint = 0.40;
+  static const double _faint = 0.25;
   static const double _gain = 3.2;
   static const ColorFilter _toGrey = ColorFilter.matrix([
     .3 * _gain, .59 * _gain, .11 * _gain, 0, 0, //
@@ -228,7 +228,7 @@ class Backdrop extends PositionComponent
   void render(Canvas canvas) {
     final landmark = _landmark;
     if (landmark == null) return;
-    // Never above the faintest ink, so scenery can't be taken for a target.
+    // Always the scenery tone, fainter than any object, so scenery can't be taken for a target.
     // It pales further while the boss is alive.
     final light = _faint * (1 - 0.25 * _shade / _bossShade) * _fade;
     _imagePaint.colorFilter = ColorFilter.mode(

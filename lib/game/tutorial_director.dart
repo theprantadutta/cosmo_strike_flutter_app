@@ -195,8 +195,8 @@ class TutorialDirector extends Component
       case _TutorialBeat.powerUp:
         game.tutorialNotifier.value = const TutorialPrompt(
           title: 'GRAB THE PICKUP',
-          body: 'Fly into the glowing orb to collect it — pickups upgrade '
-              'your ship, shields, missiles and more.',
+          body: 'Solid badges with a name are good: fly into them. '
+              'Everything else out there hurts.',
           icon: Icons.auto_awesome,
         );
         _powerUpBaseline = game.powerUpsCollected;
