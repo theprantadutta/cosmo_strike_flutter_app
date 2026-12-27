@@ -8,6 +8,7 @@ import 'package:flutter/painting.dart';
 
 import '../cosmo_strike_game.dart';
 import '../game_audio.dart';
+import '../lcd/lcd_screen.dart';
 import '../levels/level_def.dart';
 import '../levels/terrain_profile.dart';
 import 'fx.dart';
@@ -67,12 +68,30 @@ class TerrainStrip extends PositionComponent
       : Sprite(Flame.images.fromCache(tallAsset!));
 
   /// Keeps the art's aspect: the strip is scaled to the band height.
-  double _tileWidth(Sprite s) => _band * (s.image.width / s.image.height);
+  /// Pixel art is never scaled: the band shows more or less of it.
+  double _tileWidth(Sprite s) => _pixelArt
+      ? s.image.width * LcdScreen.cell
+      : _band * (s.image.width / s.image.height);
+
+  /// Bundled strips are pixel art, 64 dots deep, with the solid edge on this
+  /// row; level packs bring large painted strips.
+  static const int _solidRow = 10;
+  late final bool _pixelArt = _sprite.image.height <= 64;
   late final RectangleHitbox _hitbox;
 
   /// 0 = normal art, 1 = tall art; crossfades when the band outgrows the first.
   double _tall01 = 0;
-  final Paint _artPaint = Paint();
+  static final Paint _dotPaint = Paint()..isAntiAlias = false;
+  final Paint _artPaint = Paint()
+    ..filterQuality = FilterQuality.medium
+    ..colorFilter = lcdArtBoost;
+
+  /// Level-pack art is painted dark; a full-ink copy peeking out one and a
+  /// half dots above it draws the deadly edge as clearly as the pixel strips.
+  final Paint _rimPaint = Paint()
+    ..filterQuality = FilterQuality.medium
+    ..colorFilter =
+        const ColorFilter.mode(Color(0xFFFFFFFF), BlendMode.srcIn);
 
   /// Slides in from outside the screen when a level starts (drawing only).
   double _slideAge = 0;
@@ -185,6 +204,11 @@ class TerrainStrip extends PositionComponent
       canvas.translate(0, size.y);
       canvas.scale(1, -1);
     }
+    if (_pixelArt) {
+      _dots(canvas);
+      canvas.restore();
+      return;
+    }
     // One art fades fully in before the other fades out: no see-through dip.
     final tall = _tallSprite;
     if (_tall01 < 1) {
@@ -196,17 +220,31 @@ class TerrainStrip extends PositionComponent
     canvas.restore();
   }
 
+  /// Hills stand on the solid edge; what is below it only gets uncovered.
+  void _dots(Canvas canvas) {
+    final width = _tileWidth(_sprite);
+    final y = _band * 0.35 - _solidRow * LcdScreen.cell;
+    for (double x = -_scroll * width; x < size.x; x += width) {
+      _sprite.render(canvas,
+          position: Vector2(x, y),
+          size: Vector2(width, _sprite.image.height * LcdScreen.cell),
+          overridePaint: _dotPaint);
+    }
+  }
+
   /// Enough tiles to cover the width plus the wrap seam.
   void _tiles(Canvas canvas, Sprite sprite, double scroll, double alpha) {
     _artPaint.color = Color.fromRGBO(255, 255, 255, alpha);
+    _rimPaint.color = _artPaint.color;
     final width = _tileWidth(sprite);
     for (double x = -scroll * width; x < size.x; x += width) {
-      sprite.render(
-        canvas,
-        position: Vector2(x, 0),
-        size: Vector2(width, _band),
-        overridePaint: _artPaint,
-      );
+      final to = Vector2(width, _band);
+      sprite.render(canvas,
+          position: Vector2(x, -LcdScreen.cell * 1.5),
+          size: to,
+          overridePaint: _rimPaint);
+      sprite.render(canvas,
+          position: Vector2(x, 0), size: to, overridePaint: _artPaint);
     }
   }
 
@@ -293,14 +331,28 @@ class TerrainObstacle extends PositionComponent
   }
 
   double _flash = 0;
+  static final Vector2 _rimAt = Vector2(0, -LcdScreen.cell);
+  static final Paint _rimPaint = Paint()
+    ..filterQuality = FilterQuality.medium
+    ..colorFilter =
+        const ColorFilter.mode(Color(0xFFFFFFFF), BlendMode.srcIn);
+  static final Paint _packPaint = Paint()..colorFilter = lcdArtBoost;
   static final Paint _flashPaint = Paint()
     ..colorFilter =
-        const ColorFilter.mode(Color(0x80FFFFFF), BlendMode.srcATop);
+        const ColorFilter.mode(Color(0xB0000000), BlendMode.srcATop);
 
   @override
   void render(Canvas canvas) {
-    _sprite.render(canvas,
-        size: size, overridePaint: _flash > 0 ? _flashPaint : null);
+    if (!_sprite.isPixelArt) {
+      _sprite.render(canvas,
+          position: _rimAt, size: size, overridePaint: _rimPaint);
+    }
+    _sprite.renderDots(canvas, size,
+        paint: _flash > 0
+            ? _flashPaint
+            : _sprite.isPixelArt
+                ? null
+                : _packPaint);
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 
 import '../cosmo_strike_game.dart';
 import '../game_assets.dart';
+import '../lcd/lcd_screen.dart';
 
 /// Wingman Drone upgrade: a small escort that trails the ship above
 /// (index 0) or below (index 1) and auto-fires forward. Cosmetic body only —
@@ -16,8 +17,7 @@ class Wingman extends PositionComponent with HasGameReference<CosmoStrikeGame> {
   double _cooldown = 0.2;
 
   late final Sprite _sprite =
-      Sprite(Flame.images.fromCache(GameAssets.playerShip));
-  static final Paint _paint = Paint()..color = const Color(0xCCFFFFFF);
+      Sprite(Flame.images.fromCache(GameAssets.enemyChevron));
 
   Vector2 get _slot =>
       game.player.position + Vector2(-16, index == 0 ? -42 : 42);
@@ -45,6 +45,11 @@ class Wingman extends PositionComponent with HasGameReference<CosmoStrikeGame> {
 
   @override
   void render(Canvas canvas) {
-    _sprite.render(canvas, size: size, overridePaint: _paint);
+    // The chevron drone, turned round to fly with us.
+    canvas.save();
+    canvas.translate(size.x, 0);
+    canvas.scale(-1, 1);
+    _sprite.renderDots(canvas, size);
+    canvas.restore();
   }
 }

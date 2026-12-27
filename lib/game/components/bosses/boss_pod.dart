@@ -7,6 +7,7 @@ import 'package:flutter/painting.dart';
 
 import '../../cosmo_palette.dart';
 import '../../cosmo_strike_game.dart';
+import '../../lcd/lcd_screen.dart';
 import '../../game_assets.dart';
 import '../../game_audio.dart';
 import '../boss.dart';
@@ -43,7 +44,7 @@ class BossPod extends PositionComponent
 
   static final Paint _flashPaint = Paint()
     ..colorFilter =
-        const ColorFilter.mode(Color(0xB8FFFFFF), BlendMode.srcATop);
+        const ColorFilter.mode(Color(0xB0000000), BlendMode.srcATop);
 
   final Paint _heatPaint = Paint();
 
@@ -110,11 +111,7 @@ class BossPod extends PositionComponent
     _heatPaint.color = CosmoPalette.pink
         .withValues(alpha: (0.10 + 0.16 * (1 - hpFrac)) * pulse);
     canvas.drawCircle(c, size.x * 0.55, _heatPaint);
-    _sprite.render(
-      canvas,
-      size: size,
-      overridePaint: _flash > 0 ? _flashPaint : null,
-    );
+    _sprite.renderDots(canvas, size, paint: _flash > 0 ? _flashPaint : null);
     canvas.restore();
   }
 }

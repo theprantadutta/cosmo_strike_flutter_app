@@ -145,6 +145,9 @@ flutter:
 
   uses-material-design: true
 
+  shaders:
+    - shaders/lcd.frag
+
   assets:
     - assets/audio/
     - assets/images/brand/

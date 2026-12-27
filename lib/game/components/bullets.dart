@@ -5,9 +5,9 @@ import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/painting.dart';
 
-import '../cosmo_palette.dart';
 import '../cosmo_strike_game.dart';
 import '../game_assets.dart';
+import '../lcd/lcd_screen.dart';
 import 'boss.dart';
 import 'bosses/boss_pod.dart';
 import 'enemy.dart';
@@ -92,8 +92,8 @@ class PlayerBullet extends PositionComponent
   @override
   void render(Canvas canvas) {
     if (!active) return;
-    // Neutral-white streak art × the theme accent.
-    _sprite.render(canvas, size: size, overridePaint: CosmoPalette.accentTint);
+    // A solid dash: ours. Hostile fire is always a hollow dot.
+    _sprite.renderDots(canvas, size);
   }
 
   @override
@@ -175,7 +175,7 @@ class PlayerMissile extends PositionComponent
 
   @override
   void render(Canvas canvas) {
-    _sprite.render(canvas, size: size);
+    _sprite.renderDots(canvas, size);
   }
 
   void _detonate(PositionComponent directTarget) {
@@ -371,11 +371,8 @@ class EnemyBullet extends PositionComponent
     if (!active) {
       if (_fade <= 0) return;
       final t = _fade / _fadeSeconds;
-      final grow = size * (1 + 0.6 * (1 - t));
-      _sprite.render(canvas,
-          position: (size - grow) / 2,
-          size: grow,
-          overridePaint: _fadePaint..color = Color.fromRGBO(255, 255, 255, t));
+      _sprite.renderDots(canvas, size,
+          paint: _fadePaint..color = Color.fromRGBO(255, 255, 255, t));
       return;
     }
     if (_isMortar) {
@@ -384,7 +381,7 @@ class EnemyBullet extends PositionComponent
       canvas.translate(size.x / 2, size.y / 2);
       canvas.rotate(math.atan2(velocity.y, velocity.x) + math.pi / 4);
       canvas.translate(-size.x / 2, -size.y / 2);
-      _sprite.render(canvas, size: size);
+      _sprite.renderDots(canvas, size);
       canvas.restore();
       return;
     }
@@ -397,7 +394,7 @@ class EnemyBullet extends PositionComponent
       canvas.translate(size.x / 2, size.y / 2);
       canvas.scale(swell);
       canvas.translate(-size.x / 2, -size.y / 2);
-      _sprite.render(canvas, size: size);
+      _sprite.renderDots(canvas, size);
       _hitFlashPaint.color = Color.fromRGBO(255, 255, 255, 0.55 * t);
       canvas.drawCircle(
         Offset(size.x / 2, size.y / 2),
@@ -407,7 +404,7 @@ class EnemyBullet extends PositionComponent
       canvas.restore();
       return;
     }
-    _sprite.render(canvas, size: size);
+    _sprite.renderDots(canvas, size);
   }
 
   @override

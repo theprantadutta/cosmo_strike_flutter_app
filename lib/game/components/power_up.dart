@@ -8,6 +8,7 @@ import 'package:flutter/painting.dart';
 import '../cosmo_palette.dart';
 import '../cosmo_strike_game.dart';
 import '../game_assets.dart';
+import '../lcd/lcd_screen.dart';
 import 'fx.dart';
 import 'player_ship.dart';
 import '../tuning.dart';
@@ -141,14 +142,11 @@ class PowerUp extends PositionComponent
 
   @override
   void render(Canvas canvas) {
-    // Gentle pulse so orbs read as pickups, not projectiles.
-    final pulse = (1.0 + math.sin(_age * 5) * 0.08) * popIn(_age, 0.3);
-    final drawSize = size * pulse;
-    _sprite.render(
-      canvas,
-      position: (size - drawSize) / 2,
-      size: drawSize,
-    );
+    // A box with its symbol, hopping one dot so it reads as a pickup.
+    canvas.save();
+    if (_age * 3 % 1 < 0.5) canvas.translate(0, -LcdScreen.cell);
+    _sprite.renderDots(canvas, size, scale: popIn(_age, 0.3));
+    canvas.restore();
   }
 
   @override

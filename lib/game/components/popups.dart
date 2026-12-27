@@ -3,11 +3,15 @@ import 'dart:math' as math;
 import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
 
+import '../../theme/lcd_palette.dart';
+import '../cosmo_strike_game.dart';
+
 /// A pooled floating text popup ("+120", "FORMATION WIPE", "COMBO BREAK").
 /// Stays mounted forever; [show] re-arms it, then it rises, pops, and
 /// parks itself off-screen. One TextPaint per show keeps the laid-out
 /// text cached for the popup's whole lifetime.
-class ScorePopup extends PositionComponent {
+class ScorePopup extends PositionComponent
+    with HasGameReference<CosmoStrikeGame> {
   ScorePopup() : super(anchor: Anchor.center, priority: 60) {
     position.setValues(-9999, -9999);
   }
@@ -37,17 +41,13 @@ class ScorePopup extends PositionComponent {
     _life = duration;
     position.setFrom(at);
     _paint = TextPaint(
-      // Prism Noir: mono uppercase label, no glow — a crisp 1px dark
-      // drop keeps it legible over bright FX.
+      // Always the theme's full ink; [color] only marks intent.
       style: TextStyle(
         fontFamily: 'IBMPlexMono',
-        color: color,
-        fontSize: 12,
+        color: LcdPalette.current.ink,
+        fontSize: 15,
         fontWeight: FontWeight.w600,
-        letterSpacing: 1.2,
-        shadows: const [
-          Shadow(color: Color(0xE608080B), offset: Offset(0, 1)),
-        ],
+        letterSpacing: 1,
       ),
     );
     active = true;
@@ -71,7 +71,8 @@ class ScorePopup extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    if (!active) return;
+    // Text is drawn over the LCD, not through it: dots would eat it.
+    if (!active || game.lcdPass) return;
     final paint = _paint;
     if (paint == null) return;
     // Quick pop-in over the first 0.12 s, gentle shrink over the last 0.15 s.

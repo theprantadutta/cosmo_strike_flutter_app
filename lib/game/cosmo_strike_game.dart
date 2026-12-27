@@ -28,6 +28,8 @@ import 'cosmo_palette.dart';
 import 'game_assets.dart';
 import 'game_audio.dart';
 import 'intensity_director.dart';
+import 'lcd/lcd_screen.dart';
+import 'components/popups.dart';
 import 'levels/level_catalog.dart';
 import 'levels/level_def.dart';
 import 'levels/script_runner.dart';
@@ -234,7 +236,6 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   final math.Random _fxRng = math.Random();
 
   late PlayerShip player;
-  late Starfield _starfield;
   final Backdrop _backdrop = Backdrop();
   late final GamePools pools = GamePools(this);
   final ComboGrazeController combo = ComboGrazeController();
@@ -427,10 +428,10 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     // Safety net for direct /game entry (RETRY path skips the loader):
     // the memoized future is an instant cache hit when already warm.
     await GameAssets.preload();
+    await LcdScreen.load();
     await warmLevelArt?.call(startLevel);
 
-    _starfield = Starfield();
-    await add(_starfield);
+    await add(Starfield());
     await add(_backdrop);
     player = PlayerShip();
     await add(player);
@@ -491,7 +492,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     ));
   }
 
-  /// Swap terrain strips, obstacle spawner, starfield tint for the
+  /// Swap terrain strips, obstacle spawner, sky for the
   /// active level's biome.
   void _setupBiome() {
     _floor?.removeFromParent();
@@ -530,7 +531,6 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     // the spawner mounts when the tutorial hands off (endTutorial).
     if (!_tutorialPending) add(_obstacleSpawner!);
 
-    _starfield.setTint(b.starTint);
     _backdrop.showLevel(levelIndex);
     // Ready long before this level's boss falls.
     unawaited(warmLevelArt?.call(levelIndex));
@@ -752,27 +752,47 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
         p.y < size.y * 0.33 * slack;
   }
 
+  final LcdScreen _lcd = LcdScreen();
+
+  @override
+  void onRemove() {
+    _lcd.dispose();
+    super.onRemove();
+  }
+
+  /// True while the scene is drawn into the LCD's dots.
+  bool lcdPass = false;
+
   @override
   void render(Canvas canvas) {
-    // Zoom punch (boss kill): a quick 3.5% push-in that eases back out.
-    // Whole-scene jitter: children are added directly to the game (no
-    // camera/world indirection), so both are canvas transforms.
-    final zoom = _zoomTime > 0;
-    final shaken = _shakeOffset.x != 0 || _shakeOffset.y != 0;
-    if (!zoom && !shaken) {
+    void scene(Canvas canvas) {
+      // Zoom punch (boss kill): a quick 3.5% push-in that eases back out.
+      // Whole-scene jitter: children are added directly to the game (no
+      // camera/world indirection), so both are canvas transforms.
+      final zoom = _zoomTime > 0;
+      final shaken = _shakeOffset.x != 0 || _shakeOffset.y != 0;
+      if (!zoom && !shaken) {
+        super.render(canvas);
+        return;
+      }
+      canvas.save();
+      if (zoom) {
+        final z = 1 + 0.035 * math.sin(_zoomTime / _zoomDuration * math.pi);
+        canvas.translate(size.x / 2, size.y / 2);
+        canvas.scale(z);
+        canvas.translate(-size.x / 2, -size.y / 2);
+      }
+      if (shaken) canvas.translate(_shakeOffset.x, _shakeOffset.y);
       super.render(canvas);
-      return;
+      canvas.restore();
     }
-    canvas.save();
-    if (zoom) {
-      final z = 1 + 0.035 * math.sin(_zoomTime / _zoomDuration * math.pi);
-      canvas.translate(size.x / 2, size.y / 2);
-      canvas.scale(z);
-      canvas.translate(-size.x / 2, -size.y / 2);
+
+    lcdPass = true;
+    _lcd.draw(canvas, size, scene);
+    lcdPass = false;
+    for (final popup in children.whereType<ScorePopup>()) {
+      if (popup.active) popup.renderTree(canvas);
     }
-    if (shaken) canvas.translate(_shakeOffset.x, _shakeOffset.y);
-    super.render(canvas);
-    canvas.restore();
   }
 
   @override

@@ -12,48 +12,56 @@ abstract final class GameAssets {
   static const String prefix = 'assets/game/';
 
   // ---- player ----
-  static const String playerShip = 'player/player_ship.png'; // 192x128
-  static const String playerShipUp = 'player/player_ship_up.png'; // 192x128
+  static const String playerShip = 'player/player_ship.png';
+  static const String playerShipUp = 'player/player_ship_up.png';
   static const String playerShipDown =
-      'player/player_ship_down.png'; // 192x128
-  /// 3 frames @ 64x64, horizontal strip.
+      'player/player_ship_down.png';
+  /// Hull patterns of the paid liveries, 21x15 per frame; `ionic` has 6
+  /// frames and `prism` 8, the others one.
+  static String livery(String name) => 'player/livery_$name.png';
+  static const List<String> liveryNames = [
+    'aurum', 'vanta', 'redline', 'glacier', //
+    'ionic', 'solstice', 'viridian', 'prism',
+  ];
+
+  /// 3 square frames, horizontal strip.
   static const String playerExhaustSheet = 'player/player_exhaust_sheet.png';
 
   // ---- enemies ----
-  static const String enemyDart = 'enemies/enemy_dart.png'; // 128x128
-  static const String enemyWasp = 'enemies/enemy_wasp.png'; // 128x128
-  static const String enemyDrone = 'enemies/enemy_drone.png'; // 128x128
+  static const String enemyDart = 'enemies/enemy_dart.png';
+  static const String enemyWasp = 'enemies/enemy_wasp.png';
+  static const String enemyDrone = 'enemies/enemy_drone.png';
   /// 4 frames @ 128x128, horizontal strip (rotation loop).
   static const String enemyMineSheet = 'enemies/enemy_mine_sheet.png';
-  static const String enemyBeetle = 'enemies/enemy_beetle.png'; // 160x160
-  static const String enemyChevron = 'enemies/enemy_chevron.png'; // 96x96
-  static const String enemyKamikaze = 'enemies/enemy_kamikaze.png'; // 128x128
-  static const String enemyGunship = 'enemies/enemy_gunship.png'; // 160x160
-  static const String enemyCrawler = 'enemies/enemy_crawler.png'; // 160x128
-  static const String enemySaucer = 'enemies/enemy_saucer.png'; // 144x144
-  static const String enemyTurret = 'enemies/enemy_turret.png'; // 128x128
+  static const String enemyBeetle = 'enemies/enemy_beetle.png';
+  static const String enemyChevron = 'enemies/enemy_chevron.png';
+  static const String enemyKamikaze = 'enemies/enemy_kamikaze.png';
+  static const String enemyGunship = 'enemies/enemy_gunship.png';
+  static const String enemyCrawler = 'enemies/enemy_crawler.png';
+  static const String enemySaucer = 'enemies/enemy_saucer.png';
+  static const String enemyTurret = 'enemies/enemy_turret.png';
 
-  // ---- bosses (512x384) ----
+  // ---- bosses ----
   static const String bossDreadnought = 'bosses/boss_dreadnought.png';
   static const String bossHiveQueen = 'bosses/boss_hive_queen.png';
   static const String bossWarMachine = 'bosses/boss_war_machine.png';
   static const String bossLeviathan = 'bosses/boss_leviathan.png';
   static const String bossMothership = 'bosses/boss_mothership.png';
-  static const String bossPodShield = 'bosses/boss_pod_shield.png'; // 96x96
-  static const String bossPodEscort = 'bosses/boss_pod_escort.png'; // 96x96
+  static const String bossPodShield = 'bosses/boss_pod_shield.png';
+  static const String bossPodEscort = 'bosses/boss_pod_escort.png';
 
   // ---- projectiles ----
-  static const String bulletPlayer = 'projectiles/bullet_player.png'; // 64x24
+  static const String bulletPlayer = 'projectiles/bullet_player.png';
   static const String bulletPlayerHeavy =
-      'projectiles/bullet_player_heavy.png'; // 80x32
+      'projectiles/bullet_player_heavy.png';
   static const String missilePlayer =
-      'projectiles/missile_player.png'; // 96x40
-  static const String beamSegment = 'projectiles/beam_segment.png'; // 128x32
-  static const String bulletEnemy = 'projectiles/bullet_enemy.png'; // 48x48
-  static const String bulletBoss = 'projectiles/bullet_boss.png'; // 64x64
-  static const String mortarShell = 'projectiles/mortar_shell.png'; // 64x64
+      'projectiles/missile_player.png';
+  static const String beamSegment = 'projectiles/beam_segment.png';
+  static const String bulletEnemy = 'projectiles/bullet_enemy.png';
+  static const String bulletBoss = 'projectiles/bullet_boss.png';
+  static const String mortarShell = 'projectiles/mortar_shell.png';
 
-  // ---- power-up orbs (96x96) ----
+  // ---- power-up orbs ----
   static const String powerupShield = 'powerups/powerup_shield.png';
   static const String powerupLife = 'powerups/powerup_life.png';
   static const String powerupBomb = 'powerups/powerup_bomb.png';
@@ -87,10 +95,6 @@ abstract final class GameAssets {
   /// 4 frames @ 96x96 (combo tier-up flourish).
   static const String comboBurstSheet = 'fx/combo_burst_sheet.png';
 
-  /// Transparent 1024x1024 star tiles for the 3-layer parallax background.
-  static const String starfieldFar = 'fx/starfield_far.png';
-  static const String starfieldMid = 'fx/starfield_mid.png';
-  static const String starfieldNear = 'fx/starfield_near.png';
 
   // ---- terrain (strips 1024x192, tileable horizontally; the _tall
   // variants are 1024x384 for squeezed tunnel/canyon corridors) ----
@@ -116,13 +120,13 @@ abstract final class GameAssets {
   static const String terrainCrystalFloorTall =
       'terrain/terrain_crystal_floor_tall.png';
   static const String obstacleAsteroidBig =
-      'terrain/obstacle_asteroid_big.png'; // 256x256
+      'terrain/obstacle_asteroid_big.png';
   static const String obstacleAsteroidSmall =
-      'terrain/obstacle_asteroid_small.png'; // 128x128
+      'terrain/obstacle_asteroid_small.png';
   static const String obstacleSpikePlant =
-      'terrain/obstacle_spike_plant.png'; // 160x224
+      'terrain/obstacle_spike_plant.png';
   static const String obstacleCrystal =
-      'terrain/obstacle_crystal.png'; // 160x224
+      'terrain/obstacle_crystal.png';
 
   static const List<String> all = [
     playerShip,
@@ -171,9 +175,6 @@ abstract final class GameAssets {
     shieldBubble,
     warpFlashSheet,
     comboBurstSheet,
-    starfieldFar,
-    starfieldMid,
-    starfieldNear,
     terrainAsteroidFloor,
     terrainAsteroidCeiling,
     terrainCityFloor,
@@ -196,12 +197,12 @@ abstract final class GameAssets {
 
   /// Bulk-decode every gameplay sprite into the global [Flame.images]
   /// cache. Memoized — concurrent / repeated calls share one future.
-  /// Total decoded size ≈ 26 MB RGBA (incl. the three 1024² star tiles), fine to keep resident for the
-  /// whole session.
+  /// One texel per LCD dot (tools/retro/build_sprites.py): well under 1 MB.
   static Future<void> preload() {
     return _preloadFuture ??= () async {
       Flame.images.prefix = prefix;
-      await Flame.images.loadAll(all);
+      await Flame.images
+          .loadAll([...all, for (final n in liveryNames) livery(n)]);
     }();
   }
 }

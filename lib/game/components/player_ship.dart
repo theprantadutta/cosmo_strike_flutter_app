@@ -8,12 +8,12 @@ import 'package:flame/sprite.dart';
 import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/painting.dart';
 
-import '../../models/premium_cosmetics.dart' show LiveryDecal, LiveryType;
+import '../../models/premium_cosmetics.dart' show LiveryType;
 import '../cosmo_palette.dart';
 import '../cosmo_strike_game.dart';
 import '../game_assets.dart';
 import '../game_audio.dart';
-import '../livery_decals.dart';
+import '../lcd/lcd_screen.dart';
 import 'enemy.dart';
 import 'fx.dart';
 import 'power_up.dart';
@@ -104,33 +104,10 @@ class PlayerShip extends PositionComponent
   double _ghost01 = 0;
   double _fxTime = 0;
 
-  // ---- livery (tint + glow + hull decal) ----
-  // srcATop at partial alpha tints the hull in the livery's palette while
-  // keeping ~45% of the sprite's own shading (full alpha would flatten
-  // it to a silhouette; modulate would multiply dark palettes to mud).
-  // Standard Issue = null paints = bitwise-identical stock render.
-  static const double _skinTintAlpha = 0.55;
-  static const double _skinGlowAlpha = 0.30;
-  static const double _decalAlpha = 0.8;
-  LiveryType _livery = LiveryType.standard;
-  Paint? _skinPaint;
-  Paint? _skinGlowPaint;
-  double _skinTime = 0;
-
-  // Decal pattern clipped to the hull silhouette (geometry shared with the
-  // Armory preview, see livery_decals.dart). Paths are identical for every
-  // ship, so they're built once per pattern and cached statically.
-  static final Path _hullClip = LiveryDecals.hull(_k);
-  static final Path _splitEdgePath = LiveryDecals.splitEdge(_k);
-  static final Rect _pulseRect = LiveryDecals.pulseBand(_k);
-  static final Map<LiveryDecal, Path> _decalPaths = {};
-  static const double _pulsePeriod = 2.4; // s per sweep cycle
-  static const double _pulseTravel = 1.4; // s the band is on the hull
-  Path? _decalPath;
-  Paint? _decalPaint;
-  Paint? _decalEdgePaint;
-  double _pulseX = LiveryDecals.pulseStart;
-  double _pulseTime = 0;
+  // ---- livery: a hull pattern of its own, some of them animated ----
+  double _liveryTime = 0;
+  static const double _liveryFps = 7;
+  static const double _hullDots = 21;
 
   // ---- static render paints (no per-frame allocation) ----
   static final Paint _fadePaint = Paint();
@@ -140,35 +117,10 @@ class PlayerShip extends PositionComponent
       CosmoPalette.danger.withValues(alpha: 0),
     ]);
 
-  // ---- prism stripe (theme-tinted, drawn over the hull sprite) ----
-  // Geometry mirrors the sprite generator: a wedge along the centreline
-  // from the tail (x=10) to the nose (x=186) in 192x128 sprite space,
-  // skipping the cockpit canopy (x 106–150). Scaled to the 51x34 hull.
-  static const double _k = 51 / 192;
-  static final Path _stripePath = () {
-    double hw(double x) => 5.4 * (186 - x) / 176;
-    Offset p(double x, double y) => Offset(x * _k, y * _k);
-    return Path()
-      ..moveTo(p(10, 64 - hw(10)).dx, p(10, 64 - hw(10)).dy)
-      ..lineTo(p(106, 64 - hw(106)).dx, p(106, 64 - hw(106)).dy)
-      ..lineTo(p(106, 64 + hw(106)).dx, p(106, 64 + hw(106)).dy)
-      ..lineTo(p(10, 64 + hw(10)).dx, p(10, 64 + hw(10)).dy)
-      ..close()
-      ..moveTo(p(150, 64 - hw(150)).dx, p(150, 64 - hw(150)).dy)
-      ..lineTo(p(186, 64).dx, p(186, 64).dy)
-      ..lineTo(p(150, 64 + hw(150)).dx, p(150, 64 + hw(150)).dy)
-      ..close();
-  }();
-  final Paint _stripePaint = Paint()..isAntiAlias = true;
-  int _stripeSkinVersion = -1;
-
   /// Steepest bank while climbing or diving (radians).
   static const double _bankAngle = 7 * math.pi / 180;
 
-  final Vector2 _exhaustPos = Vector2.zero();
   final Vector2 _exhaustSize = Vector2.all(26);
-  final Vector2 _shieldPos = Vector2.zero();
-  final Vector2 _shieldSize = Vector2.zero();
 
   // ---- one-shot charges (armed loadout) ----
   /// First lethal-or-not hit is negated by warping back to spawn.
@@ -220,8 +172,20 @@ class PlayerShip extends PositionComponent
   double get _bottomBound => game.size.y - size.y / 2 - 4;
 
   // ---- sprites ----
-  late final Sprite _spriteLevel =
-      Sprite(Flame.images.fromCache(GameAssets.playerShip));
+  /// One frame for the stock hull and still patterns, more when it moves.
+  late final List<Sprite> _hullFrames = () {
+    final livery = LiveryType.fromId(game.selectedSkinId);
+    final image = Flame.images.fromCache(livery == LiveryType.standard
+        ? GameAssets.playerShip
+        : GameAssets.livery(livery.name));
+    return [
+      for (double x = 0; x < image.width; x += _hullDots)
+        Sprite(image,
+            srcPosition: Vector2(x, 0),
+            srcSize: Vector2(_hullDots, image.height.toDouble())),
+    ];
+  }();
+
   late final Sprite _shieldSprite =
       Sprite(Flame.images.fromCache(GameAssets.shieldBubble));
   late final SpriteAnimationTicker _exhaust =
@@ -239,69 +203,8 @@ class PlayerShip extends PositionComponent
       position: size * 0.15,
     ));
     flyIn();
-
-    // Equipped livery → tint + glow + decal paints (Standard stays null).
-    // fromId folds pre-3.2 skin IDs onto the new catalog.
-    _livery = LiveryType.fromId(game.selectedSkinId);
-    if (_livery != LiveryType.standard) _buildLiveryPaints();
   }
 
-  void _buildLiveryPaints() {
-    final c = _livery.hullColor;
-    _skinPaint = Paint()
-      ..colorFilter = ColorFilter.mode(
-          c.withValues(alpha: _skinTintAlpha), BlendMode.srcATop);
-    // Pre-shaped soft halo (radial falloff) instead of a per-frame
-    // MaskFilter blur; the colour rides a modulate filter so cycling
-    // liveries only swap an immutable ColorFilter. A near-black hull
-    // (Vanta) glows in its decal colour instead of an invisible black.
-    final glow = c.computeLuminance() < 0.05 ? _livery.decalColor : c;
-    _skinGlowPaint = Paint()
-      ..shader = ui.Gradient.radial(
-        Offset(size.x / 2, size.y / 2),
-        size.x * 0.62,
-        [
-          const Color(0xFFFFFFFF).withValues(alpha: _skinGlowAlpha),
-          const Color(0x00FFFFFF),
-        ],
-      )
-      ..colorFilter = ColorFilter.mode(glow, BlendMode.modulate);
-
-    final decal = _livery.decal;
-    final dc = _livery.decalColor;
-    switch (decal) {
-      case LiveryDecal.none:
-        break;
-      case LiveryDecal.pulse:
-        // White band shader tinted by a modulate filter (palette cycling
-        // swaps the filter, never the shader).
-        _decalPaint = Paint()
-          ..shader = LiveryDecals.pulseShader(_k)
-          ..colorFilter = ColorFilter.mode(dc, BlendMode.modulate);
-      case LiveryDecal.stripe:
-      case LiveryDecal.chevron:
-      case LiveryDecal.split:
-      case LiveryDecal.hex:
-        _decalPath = _decalPaths.putIfAbsent(
-            decal, () => LiveryDecals.pattern(decal, _k));
-        _decalPaint = Paint()
-          ..isAntiAlias = true
-          ..color = dc.withValues(
-              alpha: decal == LiveryDecal.split ? 0.5 : _decalAlpha);
-        if (LiveryDecals.isStroked(decal)) {
-          _decalPaint!
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2.4 * _k;
-        }
-        if (decal == LiveryDecal.split) {
-          _decalEdgePaint = Paint()
-            ..isAntiAlias = true
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3 * _k
-            ..color = dc;
-        }
-    }
-  }
 
   Vector2 get _home => Vector2(game.size.x * 0.16,
       (game.playfieldTop + game.playfieldBottom) / 2);
@@ -502,36 +405,8 @@ class PlayerShip extends PositionComponent
       if (_weaponTimer <= 0) weapon = WeaponMode.single;
     }
     _exhaust.update(dt);
-    if (_stripeSkinVersion != CosmoPalette.skinVersion) _rebuildStripe();
 
-    // Multi-stop liveries (Prism) cycle their palette: lerp between
-    // consecutive stops, one second per stop; the decal runs half a cycle
-    // ahead so it always contrasts the hull. Re-targets the existing Paint
-    // objects — no per-frame allocation beyond the immutable ColorFilter.
-    if (_skinPaint != null && _livery.cycles) {
-      final colors = _livery.colors;
-      _skinTime += dt;
-      final c = _paletteAt(colors, _skinTime);
-      _skinPaint!.colorFilter = ColorFilter.mode(
-          c.withValues(alpha: _skinTintAlpha), BlendMode.srcATop);
-      _skinGlowPaint!.colorFilter = ColorFilter.mode(c, BlendMode.modulate);
-      final d = _paletteAt(colors, _skinTime + colors.length / 2);
-      final decalPaint = _decalPaint;
-      if (decalPaint != null) {
-        if (decalPaint.shader != null) {
-          decalPaint.colorFilter = ColorFilter.mode(d, BlendMode.modulate);
-        } else {
-          decalPaint.color = d.withValues(alpha: decalPaint.color.a);
-        }
-      }
-    }
-    // Pulse decal: the band sweeps tail → nose, then rests off-hull.
-    if (_livery.decal == LiveryDecal.pulse) {
-      _pulseTime = (_pulseTime + dt) % _pulsePeriod;
-      final f = math.min(1.0, _pulseTime / _pulseTravel);
-      _pulseX = LiveryDecals.pulseStart +
-          (LiveryDecals.pulseEnd - LiveryDecals.pulseStart) * f;
-    }
+    _liveryTime += dt;
 
     // ---- movement: smoothed velocity toward the desired vector ----
     // (d-pad direction OR pan-steer target with proportional braking)
@@ -585,20 +460,6 @@ class PlayerShip extends PositionComponent
     }
   }
 
-  static Color _paletteAt(List<Color> colors, double time) {
-    final t = time % colors.length;
-    final i = t.floor();
-    return Color.lerp(colors[i], colors[(i + 1) % colors.length], t - i)!;
-  }
-
-  void _rebuildStripe() {
-    _stripeSkinVersion = CosmoPalette.skinVersion;
-    _stripePaint.shader = ui.Gradient.linear(
-      const Offset(10 * _k, 0),
-      const Offset(186 * _k, 0),
-      [CosmoPalette.accent, CosmoPalette.secondary],
-    );
-  }
 
   /// The velocity the ship is trying to reach this frame.
   Vector2 _desiredVelocity() {
@@ -716,17 +577,17 @@ class PlayerShip extends PositionComponent
     final Paint? feedback;
     if (_ghost01 < 0.05 && _damageFlash > 0) {
       feedback = _damagePaint
+        // Blinks pale and accent: a hit must read in one-colour themes too.
         ..colorFilter = ColorFilter.mode(
-            CosmoPalette.danger.withValues(
-                alpha: 0.85 * (_damageFlash / _damageFlashTotal)),
+            (_damageFlash * 18).floor().isEven
+                ? const Color(0xC0000000)
+                : CosmoPalette.danger,
             BlendMode.srcATop);
     } else if (alpha < 0.98) {
       feedback = _fadePaint..color = Color.fromRGBO(255, 255, 255, alpha);
     } else {
       feedback = null;
     }
-    final paint = feedback ?? _skinPaint;
-
     // Hull pose: banks with the climb, jolts back and rocks on a hit, grows
     // out of a warp.
     final hit = _damageFlash > 0 ? _damageFlash / _damageFlashTotal : 0.0;
@@ -739,47 +600,16 @@ class PlayerShip extends PositionComponent
     if (grow != 1) canvas.scale(grow);
     canvas.translate(-center.dx, -center.dy);
 
-    // Livery glow halo behind everything.
-    if (_skinGlowPaint != null) {
-      canvas.drawCircle(center, size.x * 0.62, _skinGlowPaint!);
-    }
+    // Thrust behind the tail nozzles. Full burn on the way in.
+    canvas.save();
+    canvas.translate(center.dx - 54, center.dy);
+    if (flyingIn) canvas.scale(1.5, 1);
+    canvas.translate(-_exhaustSize.x / 2, -_exhaustSize.y / 2);
+    _exhaust.getSprite().renderDots(canvas, _exhaustSize, paint: feedback);
+    canvas.restore();
 
-    // Thrust behind the tail nozzle — neutral white art tinted with the
-    // theme accent (gameplay feedback paints win while active). Full burn on
-    // the way in.
-    final burn = flyingIn ? 1.5 : 1.0;
-    _exhaustSize.setValues(26 * burn, 26);
-    _exhaustPos.setValues(9 - 26 * burn, size.y / 2 - 13);
-    _exhaust.getSprite().render(
-      canvas,
-      position: _exhaustPos,
-      size: _exhaustSize,
-      overridePaint: feedback ?? CosmoPalette.accentTint,
-    );
-
-    _spriteLevel.render(canvas, size: size, overridePaint: paint);
-
-    // Livery decal, clipped to the hull. Skipped while any gameplay
-    // feedback paint is active so hits / ghost / pulse read clearly.
-    final decalPaint = _decalPaint;
-    if (decalPaint != null && feedback == null) {
-      canvas.save();
-      canvas.clipPath(_hullClip);
-      final decalPath = _decalPath;
-      if (decalPath != null) {
-        canvas.drawPath(decalPath, decalPaint);
-        final edge = _decalEdgePaint;
-        if (edge != null) canvas.drawPath(_splitEdgePath, edge);
-      } else {
-        canvas.translate(_pulseX * _k, 0);
-        canvas.drawRect(_pulseRect, decalPaint);
-      }
-      canvas.restore();
-    }
-
-    // Theme-tinted prism stripe along the hull centreline.
-    _stripePaint.color = Color.fromRGBO(255, 255, 255, alpha);
-    canvas.drawPath(_stripePath, _stripePaint);
+    _hullFrames[(_liveryTime * _liveryFps).floor() % _hullFrames.length]
+        .renderDots(canvas, size, paint: feedback);
     canvas.restore();
 
     // Shield bubble: the one-hit [shielded] power-up OR the timed post-revive
@@ -790,16 +620,10 @@ class PlayerShip extends PositionComponent
         a *= 0.65 + 0.35 * math.cos(protectTimer * math.pi * 2 * 4);
       }
       final k = shielded || protectTimer > 0 ? popIn(_shieldAge, 0.3) : 1.0;
-      final w = (size.x + 14) * k, h = (size.y + 20) * k;
-      _shieldPos.setValues(center.dx - w / 2, center.dy - h / 2);
-      _shieldSize.setValues(w, h);
-      _shieldSprite.render(
-        canvas,
-        position: _shieldPos,
-        size: _shieldSize,
-        overridePaint: _shieldPaint
-          ..color = Color.fromRGBO(255, 255, 255, a.clamp(0.0, 1.0)),
-      );
+      _shieldSprite.renderDots(canvas, size,
+          scale: k,
+          paint: _shieldPaint
+            ..color = Color.fromRGBO(255, 255, 255, a.clamp(0.0, 1.0)));
     }
 
     _renderHullBar(canvas);
@@ -811,10 +635,10 @@ class PlayerShip extends PositionComponent
     final a = low ? 1.0 : (_hullBar / 0.4).clamp(0.0, 1.0);
     if (a <= 0 || flyingIn) return;
     const w = 40.0;
-    final x = (size.x - w) / 2, y = size.y + 9;
+    final x = (size.x - w) / 2, y = size.y + 22;
     _hullPaint
-      ..strokeWidth = 3
-      ..color = Color.fromRGBO(244, 243, 247, 0.22 * a);
+      ..strokeWidth = LcdScreen.cell
+      ..color = Color.fromRGBO(255, 255, 255, 0.3 * a);
     canvas.drawLine(Offset(x, y), Offset(x + w, y), _hullPaint);
     if (_hullShown <= 0.02) return;
     _hullPaint.color =

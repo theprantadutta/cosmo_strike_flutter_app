@@ -1,19 +1,22 @@
+import 'dart:async';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
 
 import '../cosmo_strike_game.dart';
+import '../lcd/lcd_screen.dart';
 import '../levels/backdrop_def.dart';
 import 'backdrop_painter.dart';
 
-/// The level's own sky, between the stars and the terrain: nebula, one big
-/// landmark, two far skylines at different speeds, a rare shooting star or
-/// battle flash, and a slow darkening while the boss is alive.
+/// The level's own sky, between the stars and the terrain, in the LCD's
+/// faintest ink: one big landmark, two far skylines at different speeds, a
+/// rare shooting star or battle flash; it pales while the boss is alive.
 ///
-/// The pieces are painted into four small images when a level starts and only
-/// blitted after that (≤ 7 `drawImageRect`s a frame). Purely cosmetic: it has
+/// The pieces are painted into three small images when a level starts and only
+/// blitted after that (≤ 6 `drawImageRect`s a frame). Purely cosmetic: it has
 /// its own [math.Random], so Daily Run layouts never change because of it.
 class Backdrop extends PositionComponent
     with HasGameReference<CosmoStrikeGame> {
@@ -24,7 +27,19 @@ class Backdrop extends PositionComponent
   static const double _bossShade = 0.42;
 
   final math.Random _rng = math.Random();
-  final Paint _imagePaint = Paint()..filterQuality = FilterQuality.low;
+  final Paint _imagePaint = Paint()..isAntiAlias = false;
+
+  /// The painted pieces are rastered at one texel per LCD dot and turned into
+  /// strong greys; [_faint] then keeps them all in the lightest ink.
+  static const double _dot = 1 / LcdScreen.cell;
+  static const double _faint = 0.40;
+  static const double _gain = 3.2;
+  static const ColorFilter _toGrey = ColorFilter.matrix([
+    .3 * _gain, .59 * _gain, .11 * _gain, 0, 0, //
+    .3 * _gain, .59 * _gain, .11 * _gain, 0, 0, //
+    .3 * _gain, .59 * _gain, .11 * _gain, 0, 0, //
+    0, 0, 0, 1, 0,
+  ]);
   final Paint _momentPaint = Paint()..strokeCap = StrokeCap.round;
 
   BackdropDef? _def;
@@ -32,7 +47,6 @@ class Backdrop extends PositionComponent
 
   /// Bumped per build: a slow raster of a level already left is thrown away.
   int _build = 0;
-  ui.Image? _nebula;
   ui.Image? _landmark;
   final List<ui.Image?> _ridges = [null, null];
   double _ridgeTile = 1;
@@ -84,17 +98,13 @@ class Backdrop extends PositionComponent
     if (w <= 0 || h <= 0) return;
     _ridgeTile = (_ridgeHeight * 11).ceilToDouble();
     final images = await Future.wait([
-      _raster(w, h, 1.5, (c) {
-        BackdropPainter.nebula(c, Size(w, h), def, level);
-        BackdropPainter.stars(c, Size(w, h), def, level);
-      }),
-      _raster(_landmarkSide, _landmarkSide, 1.6,
+      _raster(_landmarkSide, _landmarkSide, _dot,
           (c) => BackdropPainter.landmark(c, _landmarkSide, def, level)),
       for (var d = 0; d < 2; d++)
         _raster(
             _ridgeTile,
             _ridgeHeight,
-            1.5,
+            _dot,
             (c) => BackdropPainter.ridge(
                 c, Size(_ridgeTile, _ridgeHeight), def, level, d)),
     ]);
@@ -105,32 +115,59 @@ class Backdrop extends PositionComponent
       return;
     }
     _disposeImages();
-    _nebula = images[0];
-    _landmark = images[1];
-    _ridges[0] = images[2];
-    _ridges[1] = images[3];
+    _landmark = images[0];
+    _ridges[0] = images[1];
+    _ridges[1] = images[2];
     _fade = 0;
   }
 
+  /// Paints at one texel per dot, then turns brightness into a dither
+  /// pattern, the way old handsets faked their greys.
   static Future<ui.Image> _raster(
       double w, double h, double scale, void Function(Canvas) paint) async {
     final recorder = ui.PictureRecorder();
-    paint(Canvas(recorder)..scale(scale));
+    final canvas = Canvas(recorder)..scale(scale);
+    canvas.saveLayer(null, Paint()..colorFilter = _toGrey);
+    paint(canvas);
+    canvas.restore();
     final picture = recorder.endRecording();
+    final width = (w * scale).ceil(), height = (h * scale).ceil();
+    final ui.Image image;
     try {
-      return await picture.toImage((w * scale).ceil(), (h * scale).ceil());
+      image = await picture.toImage(width, height);
     } finally {
       picture.dispose();
     }
+    final ByteData? bytes;
+    try {
+      bytes = await image.toByteData();
+    } finally {
+      image.dispose();
+    }
+    final px = bytes!.buffer.asUint8List();
+    for (var y = 0; y < height; y++) {
+      for (var x = 0; x < width; x++) {
+        final i = (y * width + x) * 4;
+        final on = px[i] > _bayer[(y & 3) * 4 + (x & 3)] * 13 + 20;
+        px[i] = px[i + 1] = px[i + 2] = px[i + 3] = on ? 255 : 0;
+      }
+    }
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(
+        px, width, height, ui.PixelFormat.rgba8888, done.complete);
+    return done.future;
   }
 
+  static const List<int> _bayer = [
+    0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5, //
+  ];
+
   void _disposeImages() {
-    _nebula?.dispose();
     _landmark?.dispose();
     for (final r in _ridges) {
       r?.dispose();
     }
-    _nebula = _landmark = _ridges[0] = _ridges[1] = null;
+    _landmark = _ridges[0] = _ridges[1] = null;
   }
 
   @override
@@ -142,7 +179,7 @@ class Backdrop extends PositionComponent
 
   @override
   void update(double dt) {
-    if (_nebula == null) return;
+    if (_landmark == null) return;
     _fade = math.min(1, _fade + dt / 0.8);
     final speed = game.terrainScrollScale;
     _landmarkShift += _landmarkSpeed * speed * dt;
@@ -172,7 +209,14 @@ class Backdrop extends PositionComponent
     }
   }
 
-  void _blit(Canvas canvas, ui.Image image, Rect dst) {
+  void _blit(Canvas canvas, ui.Image image, Rect at) {
+    // Whole dots, or the dither pattern would shimmer while it drifts.
+    const dot = LcdScreen.cell;
+    final dst = Rect.fromLTWH(
+        (at.left / dot).roundToDouble() * dot,
+        (at.top / dot).roundToDouble() * dot,
+        image.width * dot,
+        image.height * dot);
     canvas.drawImageRect(
         image,
         Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
@@ -182,17 +226,14 @@ class Backdrop extends PositionComponent
 
   @override
   void render(Canvas canvas) {
-    final nebula = _nebula, landmark = _landmark;
-    if (nebula == null || landmark == null) return;
-    _imagePaint.color = Color.fromRGBO(255, 255, 255, _fade);
-    // Darkening the images themselves is free; a dark rect over them is not.
-    final light = 1 - _shade;
-    _imagePaint.colorFilter = _shade > 0.01
-        ? ColorFilter.mode(
-            Color.from(alpha: 1, red: light, green: light, blue: light),
-            BlendMode.modulate)
-        : null;
-    _blit(canvas, nebula, Rect.fromLTWH(0, 0, size.x, size.y));
+    final landmark = _landmark;
+    if (landmark == null) return;
+    // Never above the faintest ink, so scenery can't be taken for a target.
+    // It pales further while the boss is alive.
+    final light = _faint * (1 - 0.25 * _shade / _bossShade) * _fade;
+    _imagePaint.colorFilter = ColorFilter.mode(
+        Color.from(alpha: 1, red: light, green: light, blue: light),
+        BlendMode.modulate);
 
     // Drifts by over minutes; once gone it comes round again.
     final side = _landmarkSide;

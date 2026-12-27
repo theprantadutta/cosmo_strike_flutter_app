@@ -9,6 +9,7 @@ import 'package:flutter/painting.dart';
 import '../cosmo_strike_game.dart';
 import '../game_assets.dart';
 import '../game_audio.dart';
+import '../lcd/lcd_screen.dart';
 import '../levels/level_def.dart';
 import 'formation_unit.dart';
 import 'fx.dart';
@@ -72,11 +73,11 @@ class EnemyShip extends PositionComponent
   int _burstShotsLeft = 0;
   double _burstTimer = 0;
 
-  /// White hit-flash countdown (seconds).
+  /// Hit-blink (the ship pales for a moment) countdown (seconds).
   double _flash = 0;
   static final Paint _flashPaint = Paint()
     ..colorFilter =
-        const ColorFilter.mode(Color(0xB8FFFFFF), BlendMode.srcATop);
+        const ColorFilter.mode(Color(0xB0000000), BlendMode.srcATop);
   late final double _baseY = position.y;
   late final double _fireInterval =
       (1.7 + game.rng.nextDouble() * 1.7) / _fireRateScale;
@@ -225,9 +226,9 @@ class EnemyShip extends PositionComponent
     }
     final ticker = _animTicker;
     if (ticker != null) {
-      ticker.getSprite().render(canvas, size: size, overridePaint: paint);
+      ticker.getSprite().renderDots(canvas, size, paint: paint);
     } else {
-      _sprite?.render(canvas, size: size, overridePaint: paint);
+      _sprite?.renderDots(canvas, size, paint: paint);
     }
     if (ceilingMounted) canvas.restore();
   }

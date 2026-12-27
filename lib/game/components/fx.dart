@@ -7,6 +7,7 @@ import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/painting.dart';
 
 import '../game_assets.dart';
+import '../lcd/lcd_screen.dart';
 
 enum CosmoExplosionKind { enemy, player, boss }
 
@@ -36,6 +37,9 @@ SpriteAnimationComponent oneShotFx(
   double fps = 18,
   int priority = 50,
 }) {
+  final frame = Flame.images.fromCache(sheet).height * LcdScreen.cell;
+  // Whole dots only: never stretched by a fraction.
+  size = Vector2.all(frame * math.max(1, (size.x / frame).round()));
   return SpriteAnimationComponent(
     animation: oneShotAnimation(sheet, frames, fps: fps),
     position: at.clone(),
@@ -91,7 +95,7 @@ class PooledFx extends PositionComponent {
   @override
   void render(Canvas canvas) {
     if (!active) return;
-    _ticker?.getSprite().render(canvas, size: size, overridePaint: _paint);
+    _ticker?.getSprite().renderDots(canvas, size, paint: _paint);
   }
 }
 
@@ -179,12 +183,10 @@ class SpriteWreck extends PositionComponent {
   @override
   void render(Canvas canvas) {
     final t = (_age / life).clamp(0.0, 1.0);
-    // Glowing white, cooling down as it fades.
-    _paint
-      ..color = Color.fromRGBO(255, 255, 255, 1 - t)
-      ..colorFilter = ColorFilter.mode(
-          Color.fromRGBO(255, 255, 255, 0.8 * (1 - t)), BlendMode.srcATop);
-    sprite.render(canvas, size: size, overridePaint: _paint);
+    // Blinks while it sinks, paler every time.
+    if (t > 0.25 && (_age * 14).floor().isOdd) return;
+    _paint.color = Color.fromRGBO(255, 255, 255, 1 - 0.75 * t);
+    sprite.renderDots(canvas, size, paint: _paint);
   }
 }
 

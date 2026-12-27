@@ -18,11 +18,11 @@ class CosmoPalette {
   // ---- Prism stops ----
   static const Color cyan = Color(0xFF7CF5FF);
   static const Color violet = Color(0xFFA78BFA);
-  static const Color pink = Color(0xFFFF8AD8);
-  static const Color gold = Color(0xFFFFD58A);
+  static const Color pink = Color(0xFFFF6A3C);
+  static const Color gold = Color(0xFFFFFFFF);
 
   /// The player was hit or lost a ship. Hotter than [pink], which enemies wear.
-  static const Color danger = Color(0xFFFF4D6D);
+  static const Color danger = Color(0xFFFF6A3C);
   static const Color mint = Color(0xFF9BFFC8);
   static const List<Color> prism = [cyan, violet, pink, gold];
 
@@ -44,7 +44,7 @@ class CosmoPalette {
   static const Color highlight = ink;
 
   // Backgrounds (gameplay canvas, deepest -> raised).
-  static const Color bgDeep = Color(0xFF08080B);
+  static const Color bgDeep = Color(0xFF000000);
   static const Color bgMid = Color(0xFF0E0E12);
   static const Color bgHigh = raised;
 

@@ -8,7 +8,9 @@ import 'package:flutter/painting.dart';
 import '../cosmo_palette.dart';
 import '../cosmo_strike_game.dart';
 import '../game_audio.dart';
+import '../lcd/lcd_screen.dart';
 import '../levels/level_def.dart';
+import '../tuning.dart';
 import 'bosses/boss_attacks.dart';
 import 'bosses/boss_brain.dart';
 import 'bosses/boss_pod.dart';
@@ -29,10 +31,10 @@ class Boss extends PositionComponent
     required this.def,
     double hpScale = 1,
     required Vector2 spawn,
-  })  : maxHp = (def.baseHp * hpScale).round(),
+  })  : maxHp = (def.baseHp * hpScale * GameTuning.bossHullScale).round(),
         super(
           position: spawn,
-          size: Vector2(140, 105),
+          size: Vector2(200, 152),
           anchor: Anchor.center,
           priority: 9,
         );
@@ -460,16 +462,18 @@ class Boss extends PositionComponent
   void render(Canvas canvas) {
     Paint? paint;
     if (_telegraphLeft > 0) {
-      // Windup: the hull pulses hot pink — an attack is coming.
-      final pulse = 0.3 + 0.3 * (0.5 + 0.5 * math.sin(_age * 16));
+      // Windup: the hull blinks between full and half ink — an attack is
+      // coming.
       _fxPaint.colorFilter = ColorFilter.mode(
-        CosmoPalette.pink.withValues(alpha: pulse),
+        math.sin(_age * 22) > 0
+            ? const Color(0x73000000)
+            : CosmoPalette.pink.withValues(alpha: 0.5),
         BlendMode.srcATop,
       );
       paint = _fxPaint;
     } else if (_phaseFlash > 0) {
       _fxPaint.colorFilter = ColorFilter.mode(
-        Color.fromRGBO(255, 255, 255, (_phaseFlash / 0.4) * 0.8),
+        Color.fromRGBO(0, 0, 0, (_phaseFlash / 0.4) * 0.8),
         BlendMode.srcATop,
       );
       paint = _fxPaint;
@@ -478,11 +482,10 @@ class Boss extends PositionComponent
       final left = 1 - _echoAge[i] / _echoLife;
       if (left <= 0) continue;
       _echoPaint.color = Color.fromRGBO(255, 255, 255, 0.4 * left);
-      _sprite.render(canvas,
-          position: _echoAt[i] - position + size / 2,
-          size: size,
-          anchor: Anchor.center,
-          overridePaint: _echoPaint);
+      canvas.save();
+      canvas.translate(_echoAt[i].x - position.x, _echoAt[i].y - position.y);
+      _sprite.renderDots(canvas, size, paint: _echoPaint);
+      canvas.restore();
     }
 
     final w = size.x, h = size.y;
@@ -493,7 +496,7 @@ class Boss extends PositionComponent
     canvas.scale(side * (1 + 0.13 * stretch), 1 - 0.09 * stretch);
     canvas.translate(-w / 2, -h / 2);
     if (stretch > 0.05) _renderLaunch(canvas, stretch.clamp(0.0, 1.0));
-    _sprite.render(canvas, size: size, overridePaint: paint);
+    _sprite.renderDots(canvas, size, paint: paint);
     canvas.restore();
   }
 

@@ -2,6 +2,10 @@
 /// balancing is a one-file job. Values are per-level curves (1-based level)
 /// or flat constants.
 class GameTuning {
+  /// The LCD bosses are drawn (and can be hit) 40% bigger than before; this
+  /// much more hull keeps the fights as long as they were.
+  static const double bossHullScale = 1.15;
+
   GameTuning._();
 
   static double _lerpLevel(int level, double l1, double l12) {
