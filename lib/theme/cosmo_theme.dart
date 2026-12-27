@@ -355,10 +355,10 @@ class CsType {
       );
 
   TextStyle get hero => display(76, em: -0.06, height: 1);
-  TextStyle get scoreGiant => number(84, em: -0.04, height: 0.9);
+  TextStyle get scoreGiant => number(84, em: -0.04, height: 0.9, weight: FontWeight.w800);
   TextStyle get title => display(40, em: -0.04, height: 1);
   TextStyle get section => display(36, em: -0.03, height: 1.05);
-  TextStyle get hudScore => number(44, em: -0.03, height: 1);
+  TextStyle get hudScore => number(34, em: -0.02, height: 1, weight: FontWeight.w800);
   TextStyle get statValue => number(24, em: 0, height: 1.1);
   TextStyle get rowTitle => display(16, weight: FontWeight.w700, em: 0, height: 1.2);
   TextStyle get body => display(13, weight: FontWeight.w400, em: 0, height: 1.35, color: CsColors.ink60);

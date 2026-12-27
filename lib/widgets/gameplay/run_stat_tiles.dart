@@ -34,25 +34,20 @@ class GameplayOverlayFrame extends StatelessWidget {
     final cs = context.cs;
     Widget backdrop = CsBackground(color: scrim, washes: washes);
     if (blur) {
-      backdrop = ClipRect(child: BackdropFilter(filter: _blur, child: backdrop));
+      backdrop = ClipRect(
+        child: BackdropFilter(filter: _blur, child: backdrop),
+      );
     }
     return Stack(
       children: [
         Positioned.fill(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {},
-            child: backdrop,
-          ),
+          child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () {}, child: backdrop),
         ),
         Column(
           children: [
             Expanded(
               child: SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(cs(36), cs(26), cs(36), cs(24)),
-                  child: child,
-                ),
+                child: Padding(padding: EdgeInsets.fromLTRB(cs(36), cs(10), cs(36), cs(18)), child: child),
               ),
             ),
           ],
@@ -62,23 +57,71 @@ class GameplayOverlayFrame extends StatelessWidget {
   }
 }
 
-/// The overlays' two-region landscape body: the hero/summary column on the
-/// left (wider) and a list column on the right, separated by a scaled gap.
+/// The overlays' body: a title bar with a rule, then the hero/summary column
+/// on the left (wider) and a list column on the right, a line between them.
 class OverlaySplit extends StatelessWidget {
-  const OverlaySplit({super.key, required this.left, required this.right});
+  const OverlaySplit({super.key, required this.left, required this.right, this.title, this.meta, this.onBack});
 
   final Widget left;
   final Widget right;
+  final String? title;
+
+  /// Dim text at the end of the title bar ("SORTIE / FIRST CONTACT").
+  final String? meta;
+
+  /// Shows the back key in the title bar.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    return Row(
+    final gap = cs(cs.isCompact ? 14 : 24);
+    final body = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(flex: 50, child: left),
-        SizedBox(width: cs(cs.isCompact ? 32 : 56)),
-        Expanded(flex: 35, child: right),
+        SizedBox(width: gap),
+        const SizedBox(width: 1.5, child: ColoredBox(color: CsColors.lineSubtle)),
+        SizedBox(width: gap),
+        Expanded(flex: 37, child: right),
+      ],
+    );
+    if (title == null) return body;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CsTopBar(title: title, showBack: onBack != null, onBack: onBack, trailing: [if (meta != null) CsMeta(meta!)]),
+        SizedBox(height: cs(12)),
+        Expanded(child: body),
+      ],
+    );
+  }
+}
+
+/// A big score with the player's ship beside it, engine lit.
+class ScoreWithShip extends StatelessWidget {
+  const ScoreWithShip({super.key, required this.score});
+  final Widget score;
+
+  @override
+  Widget build(BuildContext context) {
+    final dot = context.cs(3.6);
+    return Row(
+      children: [
+        Expanded(
+          child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: score),
+        ),
+        SizedBox(width: context.cs(16)),
+        ExcludeSemantics(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CsPixelArt('assets/game/player/player_exhaust_sheet.png', dot: dot, frames: 3),
+              CsPixelArt(CsPixelArt.ship, dot: dot),
+            ],
+          ),
+        ),
+        SizedBox(width: context.cs(8)),
       ],
     );
   }
@@ -100,10 +143,7 @@ class OverlayActions extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) SizedBox(width: gap),
-            children[i],
-          ],
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) SizedBox(width: gap), children[i]],
         ],
       ),
     );
@@ -203,17 +243,16 @@ class _ScrollEdgeFadeState extends State<ScrollEdgeFade> {
   }
 }
 
-/// The debrief's 4×2 stat grid, laid out exactly like [CsStatGrid] (top
-/// hairline, a hairline under each row) but with each cell passed through
-/// [cell] so the overlays can stagger the tiles in on their beat sheet.
+/// The debrief's stat grid: a dim label over a bold value, no lines. Each
+/// cell passes through [cell] so the overlays can stagger the tiles in.
 class RunStatGrid extends StatelessWidget {
   const RunStatGrid({
     super.key,
     required this.stats,
     this.columns = 4,
     this.valueSize = 20,
-    this.labelSize = 9,
-    this.cellPadding = 10,
+    this.labelSize = 10,
+    this.cellPadding = 6,
     this.cell,
   });
 
@@ -233,52 +272,50 @@ class RunStatGrid extends StatelessWidget {
     final rows = <Widget>[];
     for (var i = 0; i < stats.length; i += columns) {
       final slice = stats.sublist(i, math.min(i + columns, stats.length));
-      rows.add(DecoratedBox(
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
-        child: Padding(
+      rows.add(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: cs(cellPadding)),
-          child: Row(children: [
-            for (var j = 0; j < columns; j++)
-              Expanded(
-                child: j < slice.length
-                    ? _wrap(
-                        i + j,
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.only(right: cs(10)),
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.centerLeft,
-                                child: Text(
-                                  slice[j].value,
-                                  maxLines: 1,
-                                  style: t.number(valueSize, em: -0.01, height: 1.05, color: slice[j].color),
+          child: Row(
+            children: [
+              for (var j = 0; j < columns; j++)
+                Expanded(
+                  child: j < slice.length
+                      ? _wrap(
+                          i + j,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                slice[j].label.toUpperCase(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.mono(labelSize, color: CsColors.ink60),
+                              ),
+                              SizedBox(height: cs(3)),
+                              Padding(
+                                padding: EdgeInsets.only(right: cs(10)),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    slice[j].value,
+                                    maxLines: 1,
+                                    style: t.number(valueSize, em: -0.01, height: 1.05, color: slice[j].color),
+                                  ),
                                 ),
                               ),
-                            ),
-                            SizedBox(height: cs(4)),
-                            Text(
-                              slice[j].label.toUpperCase(),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.mono(labelSize, color: CsColors.ink45),
-                            ),
-                          ],
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-          ]),
+                            ],
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
         ),
-      ));
+      );
     }
-    return DecoratedBox(
-      decoration: const BoxDecoration(border: Border(top: BorderSide(color: CsColors.hairline))),
-      child: Column(mainAxisSize: MainAxisSize.min, children: rows),
-    );
+    return Column(mainAxisSize: MainAxisSize.min, children: rows);
   }
 
   Widget _wrap(int index, Widget tile) => cell?.call(index, tile) ?? tile;

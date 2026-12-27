@@ -182,8 +182,6 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
         ),
     ];
 
-    final scoreStyle = t.display(36, em: -0.03, height: 1);
-
     final left = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -194,61 +192,24 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
                 beats: b,
                 name: 'header',
                 rise: -12,
-                child: CsLabel('Level $lv clear · ${widget.runLabel ?? game.mode.name}', color: CsColors.mint),
+                child: _PoppingStars(beats: b, earned: _earned, size: 28),
               ),
-              SizedBox(height: cs(8)),
-              // Title case like every other headline; scales down rather
-              // than truncating long names ("Shattered Light").
-              BeatFade(
-                beats: b,
-                name: 'title',
-                rise: -14,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    titleCaseName(CampaignCatalog.levelNameFor(level)),
-                    maxLines: 1,
-                    style: t.display(52, em: -0.04, height: 1),
-                  ),
-                ),
-              ),
-              SizedBox(height: cs(14)),
+              SizedBox(height: cs(6)),
               BeatFade(
                 beats: b,
                 name: 'scoreRow',
                 rise: 0,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _PoppingStars(beats: b, earned: _earned, size: 30),
-                    SizedBox(width: cs(18)),
-                    Flexible(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            BeatGate(
-                              beats: b,
-                              name: 'score',
-                              builder: (_, reached, settled) => CsOdometer(
-                                value: reached ? lvl.score : 0,
-                                style: scoreStyle,
-                                reduceMotion: settled ? true : null,
-                                semanticsLabel: '${lvl.score} points',
-                              ),
-                            ),
-                            SizedBox(width: cs(8)),
-                            Text('PTS', style: t.mono(11, color: CsColors.ink55)),
-                          ],
-                        ),
-                      ),
+                child: ScoreWithShip(
+                  score: BeatGate(
+                    beats: b,
+                    name: 'score',
+                    builder: (_, reached, settled) => CsOdometer(
+                      value: reached ? lvl.score : 0,
+                      style: t.scoreGiant,
+                      reduceMotion: settled ? true : null,
+                      semanticsLabel: '${lvl.score} points',
                     ),
-                  ],
+                  ),
                 ),
               ),
               if (badges.isNotEmpty) ...[
@@ -261,7 +222,7 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
                   ],
                 ),
               ],
-              SizedBox(height: cs(18)),
+              SizedBox(height: cs(12)),
               BeatFade(beats: b, name: 'runLabel', child: const CsLabel('Run so far')),
               SizedBox(height: cs(8)),
               RunStatGrid(
@@ -270,7 +231,7 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
                   CsStat('${run.levelsCleared}', 'Cleared'),
                   CsStat('${run.enemiesKilled}', 'Kills'),
                   CsStat('${run.bossesKilled}', 'Bosses'),
-                  CsStat('×${run.maxCombo}', 'Max combo'),
+                  CsStat('×${run.maxCombo}', 'Max chain'),
                   CsStat('${run.grazeCount}', 'Grazes'),
                   CsStat('${run.missilesFired}', 'Missiles'),
                   CsStat(formatRunTime(run.durationSeconds), 'Run time'),
@@ -322,7 +283,7 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
               slideX: 12,
               child: _Objective(earned: earned, text: text),
             ),
-          SizedBox(height: cs(20)),
+          SizedBox(height: cs(8)),
           BeatFade(
             beats: b,
             name: 'bests',
@@ -353,7 +314,7 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
             ),
           ),
           if (hasNext) ...[
-            SizedBox(height: cs(20)),
+            SizedBox(height: cs(8)),
             BeatFade(
               beats: b,
               name: 'next',
@@ -382,7 +343,12 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
       child: GameplayOverlayFrame(
         scrim: LevelCompleteOverlay._scrim,
         washes: const [LevelCompleteOverlay._wash],
-        child: OverlaySplit(left: left, right: right),
+        child: OverlaySplit(
+          title: 'Level $lv clear',
+          meta: '${widget.runLabel ?? game.mode.name}  /  ${CampaignCatalog.levelNameFor(level)}',
+          left: left,
+          right: right,
+        ),
       ),
     );
   }
@@ -440,23 +406,30 @@ class _Objective extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     return Container(
-      padding: EdgeInsets.symmetric(vertical: cs(10)),
-      decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
+      margin: EdgeInsets.only(bottom: cs(7)),
+      padding: EdgeInsets.symmetric(horizontal: cs(12), vertical: cs(7)),
+      decoration: ShapeDecoration(
+        color: earned ? CsColors.raised : Colors.transparent,
+        shape: const CsBox(side: BorderSide(color: CsColors.lineSubtle, width: 1.3)),
+      ),
       child: Row(
         children: [
-          Icon(
-            earned ? Symbols.check_circle_rounded : Symbols.radio_button_unchecked_rounded,
-            size: cs(18),
-            color: earned ? CsColors.mint : CsColors.ink30,
-          ),
-          SizedBox(width: cs(12)),
           Expanded(
             child: Text(
               text,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: cs.type.body.copyWith(color: earned ? CsColors.ink : CsColors.ink55),
+              style: cs.type.body.copyWith(
+                color: earned ? CsColors.ink : CsColors.ink60,
+                fontWeight: FontWeight.w600,
+              ),
             ),
+          ),
+          SizedBox(width: cs(10)),
+          Icon(
+            earned ? Symbols.check_rounded : Symbols.close_rounded,
+            size: cs(18),
+            color: earned ? CsColors.ink : CsColors.ink30,
           ),
         ],
       ),
@@ -478,7 +451,7 @@ class _BestLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     return Container(
-      padding: EdgeInsets.symmetric(vertical: cs(10)),
+      padding: EdgeInsets.symmetric(vertical: cs(5)),
       decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: CsColors.hairline))),
       child: Row(
         children: [

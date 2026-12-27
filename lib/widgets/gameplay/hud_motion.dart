@@ -183,12 +183,7 @@ class _HudEffectChipsState extends State<HudEffectChips> {
 /// out (exit curve) when [leaving] flips, then reports [onGone]. Fades go
 /// through FadeTransition so the chip is never an `Opacity` rebuilt per frame.
 class _EffectChipSlot extends StatefulWidget {
-  const _EffectChipSlot({
-    super.key,
-    required this.effect,
-    required this.leaving,
-    required this.onGone,
-  });
+  const _EffectChipSlot({super.key, required this.effect, required this.leaving, required this.onGone});
 
   final ActiveEffectHud effect;
   final bool leaving;
@@ -198,10 +193,8 @@ class _EffectChipSlot extends StatefulWidget {
   State<_EffectChipSlot> createState() => _EffectChipSlotState();
 }
 
-class _EffectChipSlotState extends State<_EffectChipSlot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _fade =
-      AnimationController(vsync: this, duration: CsMotion.fast);
+class _EffectChipSlotState extends State<_EffectChipSlot> with SingleTickerProviderStateMixin {
+  late final AnimationController _fade = AnimationController(vsync: this, duration: CsMotion.fast);
   bool _started = false;
 
   bool get _reduce => CsReduceMotion.of(context, listen: false);
@@ -243,12 +236,7 @@ class _EffectChipSlotState extends State<_EffectChipSlot>
   Widget build(BuildContext context) {
     return FadeTransition(
       opacity: _fade,
-      child: CsPop(
-        trigger: 0,
-        playOnMount: true,
-        peak: 1.12,
-        child: _EffectChip(effect: widget.effect),
-      ),
+      child: CsPop(trigger: 0, playOnMount: true, peak: 1.12, child: _EffectChip(effect: widget.effect)),
     );
   }
 }
@@ -316,12 +304,7 @@ class _HudLifePipsState extends State<HudLifePips> {
               children: [
                 for (var i = 0; i < total; i++) ...[
                   if (i > 0) SizedBox(width: cs(5)),
-                  _ShipSlot(
-                    key: ValueKey(i),
-                    lit: i < _shown,
-                    size: Size(w, h),
-                    popIn: popIn,
-                  ),
+                  _ShipSlot(key: ValueKey(i), lit: i < _shown, size: Size(w, h), popIn: popIn),
                 ],
               ],
             ),
@@ -344,12 +327,7 @@ enum _ShipMotion { idle, losing, gaining }
 /// over the hollow outline. Gained: the filled ship pops in on `springPop`.
 /// Reduce motion: the slot just switches.
 class _ShipSlot extends StatefulWidget {
-  const _ShipSlot({
-    super.key,
-    required this.lit,
-    required this.size,
-    required this.popIn,
-  });
+  const _ShipSlot({super.key, required this.lit, required this.size, required this.popIn});
 
   final bool lit;
   final Size size;
@@ -362,8 +340,7 @@ class _ShipSlot extends StatefulWidget {
   State<_ShipSlot> createState() => _ShipSlotState();
 }
 
-class _ShipSlotState extends State<_ShipSlot>
-    with SingleTickerProviderStateMixin {
+class _ShipSlotState extends State<_ShipSlot> with SingleTickerProviderStateMixin {
   static const Color _lost = CsColors.lineSubtle; // 38% ink, hollow
 
   late final AnimationController _c = AnimationController(vsync: this)
@@ -373,19 +350,11 @@ class _ShipSlotState extends State<_ShipSlot>
       }
     });
 
-  late final Animation<double> _gain =
-      CurvedAnimation(parent: _c, curve: CsMotion.springPop);
+  late final Animation<double> _gain = CurvedAnimation(parent: _c, curve: CsMotion.springPop);
 
   late final Animation<double> _loss = TweenSequence<double>([
-    TweenSequenceItem(
-      tween: Tween(begin: 1.0, end: 1.3)
-          .chain(CurveTween(curve: CsMotion.easeOutSoft)),
-      weight: 30,
-    ),
-    TweenSequenceItem(
-      tween: Tween(begin: 1.3, end: 0.0).chain(CurveTween(curve: CsMotion.exit)),
-      weight: 70,
-    ),
+    TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.3).chain(CurveTween(curve: CsMotion.easeOutSoft)), weight: 30),
+    TweenSequenceItem(tween: Tween(begin: 1.3, end: 0.0).chain(CurveTween(curve: CsMotion.exit)), weight: 70),
   ]).animate(_c);
 
   _ShipMotion _motion = _ShipMotion.idle;
@@ -427,11 +396,9 @@ class _ShipSlotState extends State<_ShipSlot>
   }
 
   Widget _ship(Color color, {required bool filled}) => SizedBox.fromSize(
-        size: widget.size,
-        child: FittedBox(
-          child: CsPixelArt(CsPixelArt.ship, dot: 2, gap: 0, tint: color),
-        ),
-      );
+    size: widget.size,
+    child: FittedBox(child: CsPixelArt(CsPixelArt.ship, dot: 2, gap: 0, tint: color)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -468,24 +435,14 @@ class _ShipDownTag extends StatefulWidget {
   State<_ShipDownTag> createState() => _ShipDownTagState();
 }
 
-class _ShipDownTagState extends State<_ShipDownTag>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  )..forward();
+class _ShipDownTagState extends State<_ShipDownTag> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))
+    ..forward();
 
   late final Animation<double> _fade = TweenSequence<double>([
-    TweenSequenceItem(
-      tween: Tween(begin: 0.0, end: 1.0)
-          .chain(CurveTween(curve: CsMotion.easeOutSoft)),
-      weight: 17,
-    ),
+    TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0).chain(CurveTween(curve: CsMotion.easeOutSoft)), weight: 17),
     TweenSequenceItem(tween: ConstantTween(1.0), weight: 58),
-    TweenSequenceItem(
-      tween: Tween(begin: 1.0, end: 0.0).chain(CurveTween(curve: CsMotion.exit)),
-      weight: 25,
-    ),
+    TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0).chain(CurveTween(curve: CsMotion.exit)), weight: 25),
   ]).animate(_c);
 
   late final Animation<double> _drop = CurvedAnimation(
@@ -502,11 +459,7 @@ class _ShipDownTagState extends State<_ShipDownTag>
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    final text = Text(
-      'SHIP DOWN',
-      maxLines: 1,
-      style: cs.type.mono(10, em: 0.16, color: CsColors.pink),
-    );
+    final text = Text('SHIP DOWN', maxLines: 1, style: cs.type.mono(10, em: 0.16, color: CsColors.pink));
     if (CsReduceMotion.of(context)) {
       return FadeTransition(opacity: _fade, child: text);
     }
@@ -515,16 +468,11 @@ class _ShipDownTagState extends State<_ShipDownTag>
       child: AnimatedBuilder(
         animation: _drop,
         child: text,
-        builder: (_, child) => Transform.translate(
-          offset: Offset(0, (1 - _drop.value) * -6),
-          child: child,
-        ),
+        builder: (_, child) => Transform.translate(offset: Offset(0, (1 - _drop.value) * -6), child: child),
       ),
     );
   }
 }
-
-
 
 /// Kill-chain readout: prism "×2" (ink at ×1) + mono "CHAIN 12". Appears
 /// from a 2-chain on. The count pops on every link, the whole readout pops
@@ -539,10 +487,8 @@ class HudChainReadout extends StatefulWidget {
   State<HudChainReadout> createState() => _HudChainReadoutState();
 }
 
-class _HudChainReadoutState extends State<HudChainReadout>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _fade =
-      AnimationController(vsync: this, duration: CsMotion.fast);
+class _HudChainReadoutState extends State<HudChainReadout> with SingleTickerProviderStateMixin {
+  late final AnimationController _fade = AnimationController(vsync: this, duration: CsMotion.fast);
   late int _chain;
   late int _mult;
 
@@ -613,26 +559,43 @@ class _HudChainReadoutState extends State<HudChainReadout>
             trigger: _mult,
             peak: 1.08 + tier * 0.02,
             alignment: Alignment.centerLeft,
-            child: Row(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                color: LcdColor(LcdToken.glow, .92),
+                borderRadius: BorderRadius.all(Radius.circular(4)),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: cs(10), vertical: cs(5)),
+                child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (_mult >= 2)
-                  CsPrismText('×$_mult', style: multStyle)
-                else
-                  Text('×$_mult', style: multStyle),
-                SizedBox(width: cs(10)),
-                CsPop(
-                  trigger: _chain,
-                  peak: 1.08,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    'CHAIN $_chain',
-                    style: t.mono(12, em: 0.1, color: CsColors.ink),
-                  ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    if (_mult >= 2) CsPrismText('×$_mult', style: multStyle) else Text('×$_mult', style: multStyle),
+                    SizedBox(width: cs(10)),
+                    CsPop(
+                      trigger: _chain,
+                      peak: 1.08,
+                      alignment: Alignment.centerLeft,
+                      child: Text('CHAIN $_chain', style: t.mono(12, em: 0.1, color: CsColors.ink)),
+                    ),
+                  ],
+                ),
+                SizedBox(height: cs(4)),
+                // Links left to the next multiplier.
+                CsProgressLine(
+                  value: ComboGrazeController.tierProgress(_chain),
+                  width: cs(108),
+                  height: cs(8),
+                  duration: CsMotion.fast,
                 ),
               ],
+            ),
+              ),
             ),
           ),
         ),
@@ -658,7 +621,7 @@ class _EffectChip extends StatelessWidget {
   };
 
   static const ShapeDecoration _chip = ShapeDecoration(
-    color: CsColors.scrim,
+    color: LcdColor(LcdToken.glow, .92),
     shape: CsBox(side: BorderSide(color: CsColors.hairline)),
   );
 
@@ -672,11 +635,7 @@ class _EffectChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            _icons[effect.id] ?? Symbols.star_rounded,
-            size: cs(13),
-            color: CsColors.ink,
-          ),
+          Icon(_icons[effect.id] ?? Symbols.star_rounded, size: cs(13), color: CsColors.ink),
           SizedBox(width: cs(6)),
           SizedBox(
             width: barW,
@@ -688,9 +647,7 @@ class _EffectChip extends StatelessWidget {
                 child: SizedBox(
                   width: barW * effect.remaining01.clamp(0.0, 1.0),
                   height: 2,
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(gradient: CsGradients.progress),
-                  ),
+                  child: const DecoratedBox(decoration: BoxDecoration(gradient: CsGradients.progress)),
                 ),
               ),
             ),
@@ -723,6 +680,5 @@ class _HudPopOnRiseState extends State<HudPopOnRise> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      CsPop(trigger: _pops, peak: 1.12, child: widget.child);
+  Widget build(BuildContext context) => CsPop(trigger: _pops, peak: 1.12, child: widget.child);
 }

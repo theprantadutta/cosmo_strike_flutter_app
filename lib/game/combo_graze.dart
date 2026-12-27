@@ -50,6 +50,15 @@ class ComboGrazeController {
     return 1;
   }
 
+  /// How far [chain] is on the way to the next multiplier (1 at the top one).
+  static double tierProgress(int chain) {
+    const steps = [0, 5, 10, 20];
+    for (var i = 1; i < steps.length; i++) {
+      if (chain < steps[i]) return (chain - steps[i - 1]) / (steps[i] - steps[i - 1]);
+    }
+    return 1;
+  }
+
   /// Registers a kill. Returns true when the multiplier tier just rose
   /// (callers celebrate with a popup + sfx).
   bool onKill() {

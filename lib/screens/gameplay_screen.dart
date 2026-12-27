@@ -43,6 +43,7 @@ import '../services/weekly_quest_service.dart';
 import '../services/hangar_service.dart';
 import '../services/notification_service.dart';
 import '../services/walkthrough_service.dart';
+import '../theme/lcd_palette.dart';
 import '../ui/cs.dart';
 import '../ui/design/immersive.dart';
 import '../widgets/game_dpad.dart';
@@ -1280,7 +1281,7 @@ class _GameplayScreenState extends State<GameplayScreen>
                         builder: (_, t, _) {
                           if (t <= 0.01) return const SizedBox.shrink();
                           return ColoredBox(
-                            color: Color.fromRGBO(255, 255, 255, t),
+                            color: LcdPalette.current.glow.withValues(alpha: t),
                             child: const SizedBox.expand(),
                           );
                         },
@@ -1572,7 +1573,7 @@ class _Hud extends StatelessWidget {
         // the enemy lane over incoming sprites (it did at the right edge).
         Positioned(
           left: inset,
-          top: cs(20),
+          top: cs(12),
           child: IgnorePointer(
             child: ValueListenableBuilder<bool>(
               valueListenable: game.shipUnderScoreNotifier,
@@ -1585,9 +1586,11 @@ class _Hud extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _HudPlate(child: _ScoreBlock(game: game)),
-                  SizedBox(height: cs(6)),
+                  _ScoreBlock(game: game),
+                  SizedBox(height: cs(8)),
                   HudChainReadout(game: game),
+                  SizedBox(height: cs(4)),
+                  RepaintBoundary(child: HudEffectChips(game: game)),
                 ],
               ),
             ),
@@ -1595,7 +1598,7 @@ class _Hud extends StatelessWidget {
         ),
         Positioned(
           right: inset,
-          top: cs(18),
+          top: cs(12),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1642,8 +1645,8 @@ class _HudPlate extends StatelessWidget {
   }
 }
 
-/// Score + level/wave/kills meta (+ Time Attack clock) over the 200×2 hull
-/// energy bar, then the active timed-effect chips.
+/// The top row: score, hull blocks, then level / wave, kills and the Time
+/// Attack clock, each on its own plate.
 class _ScoreBlock extends StatelessWidget {
   const _ScoreBlock({required this.game});
   final CosmoStrikeGame game;
@@ -1655,82 +1658,72 @@ class _ScoreBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    final t = cs.type;
-    final meta = t.mono(11, em: 0.12, color: CsColors.ink60, height: 1.2);
-    return Column(
+    final meta = cs.type.mono(13, em: 0.08, color: CsColors.ink, height: 1.2, weight: FontWeight.w700);
+    final h = cs(44);
+    Widget plate(Widget child) => SizedBox(
+          height: h,
+          child: _HudPlate(child: Center(widthFactor: 1, child: child)),
+        );
+    return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
+        plate(RepaintBoundary(child: HudScore(game: game))),
+        SizedBox(width: cs(10)),
+        // Hull energy: ten blocks, in the alert ink when low.
+        plate(Row(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            RepaintBoundary(child: HudScore(game: game)),
-            SizedBox(width: cs(18)),
-            Padding(
-              padding: EdgeInsets.only(bottom: cs(3)),
-              child: RepaintBoundary(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ListenableBuilder(
-                      listenable: Listenable.merge([
-                        game.levelNotifier,
-                        game.waveNotifier,
-                      ]),
-                      builder: (_, _) => Text(
-                        'L${_two(game.levelNotifier.value)} / '
-                        'W${_two(game.waveNotifier.value)}',
-                        style: meta,
-                      ),
-                    ),
-                    SizedBox(height: cs(4)),
-                    // Kill tally — many daily directives are kill-based.
-                    ValueListenableBuilder<int>(
-                      valueListenable: game.killsNotifier,
-                      builder: (_, kills, _) =>
-                          Text('KILLS $kills', style: meta),
-                    ),
-                    // Time Attack countdown — hidden in modes without a clock.
-                    ValueListenableBuilder<int>(
-                      valueListenable: game.timeRemainingNotifier,
-                      builder: (_, secs, _) {
-                        if (secs < 0) return const SizedBox.shrink();
-                        final m = secs ~/ 60;
-                        final s = _two(secs % 60);
-                        return Padding(
-                          padding: EdgeInsets.only(top: cs(4)),
-                          child: Text(
-                            'TIME $m:$s',
-                            style: meta.copyWith(
-                              color: secs <= 30 ? CsColors.pink : CsColors.ink,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
+            Text('HULL', style: meta),
+            SizedBox(width: cs(10)),
+            ValueListenableBuilder<double>(
+              valueListenable: game.healthNotifier,
+              builder: (_, hp, _) => CsProgressLine(
+                value: hp,
+                width: cs(120),
+                height: cs(15),
+                // Live feedback: ease briefly, never trail a hit by ~1 s.
+                duration: CsMotion.slow,
+                gradient: hp <= 0.3 ? _lowHull : CsGradients.progress,
               ),
             ),
           ],
-        ),
-        SizedBox(height: cs(10)),
-        // Hull energy — the 200×2 line under the score; turns pink when low.
-        ValueListenableBuilder<double>(
-          valueListenable: game.healthNotifier,
-          builder: (_, hp, _) => CsProgressLine(
-            value: hp,
-            width: cs(200),
-            height: cs(8),
-            // Live feedback: ease briefly, never trail a hit by ~1 s.
-            duration: CsMotion.slow,
-            gradient: hp <= 0.3 ? _lowHull : CsGradients.progress,
+        )),
+        SizedBox(width: cs(10)),
+        plate(RepaintBoundary(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListenableBuilder(
+                listenable: Listenable.merge([game.levelNotifier, game.waveNotifier]),
+                builder: (_, _) => Text(
+                  'L${_two(game.levelNotifier.value)} / W${_two(game.waveNotifier.value)}',
+                  style: meta,
+                ),
+              ),
+              SizedBox(width: cs(14)),
+              // Kill tally: many daily directives are kill-based.
+              ValueListenableBuilder<int>(
+                valueListenable: game.killsNotifier,
+                builder: (_, kills, _) =>
+                    Text('KILLS $kills', style: meta.copyWith(color: CsColors.ink70)),
+              ),
+              // Time Attack countdown, hidden in modes without a clock.
+              ValueListenableBuilder<int>(
+                valueListenable: game.timeRemainingNotifier,
+                builder: (_, secs, _) {
+                  if (secs < 0) return const SizedBox.shrink();
+                  return Padding(
+                    padding: EdgeInsets.only(left: cs(14)),
+                    child: Text(
+                      'TIME ${secs ~/ 60}:${_two(secs % 60)}',
+                      style: meta.copyWith(color: secs <= 30 ? CsColors.pink : CsColors.ink),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
-        ),
-        SizedBox(height: cs(10)),
-        RepaintBoundary(child: HudEffectChips(game: game)),
+        )),
       ],
     );
   }

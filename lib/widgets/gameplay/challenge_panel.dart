@@ -246,9 +246,11 @@ class _ChallengeRow extends StatelessWidget {
         opacity: claimed ? 0.45 : 1,
         duration: CsMotion.base,
         child: Container(
-          padding: EdgeInsets.symmetric(vertical: cs(11)),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: CsColors.hairline)),
+          margin: EdgeInsets.only(top: cs(8)),
+          padding: EdgeInsets.symmetric(horizontal: cs(12), vertical: cs(9)),
+          decoration: const ShapeDecoration(
+            color: CsColors.raised,
+            shape: CsBox(side: BorderSide(color: CsColors.lineSubtle, width: 1.3)),
           ),
           child: Row(
             children: [

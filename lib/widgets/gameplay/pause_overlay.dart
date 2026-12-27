@@ -1,4 +1,5 @@
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
+import 'package:cosmo_strike_flutter_app/utils/number_format.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../game/cosmo_strike_game.dart';
@@ -86,7 +87,8 @@ class _PauseOverlayState extends State<PauseOverlay> {
         partial.levelsCleared * 25 +
         firstClears * 75;
     final level = game.levelNotifier.value.toString().padLeft(2, '0');
-    final meta = '${widget.runLabel ?? game.mode.name} · L$level — ${game.levelNameNotifier.value}';
+    final wave = game.waveNotifier.value.toString().padLeft(2, '0');
+    final meta = '${widget.runLabel ?? game.mode.name}  /  ${game.levelNameNotifier.value}';
 
     final left = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,28 +96,28 @@ class _PauseOverlayState extends State<PauseOverlay> {
         Expanded(
           child: CsFitColumn(
             children: [
-              _up(0, CsLabel(meta)),
+              _up(0, CsLabel('Level $level  /  Wave $wave')),
               SizedBox(height: cs(6)),
-              _up(1, Text('Paused', maxLines: 1, style: t.display(60, em: -0.04, height: 1))),
-              SizedBox(height: cs(18)),
-              _up(2, CsStatGrid(
+              _up(1, ScoreWithShip(score: Text(formatThousands(partial.score), maxLines: 1, style: t.scoreGiant))),
+              SizedBox(height: cs(12)),
+              _up(2, RunStatGrid(
                 columns: 3,
+                valueSize: 24,
                 stats: [
-                  CsStat('${partial.score}', 'Score'),
-                  CsStat('L${partial.stageReached}·W${partial.waveReached}', 'Level · Wave'),
                   CsStat('${partial.enemiesKilled}', 'Kills'),
-                  CsStat('×${partial.maxCombo}', 'Max combo'),
                   CsStat('${partial.grazeCount}', 'Grazes'),
-                  CsStat('$coinsEst', 'Credits (est.)', color: CsColors.gold),
+                  CsStat('×${partial.maxCombo}', 'Max chain'),
+                  CsStat('$coinsEst', 'Credits (est.)'),
+                  CsStat('${game.missileAmmoNotifier.value}', 'Missiles'),
+                  CsStat(formatRunTime(partial.durationSeconds), 'Time'),
                 ],
               )),
-              SizedBox(height: cs(18)),
+              SizedBox(height: cs(10)),
               _up(3, Wrap(
                 spacing: cs(10),
                 runSpacing: cs(10),
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const _QuickToggles(),
                   // Opt-in rewarded perk: watch an ad → +1 life. Only
                   // rendered when an ad is loaded and the daily cap isn't
                   // hit, so it never shows as a dead button (and never for
@@ -144,7 +146,7 @@ class _PauseOverlayState extends State<PauseOverlay> {
               label: 'Restart',
               onPressed: widget.onRestart,
             ),
-            CsButton.text(label: 'Quit', onPressed: widget.onQuit),
+            CsButton.secondary(label: 'Quit', onPressed: widget.onQuit),
           ],
         )),
       ],
@@ -172,12 +174,14 @@ class _PauseOverlayState extends State<PauseOverlay> {
             ),
           ),
         ),
+        SizedBox(height: cs(10)),
+        _up(3, const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: _QuickToggles())),
       ],
     );
 
     return GameplayOverlayFrame(
-      blur: true,
-      child: OverlaySplit(left: left, right: right),
+      scrim: CsColors.bg,
+      child: OverlaySplit(title: 'Paused', meta: meta, onBack: widget.onResume, left: left, right: right),
     );
   }
 }

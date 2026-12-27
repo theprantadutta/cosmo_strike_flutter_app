@@ -24,6 +24,7 @@ class ScorePopup extends PositionComponent
   double _life = 0;
   double _duration = 0.7;
   double _baseScale = 1;
+  static const double _topRow = 64;
   double _riseSpeed = 40;
 
   void show(
@@ -67,6 +68,9 @@ class ScorePopup extends PositionComponent
       return;
     }
     position.y -= _riseSpeed * dt;
+    // Stay clear of the HUD's top row.
+    final top = _topRow + size.y * (1 - anchor.y);
+    if (position.y < top) position.y = top;
   }
 
   @override

@@ -195,64 +195,50 @@ class _GameOverOverlayState extends State<GameOverOverlay> with SingleTickerProv
                 name: 'header',
                 rise: -12,
                 child: CsLabel(
-                  [
-                    victory ? 'Mission complete' : 'Ship lost',
-                    ?widget.runLabel,
-                    'L$lv / W$wv',
-                  ].join(' · '),
+                  'Level $lv  /  Wave $wv',
                   color: accent,
                 ),
               ),
               SizedBox(height: cs(10)),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Flexible(
-                    child: BeatFade(
-                      beats: b,
-                      name: 'scoreRow',
-                      rise: 0,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: BeatGate(
-                          beats: b,
-                          name: 'score',
-                          builder: (_, reached, settled) => CsOdometer(
-                            value: reached ? result.score : 0,
-                            style: t.scoreGiant,
-                            duration: CsMotion.countUp,
-                            reduceMotion: settled ? true : null,
-                            semanticsLabel: '${result.score} points',
-                          ),
-                        ),
-                      ),
+              BeatFade(
+                beats: b,
+                name: 'scoreRow',
+                rise: 0,
+                child: ScoreWithShip(
+                  score: BeatGate(
+                    beats: b,
+                    name: 'score',
+                    builder: (_, reached, settled) => CsOdometer(
+                      value: reached ? result.score : 0,
+                      style: t.scoreGiant,
+                      duration: CsMotion.countUp,
+                      reduceMotion: settled ? true : null,
+                      semanticsLabel: '${result.score} points',
                     ),
                   ),
-                  SizedBox(width: cs(18)),
-                  if (newRecord)
-                    BeatPop(
-                      beats: b,
-                      name: 'record',
-                      from: 0.4,
-                      fade: true,
-                      alignment: Alignment.centerLeft,
-                      child: const CsChip('New record', kind: CsChipKind.gold, icon: Symbols.star_rounded, size: 10),
-                    )
-                  else
-                    BeatFade(
-                      beats: b,
-                      name: 'record',
-                      rise: 0,
-                      child: Text(
-                        'BEST ${formatThousands(previousBest)}',
-                        maxLines: 1,
-                        style: t.mono(12, em: 0.12, color: CsColors.ink55),
-                      ),
-                    ),
-                ],
+                ),
               ),
+              SizedBox(height: cs(6)),
+              if (newRecord)
+                BeatPop(
+                  beats: b,
+                  name: 'record',
+                  from: 0.4,
+                  fade: true,
+                  alignment: Alignment.centerLeft,
+                  child: const CsChip('New record', kind: CsChipKind.gold, icon: Symbols.star_rounded, size: 10),
+                )
+              else
+                BeatFade(
+                  beats: b,
+                  name: 'record',
+                  rise: 0,
+                  child: Text(
+                    'BEST ${formatThousands(previousBest)}',
+                    maxLines: 1,
+                    style: t.mono(12, em: 0.12, color: CsColors.ink60),
+                  ),
+                ),
               // Near miss: "so close" pulls the player straight into Retry.
               if (!newRecord && !victory && previousBest > 0 && result.score >= previousBest * 0.7) ...[
                 SizedBox(height: cs(10)),
@@ -275,7 +261,7 @@ class _GameOverOverlayState extends State<GameOverOverlay> with SingleTickerProv
                 stats: [
                   CsStat('${result.enemiesKilled}', 'Kills'),
                   CsStat('${result.bossesKilled}', 'Bosses'),
-                  CsStat('×${result.maxCombo}', 'Max combo'),
+                  CsStat('×${result.maxCombo}', 'Max chain'),
                   CsStat('${result.grazeCount}', 'Grazes'),
                   CsStat('${result.missilesFired}', 'Missiles'),
                   CsStat(formatRunTime(result.durationSeconds), 'Time'),
@@ -424,7 +410,13 @@ class _GameOverOverlayState extends State<GameOverOverlay> with SingleTickerProv
       child: GameplayOverlayFrame(
         scrim: GameOverOverlay._overScrim,
         washes: [victory ? GameOverOverlay._victoryWash : CsWash.pinkTopLeft],
-        child: OverlaySplit(left: left, right: right),
+        child: OverlaySplit(
+          title: victory ? 'Mission complete' : 'Game over',
+          meta: widget.runLabel,
+          onBack: widget.onExit,
+          left: left,
+          right: right,
+        ),
       ),
     );
   }
