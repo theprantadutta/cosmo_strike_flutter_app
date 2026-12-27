@@ -203,6 +203,26 @@ E['turret'] = rows('''
 SIZE = {}
 for name, r in E.items():
     save(f'enemies/enemy_{name}.png', bitmap(r))
+# The other half of the arcade two-step: row -> new row (mirrored rows follow).
+STEP = {
+    'dart': {0: '......###.', 3: '.##--####.', 4: '########+.'},
+    'wasp': {0: '..........', 1: '...######.'},
+    'drone': {7: '..#.#.#..', 8: '.#.....#.'},
+    'beetle': {0: '.....#...#...', 1: '....#...#....'},
+    'chevron': {0: '....###.', 3: '####....'},
+    'kamikaze': {2: '..######++', 3: 'o##-###++.'},
+    'gunship': {4: '.####--#####+.', 5: '########--###.', 6: '###########o+.'},
+    'crawler': {6: '##.##.##.##..', 7: '.##.##.##.##.'},
+    'saucer': {4: '##o##oo##o##', 6: '..##....##..'},
+}
+for name, new in STEP.items():
+    r = list(E[name])
+    for y, row in new.items():
+        twin = len(r) - 1 - y
+        if r[twin] == r[y]:
+            r[twin] = row
+        r[y] = row
+    save(f'enemies/enemy_{name}_b.png', bitmap(r))
 mine_a = bitmap(mirror(rows('''
 ....#....
 .#.###.#.

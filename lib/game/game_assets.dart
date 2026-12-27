@@ -38,6 +38,24 @@ abstract final class GameAssets {
   static const String enemySaucer = 'enemies/enemy_saucer.png';
   static const String enemyTurret = 'enemies/enemy_turret.png';
 
+  /// The second drawing of an enemy, for the arcade two-step (null = none).
+  static String? enemyStep(String asset) {
+    final step = asset.replaceFirst('.png', '_b.png');
+    return _enemySteps.contains(step) ? step : null;
+  }
+
+  static const List<String> _enemySteps = [
+    'enemies/enemy_dart_b.png',
+    'enemies/enemy_wasp_b.png',
+    'enemies/enemy_drone_b.png',
+    'enemies/enemy_beetle_b.png',
+    'enemies/enemy_chevron_b.png',
+    'enemies/enemy_kamikaze_b.png',
+    'enemies/enemy_gunship_b.png',
+    'enemies/enemy_crawler_b.png',
+    'enemies/enemy_saucer_b.png',
+  ];
+
   // ---- bosses ----
   static const String bossScout = 'bosses/boss_scout.png';
   static const String bossDreadnought = 'bosses/boss_dreadnought.png';
@@ -140,6 +158,7 @@ abstract final class GameAssets {
     enemyCrawler,
     enemySaucer,
     enemyTurret,
+    ..._enemySteps,
     bossScout,
     bossDreadnought,
     bossHiveQueen,

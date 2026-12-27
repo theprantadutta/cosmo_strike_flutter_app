@@ -244,7 +244,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
         );
       }
       return CsEmptyState(
-        icon: Symbols.group_rounded,
+        art: const CsSquad(),
         title: 'No wingmates yet',
         message: 'Recruit pilots to fly with your squadron.',
         action: CsButton.primary(

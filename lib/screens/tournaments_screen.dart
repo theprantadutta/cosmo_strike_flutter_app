@@ -135,6 +135,8 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
         live.length == 1 ? 'CUP LIVE' : 'CUPS LIVE',
         style: t.mono(12, em: 0.06, color: CsColors.ink60),
       ),
+      SizedBox(height: cs(16)),
+      const CsEmblem(CsEmblemKind.trophy),
       if (next != null) ...[
         SizedBox(height: cs(22)),
         CsLabel(next.status == TournamentStatus.upcoming ? 'Next Cup opens in' : 'Next Cup closes in'),

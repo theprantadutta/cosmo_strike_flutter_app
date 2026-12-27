@@ -279,6 +279,8 @@ class ChallengeSummary extends StatelessWidget {
           ],
         ),
         if (note != null) ...[SizedBox(height: cs(16)), note!],
+        SizedBox(height: cs(20)),
+        const CsEmblem(CsEmblemKind.shield),
         if (action != null) ...[
           SizedBox(height: cs(24)),
           SizedBox(width: double.infinity, child: action!),

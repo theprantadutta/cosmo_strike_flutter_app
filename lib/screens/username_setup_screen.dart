@@ -182,7 +182,7 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
         left: CsFitColumn(
           alignment: Alignment.centerLeft,
           children: [
-            const CsLogoMark(size: 40),
+            const CsVoyage(),
             SizedBox(height: cs(22)),
             const CsLabel('Call sign'),
             SizedBox(height: cs(10)),

@@ -149,7 +149,13 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CsHeadline(const ['All ', 'Access'], prismIndex: 1, maxLines: 1, style: t.display(34, em: -0.03, height: 1)),
+              Row(children: [
+                const CsEmblem(CsEmblemKind.trophy, size: 44),
+                SizedBox(width: cs(14)),
+                Flexible(
+                  child: CsHeadline(const ['All ', 'Access'], prismIndex: 1, maxLines: 1, style: t.display(34, em: -0.03, height: 1)),
+                ),
+              ]),
               SizedBox(height: cs(8)),
               Text(strikeCommandTagline, style: t.mono(11, em: 0.06, color: CsColors.ink55, height: 1.4)),
               SizedBox(height: cs(16)),

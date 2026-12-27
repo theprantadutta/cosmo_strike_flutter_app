@@ -437,6 +437,7 @@ class CsEmptyState extends StatelessWidget {
     required this.title,
     this.message,
     this.icon = Symbols.radar_rounded,
+    this.art,
     this.action,
     this.iconColor = CsColors.ink45,
     this.compact = false,
@@ -449,6 +450,7 @@ class CsEmptyState extends StatelessWidget {
     this.action,
     this.compact = false,
   })  : icon = Symbols.error_rounded,
+        art = null,
         iconColor = CsColors.pink;
 
   const CsEmptyState.offline({
@@ -458,11 +460,15 @@ class CsEmptyState extends StatelessWidget {
     this.action,
     this.compact = false,
   })  : icon = Symbols.cloud_off_rounded,
+        art = null,
         iconColor = CsColors.ink45;
 
   final String title;
   final String? message;
   final IconData icon;
+
+  /// A pixel picture instead of [icon].
+  final Widget? art;
   final Widget? action;
   final Color iconColor;
   final bool compact;
@@ -476,7 +482,7 @@ class CsEmptyState extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: cs(380)),
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: cs(compact ? 26 : 34), color: iconColor),
+            art ?? Icon(icon, size: cs(compact ? 26 : 34), color: iconColor),
             SizedBox(height: cs(12)),
             Text(title, textAlign: TextAlign.center, style: t.display(compact ? 18 : 22, em: -0.02)),
             if (message != null) ...[

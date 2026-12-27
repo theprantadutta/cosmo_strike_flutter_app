@@ -329,6 +329,10 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   bool _reviveUsed = false;
   double _elapsed = 0;
 
+  /// Flips a few times a second: every enemy changes pose on the same beat,
+  /// like the old arcade marchers.
+  bool get onBeat => (_elapsed * 3).floor().isOdd;
+
   // Per-level tracking for LevelRunResult.
   int _levelStartScore = 0;
   double _levelClock = 0;

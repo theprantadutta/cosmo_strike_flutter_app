@@ -246,7 +246,8 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       ),
       SizedBox(height: cs(22)),
       rankBlock,
-      SizedBox(height: cs(22)),
+      if (index >= 0) ...[SizedBox(height: cs(18)), const CsEmblem(CsEmblemKind.star)],
+      SizedBox(height: cs(18)),
       Text(caption, style: t.display(12, weight: FontWeight.w400, em: 0, height: 1.4, color: CsColors.ink45)),
       const Spacer(),
     ];

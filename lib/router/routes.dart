@@ -16,6 +16,7 @@ abstract class AppRoutes {
   static const String gameOver = '/game-over';
 
   // Profile & Stats
+  static const String menu = '/menu';
   static const String profile = '/profile';
   static const String settings = '/settings';
   static const String statistics = '/statistics';

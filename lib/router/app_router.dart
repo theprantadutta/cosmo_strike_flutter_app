@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cosmo_strike_flutter_app/screens/menu_screen.dart';
 import 'package:cosmo_strike_flutter_app/theme/cosmo_theme.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs/cs_motion.dart' show CsReduceMotion;
 import 'package:cosmo_strike_flutter_app/models/game_replay.dart';
@@ -174,6 +175,11 @@ GoRouter createAppRouter({List<NavigatorObserver>? observers}) => GoRouter(
     // overlay and routes home, so the ship GameOverScreen is no longer used.
 
     // Profile & Stats
+    GoRoute(
+      path: AppRoutes.menu,
+      name: 'menu',
+      pageBuilder: (context, state) => _zoomPage(state, const MenuScreen()),
+    ),
     GoRoute(
       path: AppRoutes.profile,
       name: 'profile',

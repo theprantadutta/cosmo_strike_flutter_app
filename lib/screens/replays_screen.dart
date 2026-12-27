@@ -149,6 +149,8 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
           style: t.label,
         ),
         SizedBox(height: cs(18)),
+        CsFlight(dot: cs(3.4)),
+        SizedBox(height: cs(14)),
         Text('Tap a run to review it frame by frame.', style: t.body),
       ],
     );

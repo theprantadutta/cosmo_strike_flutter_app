@@ -62,6 +62,14 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Same key as release, so `flutter run` updates the app on a test
+            // device in place. Another key means uninstalling, which would
+            // wipe the pilot's progress.
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
         release {
             // Upload-key signing when key.properties is present (release /
             // Play builds); falls back to debug keys on machines without

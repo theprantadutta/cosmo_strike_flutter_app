@@ -56,7 +56,7 @@ class _PrivacyConsentScreenState extends State<PrivacyConsentScreen> {
     final left = CsFitColumn(
       alignment: Alignment.centerLeft,
       children: [
-        const CsLogoMark(size: 40),
+        const CsVoyage(),
         SizedBox(height: cs(26)),
         CsLabel('Privacy · v${PrivacyPolicy.currentPrivacyPolicyVersion}'),
         SizedBox(height: cs(10)),

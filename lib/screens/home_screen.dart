@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import '../debug/demo_mode.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cosmo_strike_flutter_app/screens/flight_controls_screen.dart';
+import 'package:cosmo_strike_flutter_app/services/audio_service.dart';
 import 'package:cosmo_strike_flutter_app/services/control_settings_service.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/auth/auth_cubit.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/coins/coins_cubit.dart';
@@ -28,7 +28,6 @@ import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dar
 import 'package:cosmo_strike_flutter_app/providers/daily_challenges_provider.dart';
 import 'package:cosmo_strike_flutter_app/services/notification_service.dart';
 import 'package:cosmo_strike_flutter_app/services/daily_run_service.dart';
-import 'package:cosmo_strike_flutter_app/services/share_service.dart';
 import 'package:cosmo_strike_flutter_app/services/storage_service.dart';
 import 'package:cosmo_strike_flutter_app/services/walkthrough_service.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
@@ -40,13 +39,11 @@ import 'package:cosmo_strike_flutter_app/utils/logger.dart';
 import 'package:cosmo_strike_flutter_app/models/ship_coins.dart';
 import 'package:cosmo_strike_flutter_app/services/ads/ad_service.dart';
 import 'package:cosmo_strike_flutter_app/widgets/ads/rewarded_action_button.dart';
-import 'package:cosmo_strike_flutter_app/widgets/credits_dialog.dart';
 import 'package:cosmo_strike_flutter_app/widgets/daily_bonus_popup.dart';
 import 'package:cosmo_strike_flutter_app/widgets/home_nav_bar.dart';
 import 'package:cosmo_strike_flutter_app/widgets/reward_toast.dart';
 import 'package:cosmo_strike_flutter_app/widgets/walkthrough/home_walkthrough.dart';
 import 'package:cosmo_strike_flutter_app/widgets/walkthrough/walkthrough_overlay.dart';
-import 'package:talker_flutter/talker_flutter.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -63,6 +60,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
   @override
   void initState() {
     super.initState();
+    if (!DemoMode.enabled) AudioService().playPowerOn();
     // Short settle so Home finishes its first layout before anything pops.
     Future.delayed(const Duration(milliseconds: 800), () {
       if (mounted) _runPromptQueue();
@@ -564,17 +562,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                     ),
                   ),
                   SizedBox(width: cs(14)),
-                  _HomeMoreMenu(
-                    onShare: () => ShareService().shareApp(),
-                    onAbout: () => showCreditsDialog(context, context.read<ThemeCubit>().state.currentTheme),
-                    onHelp: () => context.push(AppRoutes.instructions),
-                    onDebugLogs: kDebugMode
-                        ? () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => TalkerScreen(talker: AppLogger.instance),
-                              ),
-                            )
-                        : null,
+                  CsIconButton(
+                    icon: Symbols.more_horiz_rounded,
+                    size: 38,
+                    tooltip: 'Menu',
+                    onPressed: () => context.push(AppRoutes.menu),
                   ),
                   CsIconButton(
                     key: HomeWalkthrough.settingsKey,
@@ -1052,61 +1044,6 @@ class _ShotsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ShotsPainter old) => old.step != step || old.dot != dot;
-}
-
-class _HomeMoreMenu extends StatelessWidget {
-  const _HomeMoreMenu({required this.onShare, required this.onAbout, required this.onHelp, this.onDebugLogs});
-  final VoidCallback onShare;
-  final VoidCallback onAbout;
-  final VoidCallback onHelp;
-
-  /// Debug builds only: opens the Talker log viewer.
-  final VoidCallback? onDebugLogs;
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<int>(
-      tooltip: 'More',
-      padding: EdgeInsets.zero,
-      offset: const Offset(0, 44),
-      onSelected: (v) => switch (v) {
-        0 => onHelp(),
-        1 => onShare(),
-        3 => onDebugLogs?.call(),
-        _ => onAbout(),
-      },
-      itemBuilder: (context) {
-        PopupMenuItem<int> row(int v, IconData icon, String label) => PopupMenuItem(
-              value: v,
-              child: Row(children: [
-                Icon(icon, size: 18, color: CsColors.ink60),
-                const SizedBox(width: 12),
-                Text(label, style: context.type.rowTitle.copyWith(fontSize: 14)),
-              ]),
-            );
-        return [
-          row(0, Symbols.help_rounded, 'How to play'),
-          row(1, Symbols.share_rounded, 'Share the game'),
-          row(2, Symbols.info_rounded, 'About'),
-          if (onDebugLogs != null) row(3, Symbols.bug_report_rounded, 'Debug logs'),
-        ];
-      },
-      child: SizedBox(
-        width: 44,
-        height: 44,
-        child: Center(
-          child: Container(
-            width: context.cs(38),
-            height: context.cs(38),
-            decoration: const ShapeDecoration(
-                color: CsColors.raised,
-                shape: CsBox(side: BorderSide(color: CsColors.lineSubtle, width: 1.3))),
-            child: Icon(Symbols.more_horiz_rounded, size: context.cs(22), color: CsColors.ink),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// Shared centred-dialog frame for the first-launch choosers.

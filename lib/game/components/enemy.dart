@@ -83,7 +83,7 @@ class EnemyShip extends PositionComponent
       (1.7 + game.rng.nextDouble() * 1.7) / _fireRateScale;
 
   // Mines animate (4-frame rotation loop); everything else is a sprite.
-  Sprite? _sprite;
+  Sprite? _sprite, _step;
   SpriteAnimationTicker? _animTicker;
 
   @override
@@ -93,6 +93,8 @@ class EnemyShip extends PositionComponent
           .createTicker();
     } else {
       _sprite = Sprite(Flame.images.fromCache(type.asset));
+      final step = GameAssets.enemyStep(type.asset);
+      if (step != null) _step = Sprite(Flame.images.fromCache(step));
     }
     add(RectangleHitbox(
       collisionType: CollisionType.passive,
@@ -228,7 +230,7 @@ class EnemyShip extends PositionComponent
     if (ticker != null) {
       ticker.getSprite().renderDots(canvas, size, paint: paint);
     } else {
-      _sprite?.renderDots(canvas, size, paint: paint);
+      (game.onBeat ? _step ?? _sprite : _sprite)?.renderDots(canvas, size, paint: paint);
     }
     if (ceilingMounted) canvas.restore();
   }

@@ -108,7 +108,11 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text('Commendations', maxLines: 1, style: t.display(36, em: -0.04, height: 1)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const CsEmblem(CsEmblemKind.trophy, size: 44),
+            SizedBox(width: cs(14)),
+            Text('Commendations', maxLines: 1, style: t.display(36, em: -0.04, height: 1)),
+          ]),
         ),
         SizedBox(height: cs(10)),
         Text('$pct% COMPLETE', style: t.mono(11, color: CsColors.ink)),
@@ -304,7 +308,7 @@ class _AwardTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(children: [
-          Icon(a.icon, size: cs(22), color: a.isUnlocked ? CsColors.gold : CsColors.ink45),
+          CsEmblem(CsEmblemKind.values[a.category.index % 3], size: 30, muted: !a.isUnlocked),
           const Spacer(),
           Flexible(
             flex: 4,

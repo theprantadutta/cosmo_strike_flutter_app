@@ -1,5 +1,5 @@
-# Launcher icons — the in-game silver ship in front of the prism sun
-# (drawn by tools/marketing/render_logo_options.py --export; Dec 2026). Sources live in assets/branding/
+# Launcher icons: logo 01, Twin Engine,
+# drawn by tools/retro/build_brand.py. Sources live in assets/branding/
 # (NOT bundled into the app).
 # Regenerate with: dart run flutter_launcher_icons
 flutter_launcher_icons:
@@ -13,7 +13,7 @@ flutter_launcher_icons:
   # The foreground is already drawn inside the 72/108 dp safe zone.
   adaptive_icon_foreground_inset: 0
   remove_alpha_ios: true
-  background_color_ios: "#0A0A0D"
+  background_color_ios: "#CCDDA4"
   # iOS 18 dark + tinted appearances: the ship on transparent (the system
   # supplies the dark ground); tinted is derived from it in grayscale.
   image_path_ios_dark_transparent: "assets/branding/icon-ios-dark-1024.png"
@@ -22,5 +22,5 @@ flutter_launcher_icons:
   web:
     generate: true
     image_path: "assets/branding/icon-512.png"
-    background_color: "#0A0A0D"
-    theme_color: "#0A0A0D"
+    background_color: "#CCDDA4"
+    theme_color: "#CCDDA4"

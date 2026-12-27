@@ -18,6 +18,7 @@ class AudioService {
   // ship in assets/audio/. Preload failures stay non-fatal regardless —
   // playSound() no-ops silently for a missing key (see _playSystemSound).
   static const List<String> _soundsToPreload = [
+    'power_on',
     'level_up',
     'game_over',
     'game_start',
@@ -92,6 +93,18 @@ class AudioService {
         debugPrint('Failed to preload sound $soundName: $e');
       }
     }
+  }
+
+  bool _poweredOn = false;
+
+  /// The little tune of a phone switching on: once per launch, when Home shows
+  /// up. Skipped when the sounds take too long to load, never late.
+  Future<void> playPowerOn() async {
+    if (_poweredOn) return;
+    _poweredOn = true;
+    final asked = Stopwatch()..start();
+    await initialize();
+    if (asked.elapsedMilliseconds < 2500) playSound('power_on');
   }
 
   /// Play a sound effect - instant, non-blocking

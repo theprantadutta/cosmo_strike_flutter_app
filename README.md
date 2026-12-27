@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="docs/store/logo-mark-prism.png" width="120" alt="Cosmo Strike logo" />
+  <img src="assets/branding/icon-512.png" width="120" alt="Space Shooter Classic logo" />
 
-  # Cosmo Strike
+  # Space Shooter Classic
 
-  **A neon space shoot-'em-up: a choreographed 24-level campaign for mobile.**
+  **A retro phone-LCD space shoot-'em-up: a choreographed 24-level campaign for mobile.**
 
   Built with Flutter + [Flame](https://flame-engine.org), dressed in the
-  "Prism Noir" design system. Landscape-only, fully playable offline.
+  LCD design system (formerly Cosmo Strike). Landscape-only, fully playable offline.
 </div>
 
 ---
@@ -133,8 +133,8 @@ lib/
 │   ├── levels/                   # LevelScript, ScriptRunner, formations, level catalog
 │   ├── components/               # player, enemies, bosses, bullets, power-ups, terrain, fx
 │   └── combo_graze.dart          # combo multiplier, graze, Overdrive meter
-├── theme/cosmo_theme.dart    # Prism Noir tokens + ThemeData
-├── ui/cs/                    # Prism Noir components (barrel: ui/cs.dart)
+├── theme/cosmo_theme.dart    # LCD tokens + ThemeData
+├── ui/cs/                    # LCD components (barrel: ui/cs.dart)
 ├── presentation/bloc/        # Cubits: auth, theme, game settings, coins, premium, battle pass, ...
 ├── providers/                # Riverpod providers (leaderboards, daily challenges, walkthrough)
 ├── screens/                  # Home, campaign, hangar, leaderboards, store, battle pass, ...
@@ -170,18 +170,10 @@ playable offline:
 `google_mobile_ads`, `go_router`, `drift`, `talker`,
 `flutter_local_notifications`.
 
-## Design system: "Prism Noir"
+## Design system: a phone LCD
 
-A near-black canvas with an iridescent prism gradient (cyan → violet → pink →
-gold, plus mint) used sparingly as the only colour, big Syne headlines, IBM
-Plex Mono uppercase labels, and 1 px hairlines instead of cards. Tokens live in
-`lib/theme/cosmo_theme.dart`; components (`CsScaffold`, `CsSplit`, `CsButton`,
-`CsTile`, `CsDialog`, `CsMarkdown`, …) in `lib/ui/cs/`, imported through the
-`lib/ui/cs.dart` barrel. Every size scales through `context.cs` so screens look
-designed from 640×360 phones up to 13" tablets.
-
-Purchased colour themes tint **gameplay only** (via `CosmoPalette`); menus are
-always Prism Noir. The mocks and rules are in [`docs/redesign/`](docs/redesign).
+Four inks on one lit screen, nine backlights, pixel sprites drawn by
+`tools/retro/build_sprites.py`. See "Visual design" in [`CLAUDE.md`](CLAUDE.md).
 
 ## Getting started
 

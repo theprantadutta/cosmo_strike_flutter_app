@@ -1,6 +1,11 @@
-# Cosmo Strike — Flutter App
+# Space Shooter Classic — Flutter App (formerly Cosmo Strike)
 
-The Cosmo Strike game client: a space shoot-'em-up **mobile game** in Flutter/Dart
+Players see **Space Shooter Classic**, a retro phone-LCD shooter; the owner's
+selling point is nostalgia (Dec 2026, branch `redesign/space-shooter-classic`).
+Package/bundle IDs, product IDs, saved IDs, API contracts, domains and class
+names keep the old name on purpose: never rename them in bulk.
+
+The game client: a space shoot-'em-up **mobile game** in Flutter/Dart
 (a Flame game wrapped in a Flutter app shell). Talks to the .NET backend in
 `../cosmo-strike-dotnet-api/`.
 
@@ -93,9 +98,10 @@ put sign-in, privacy, notifications or setup choices in front of the first run.
 from the developer's Snake Classic and still mirrored its catalog, modes,
 achievements and copy. 3.2 rebranded everything — the source of truth is
 `docs/rebrand/REBRAND_SPEC.md` (vocabulary, 35-product catalog, modes,
-commendations, legacy-ID migrations). Use its vocabulary: Credits, Strike
-Command, Armory, Liveries / Exhausts / Sectors / Fleet Kits / Tactical Gear /
-Cup Passes, Frontline, Sector Cups, Daily Directives, Weekly Ops,
+commendations, legacy-ID migrations), with the player-facing product names
+updated in `docs/retro/PRODUCTS.md`. Use its vocabulary: Credits, All Access
+(was Strike Command), Armory, Liveries / Exhausts / Backlights (was Sectors) /
+Fleet Kits / Tactical Gear / Cup Passes, Frontline, Sector Cups, Daily Directives, Weekly Ops,
 Commendations, Standings, Squadron. Never copy features, strings, IDs or
 word lists from Snake Classic.
 - Legacy IDs are migrated once on startup (`lib/services/rebrand/*`, wired at
@@ -183,39 +189,34 @@ word lists from Snake Classic.
 - **Auth/users:** `unified_user_service.dart` (guest / anonymous / Google),
   Firebase Auth; guests can upgrade and keep local progress via the first-sign-in pull.
 
-## Visual design — "Prism Noir"
-Near-black canvas (#0A0A0D UI, #08080B in-game), iridescent prism gradient
-(cyan #7CF5FF → violet #A78BFA → pink #FF8AD8 → gold #FFD58A, + mint #9BFFC8)
-used sparingly as the only colour, big Syne 800 headlines, IBM Plex Mono
-uppercase labels, 1px hairlines instead of cards. Source kit (mocks + exact
-CSS): `docs/redesign/AGENT_BRIEF.md` explains where it lives and the rules.
+## Visual design: a phone LCD
+Everything is printed in a few inks on one lit screen, like an old handset.
+Targets: `../Space-Shooter-Classic-Screens/` (44 screens, two themes).
 
-- Tokens + ThemeData: `lib/theme/cosmo_theme.dart` (`CsColors`, `CsGradients`,
-  `CsMotion`, `buildCosmoTheme()`).
-- Components: `lib/ui/cs/` — import ONLY the barrel `lib/ui/cs.dart` (also
-  re-exports Material Symbols; use `Symbols.*_rounded`, filled by theme).
-  `CsScaffold` (canvas + SafeArea + `CsTopBar`) → `CsSplit` (summary left,
-  content right) is the standard screen. Buttons: `CsButton.primary` (one white
-  pill per screen) / `.secondary` / `.text` / `.premium` (gold) / `.prism`.
-  Also `CsTile` (done/current/selected/future/locked/pro), `CsPrismRing`,
-  `CsPrismText`, `CsProgressLine`, `CsRingProgress`, `CsStatGrid`,
-  `CsListRow`, `CsAvatarRing`, `CsChip`, `CsSegmented`, `CsToggleChip`,
-  `showCsDialog`/`CsDialog`, `showCsConfirm`, `showCsToast`,
-  `CsLoadingState`/`CsEmptyState`.
-- **Responsive:** every size goes through `context.cs` (`cs(16)` scales a value
-  from the 960×432 design frame; factor clamps 0.72–1.4 by the tighter axis)
-  and `context.type` (pre-scaled type scale). Must look designed on 640×360
-  phones up to 13" iPads: distribute tablet height with Expanded/Spacer, side
-  columns never scroll (`CsFitColumn`), lists may. No raw px font sizes.
-- Prism marks only the 1–2 things that matter per screen. Semantic colours:
-  mint = success, gold = coins/reward/premium, pink = danger/game over,
-  violet = XP, cyan = info. No glows/shadows, no glassmorphism (pause scrim is
-  the one blur), no looping shimmer.
-- Purchased colour themes (`ThemeCubit` / `GameTheme`) tint **gameplay only**
-  via `CosmoPalette`; menus are always Prism Noir. Don't colour UI from
-  `GameTheme` getters.
-- Dialogs are centred `CsDialog`s (no bottom sheets in landscape); toasts via
-  `showCsToast` / `RewardToast`.
+- **Palettes** (`lib/theme/lcd_palette.dart`): nine backlights, one per
+  `GameTheme` wire ID (Handset and Afterburn, Graphite, High Contrast are free).
+  They recolour the WHOLE app, menus and flight. Never write a hex colour in a
+  widget: use `CsColors` / `LcdColor` tokens, which read the current palette
+  when painted.
+- **The game** draws at one texel per 4 units and `shaders/lcd.frag` snaps it to
+  four inks, so soft alpha, blur and gradients do not show. Make shapes, not
+  fades. Sprites come from `tools/retro/build_sprites.py`, sounds from
+  `tools/retro/build_sounds.py`; edit the scripts, not the files.
+- **Products must differ in shape, not colour**: liveries are hull patterns,
+  exhausts are moving dots (`game/exhaust_art.dart`, drawn by the game and the
+  Armory alike, see `widgets/pixel_previews.dart`).
+  `test/product_preview_test.dart` fails when two look the same;
+  `PRODUCT_PREVIEW=<folder>` saves a sheet of all of them.
+- **Components**: `lib/ui/cs/`, import only `lib/ui/cs.dart`. `CsScaffold` →
+  `CsSplit` is the standard screen; one `CsButton.primary` per screen. Pixel
+  pictures: `CsPixelArt`, `CsEmblem`, `CsVoyage`, `CsFlight`, `CsSquad`,
+  `CsPlanet`. Names with "prism" or colours like `mint` are leftovers that map
+  to inks.
+- **Responsive:** every size goes through `context.cs` (960×432 design frame,
+  clamped 0.72–1.4) and `context.type`. Must look designed on 640×360 phones up
+  to 13" iPads; side columns never scroll (`CsFitColumn`), lists may.
+- Dialogs are centred `CsDialog`s; toasts via `showCsToast` / `RewardToast`.
+- The hub (`screens/menu_screen.dart`, "Menu") opens from the ••• key on Home.
 
 ## Gameplay: choreographed sprite campaign
 The Flame game is a level campaign (areas of 3 levels; 12 built in, 13+
@@ -327,7 +328,7 @@ downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
 
 ## Structure
 - `lib/game/` — Flame gameplay (logic off-limits; reskin via palette/render only).
-- `lib/theme/` + `lib/ui/cs/` — the Prism Noir design system (barrel `lib/ui/cs.dart`).
+- `lib/theme/` + `lib/ui/cs/` — the LCD design system (barrel `lib/ui/cs.dart`).
 - `lib/screens/` — full screens. `lib/widgets/` — shared widgets/overlays.
 - `lib/data/` — Drift `database/`, `daos/`, datasources (local cache / remote api).
 - `lib/services/` — app services incl. `sync/sync_engine.dart`, `data_sync_service.dart`,
@@ -464,8 +465,8 @@ Check App Store Connect for what is already done before repeating a step.
 ### macOS: check the animated splash (new, Dec 2026)
 `LaunchOverlay` in `ios/Runner/SceneDelegate.swift` was written on Windows and
 has never been compiled or run. Build it and check on an iPhone and an iPad:
-the sun doesn't jump when the overlay takes over from the storyboard, the ship
-flies in while loading, the ring opens onto Home, taps work right after, and
+the ship doesn't jump when the overlay takes over from the storyboard, its
+engine blinks while loading, the screen breaks up onto Home, taps work right after, and
 Reduce Motion gives a plain fade.
 
 ### macOS: App Store listing + screenshots refresh (to do, from Nov 2026)
@@ -504,6 +505,10 @@ no Directives / level-clear shots. Mirror Play on the Mac:
 7. Commit raws + renders. Never git tags.
 
 ## Workflow
+- **While working on the look:** `flutter run -d <device>` with hot reload /
+  restart, not release builds (owner, Dec 2026). Debug is signed with the release
+  key so it installs over the store build without losing progress. Only one
+  Gradle build at a time: other sessions share this PC and its memory.
 - **Profiling / demo mode:** `flutter build apk --release
   --dart-define=COSMO_AUTOPILOT=true [--dart-define=COSMO_AUTOPILOT_LEVEL=N]`
   boots straight into an invincible autopilot run that loops through the
@@ -518,14 +523,14 @@ no Directives / level-clear shots. Mirror Play on the Mac:
   would overwrite the animated splash (styles, LaunchImage), strip
   `android:screenOrientation="sensorLandscape"` from MainActivity and drop the
   edge-to-edge style items. The package stays only for `preserve()`/`remove()`.
-- **Animated native splash:** the sun shows at once, the ship flies in, and when
-  Home has drawn it blasts off while a prism ring opens onto Home. Android 12+:
-  the system plays `drawable-v31/splash_launch.xml` (generated), then
+- **Animated native splash:** the ship's dots switch on column by column, then
+  it dashes off and the LCD breaks up in blocks onto Home. Android 12+: the
+  system plays `drawable-v31/splash_launch.xml` (generated), then
   `LaunchOverlay.kt` plays the exit; Android 7-11: still `launch_background`,
-  then the same exit. iOS: `LaunchScreen.storyboard` (sun + wordmark), then
-  `LaunchOverlay` in `SceneDelegate.swift` (Core Animation). It never adds
+  then the same exit. iOS: storyboard, then `LaunchOverlay` in
+  `SceneDelegate.swift` (written on Windows, never compiled). It never adds
   loading time; `AdService` starts 1.1 s after Home so it doesn't stutter.
-  Shapes/timing live in three places: change `render_logo_options.py`,
+  Shapes/timing live in three places: change `tools/retro/build_brand.py`,
   `LaunchOverlay.kt` and `SceneDelegate.swift` together.
 - **Edge-to-edge (Play Console):** `MainActivity` calls
   `WindowCompat.enableEdgeToEdge(window)` and hides the bars via
@@ -538,9 +543,9 @@ no Directives / level-clear shots. Mirror Play on the Mac:
   release-test sign-in, purchases, ads and notifications.
   Launcher icon config lives in `flutter_launcher_icons.yaml` at the app root
   (it overrides pubspec; never duplicate it there).
-  **One brand mark everywhere** (Dec 2026): the in-game silver ship in front of
-  the prism sun, for the store icon, launcher, splash and Home. Regenerate all
-  of it with `python tools/marketing/render_logo_options.py --export`, then
+  **One brand mark everywhere** (Dec 2026): logo 01 "Twin Engine"
+  (`docs/retro/logo/`) for the store icon, launcher, splash and Home. Regenerate
+  all of it with `python tools/retro/build_brand.py`, then
   `dart run flutter_launcher_icons`.
   Icon/splash sources in `assets/branding/`
   (not bundled); in-app brand art in `assets/images/brand/`.

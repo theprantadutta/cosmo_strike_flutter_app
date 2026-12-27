@@ -60,6 +60,7 @@ def save(name, *parts, vol=.42):
 
 # --- menus ---
 save('button_click', tone(1900, .018), tone(1250, .014), vol=.30)
+save('power_on', tune('A5 E6 - B5 C#6:2 E5 A5:3', .075), vol=.34)  # our own tune
 save('coin_collect', tune('B5 E6:2', .05))
 save('power_up', tune('E5 A5 C#6 E6:2', .05))
 save('level_up', tune('A5 A5 E6 - C#6 E6 A6:3', .06))

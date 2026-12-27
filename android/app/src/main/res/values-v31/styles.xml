@@ -8,7 +8,7 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
-        <item name="android:windowSplashScreenBackground">#0A0A0D</item>
+        <item name="android:windowSplashScreenBackground">#CCDDA4</item>
         <item name="android:windowSplashScreenBrandingImage">@drawable/android12branding</item>
         <!-- Animated in by the system, handed to LaunchOverlay.kt for the exit. -->
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_launch</item>

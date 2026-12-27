@@ -9,6 +9,7 @@ export '../theme/cosmo_theme.dart';
 export 'cs/cs_brand.dart';
 export 'cs/cs_buttons.dart';
 export 'cs/cs_data.dart';
+export 'cs/cs_emblem.dart';
 export 'cs/cs_feedback.dart';
 export 'cs/cs_icons.dart';
 export 'cs/cs_lcd.dart';

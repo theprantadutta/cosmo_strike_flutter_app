@@ -418,7 +418,7 @@ class _AuthIntro extends StatelessWidget {
     return CsFitColumn(
       alignment: Alignment.centerLeft,
       children: [
-        const CsLogoMark(size: 44),
+        const CsVoyage(),
         SizedBox(height: cs(26)),
         CsLabel(eyebrow),
         SizedBox(height: cs(10)),
