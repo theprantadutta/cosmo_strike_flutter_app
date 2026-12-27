@@ -8,8 +8,8 @@ import 'package:cosmo_strike_flutter_app/game/cosmo_strike_game.dart';
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// `ATTACK_PREVIEW=<folder>` saves frames of the boss lasers, the ram, a hit
-/// and a lost ship.
+/// `ATTACK_PREVIEW=<folder>` saves frames of every boss attack, a hit and a
+/// lost ship.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final folder = Platform.environment['ATTACK_PREVIEW'];
@@ -51,6 +51,17 @@ void main() {
     ('twin', 4, CrossfireBeamsAttack(), [0.3, 0.8, 1.15, 1.27, 1.7, 2.2]),
     ('grid', 6, GridBeamsAttack(), [0.4, 1.0, 1.45, 1.6, 2.0, 2.4]),
     ('ram', 7, DashSweepAttack(), [0.5, 1.4, 1.7, 1.95, 2.2, 2.4, 2.8, 3.2]),
+    ('fan', 4, AimedFanAttack(), [0.5, 1.1, 1.6]),
+    ('burst', 1, AimedBurstAttack(), [0.5, 1.1, 1.6]),
+    ('wall', 10, BulletWallAttack(), [0.6, 1.5, 2.2]),
+    ('pulse', 7, PulseRingAttack(), [0.5, 1.2, 1.9]),
+    ('radial', 12, RotatingGapRadialAttack(), [0.6, 1.4, 2.0]),
+    ('mortar', 4, MortarLobAttack(), [0.6, 1.6, 2.1]),
+    ('rake', 1, TurretSweepAttack(), [0.6, 1.5, 2.2]),
+    ('spiral', 12, SpiralBarrageAttack(), [0.6, 1.6, 2.4]),
+    ('shards', 10, ShardRainAttack(), [0.6, 1.5, 2.4]),
+    ('echo', 7, EchoRingAttack(), [0.5, 1.3, 2.0]),
+    ('whip', 7, WhipStreamAttack(), [0.6, 1.6, 2.4]),
   ];
   testWidgets('save the attacks', (tester) async {
     await tester.runAsync(() async {
