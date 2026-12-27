@@ -23,7 +23,7 @@ enum BattlePassRewardType {
       case BattlePassRewardType.coins:
         return 'Credits';
       case BattlePassRewardType.theme:
-        return 'Sector';
+        return 'Backlight';
       case BattlePassRewardType.skin:
         return 'Livery';
       case BattlePassRewardType.trail:

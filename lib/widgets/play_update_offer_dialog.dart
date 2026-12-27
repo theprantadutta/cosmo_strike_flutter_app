@@ -22,7 +22,7 @@ Future<void> showPlayUpdateOfferDialog(BuildContext context) async {
       eyebrow: 'New build',
       title: 'Update available',
       message:
-          'A new version of Cosmo Strike is ready. Update now and Google Play '
+          'A new version of Space Shooter Classic is ready. Update now and Google Play '
           'downloads it, installs it and restarts the game by itself.',
       maxWidth: 480,
       actions: [

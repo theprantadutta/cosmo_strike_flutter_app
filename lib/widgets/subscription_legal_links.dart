@@ -46,7 +46,7 @@ class SubscriptionLegalLinks extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ...leading,
-        if (!compact) Text('Strike Command auto-renews until cancelled  ·  ', style: quiet),
+        if (!compact) Text('All Access auto-renews until cancelled  ·  ', style: quiet),
         _Link(
           label: compact ? 'Terms' : 'Terms of Use',
           style: link,

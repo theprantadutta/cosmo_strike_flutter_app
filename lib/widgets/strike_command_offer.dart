@@ -20,7 +20,7 @@ import 'package:cosmo_strike_flutter_app/widgets/subscription_legal_links.dart';
 // =============================================================================
 
 /// One-line summary under the "Strike Command" headline (both entry points).
-const strikeCommandTagline = 'No ads · Every livery, exhaust & sector · 1.5× credits · Frontline Command lane';
+const strikeCommandTagline = 'No ads · Every livery, exhaust & backlight · 1.5× credits · Frontline All Access lane';
 
 /// The two Strike Command plans.
 enum StrikeCommandPlan {
@@ -379,17 +379,17 @@ List<StrikeCommandFeature> strikeCommandFeatures() {
   final exhausts = ExhaustType.values.where((e) => e.isPremium).length;
   return [
     const StrikeCommandFeature('No ads', 'No banners, interstitials or ad breaks', icon: Symbols.block_rounded),
-    StrikeCommandFeature('All $sectors premium Sectors', 'Every premium Sector, deploy any time',
-        icon: Symbols.public_rounded),
-    StrikeCommandFeature('All $liveries premium liveries', 'Every premium ship livery', icon: Symbols.rocket_rounded),
-    StrikeCommandFeature('All $exhausts premium exhausts', 'Every premium engine exhaust',
+    StrikeCommandFeature('All $sectors premium backlights', 'Every screen colour, for menus and flight',
+        icon: Symbols.contrast_rounded),
+    StrikeCommandFeature('All $liveries premium liveries', 'Every hull pattern', icon: Symbols.rocket_rounded),
+    StrikeCommandFeature('All $exhausts premium exhausts', 'Every engine effect',
         icon: Symbols.local_fire_department_rounded),
     const StrikeCommandFeature('1.5× credits', '50% more credits from every run', coin: true),
     const StrikeCommandFeature('Tactical Gear resupply', '5× Tactical Gear every billing cycle',
         icon: Symbols.inventory_2_rounded),
     const StrikeCommandFeature('Cup Passes', 'Scout, Strike and Ace Cup Pass every billing cycle',
         icon: Symbols.confirmation_number_rounded),
-    const StrikeCommandFeature('Frontline Command lane', 'The premium reward lane, every season',
+    const StrikeCommandFeature('Frontline All Access lane', 'The premium reward lane, every season',
         icon: Symbols.workspace_premium_rounded),
   ];
 }

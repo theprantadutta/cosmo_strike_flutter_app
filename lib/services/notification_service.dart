@@ -36,7 +36,7 @@ class NotificationService {
   NotificationService._internal();
 
   static const String _channelId = 'cosmo_strike_notifications';
-  static const String _channelName = 'Cosmo Strike Notifications';
+  static const String _channelName = 'Space Shooter Classic Notifications';
   static const String _channelDescription =
       'Cup alerts, directives and squadron traffic';
 
@@ -323,7 +323,7 @@ class NotificationService {
 
     // Show local notification for foreground messages
     await _showLocalNotification(
-      title: message.notification?.title ?? 'Cosmo Strike',
+      title: message.notification?.title ?? 'Space Shooter Classic',
       body: message.notification?.body ?? 'New transmission received.',
       payload: jsonEncode(message.data),
     );
@@ -405,7 +405,7 @@ class NotificationService {
       channelDescription: _channelDescription,
       importance: Importance.high,
       priority: Priority.high,
-      ticker: 'Cosmo Strike',
+      ticker: 'Space Shooter Classic',
       icon: '@drawable/ic_stat_notify',
       // Prism pink accent for the small icon (matches the FCM default).
       color: Color(0xFFFF8AD8),
@@ -1061,7 +1061,7 @@ class NotificationService {
   Future<void> sendTestLocalNotification() async {
     AppLogger.info('🧪 Firing test local notification');
     await _showLocalNotification(
-      title: 'Cosmo Strike test',
+      title: 'Space Shooter Classic test',
       body: 'If you see this, local notifications work end-to-end.',
       payload: jsonEncode({'route': 'home', 'source': 'test'}),
     );

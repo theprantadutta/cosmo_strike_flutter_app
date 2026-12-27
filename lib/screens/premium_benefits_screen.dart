@@ -105,12 +105,12 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen> {
       builder: (context, premiumState) {
         final cs = context.cs;
         return CsScaffold(
-          title: 'Strike Command',
+          title: 'All Access',
           trailing: [
             if (premiumState.hasPremium)
               const CsMeta('Active', color: CsColors.mint, icon: Symbols.verified_rounded)
             else
-              const CsMeta('Command', color: CsColors.gold, icon: Symbols.workspace_premium_rounded),
+              const CsMeta('All Access', color: CsColors.gold, icon: Symbols.workspace_premium_rounded),
           ],
           washes: const [CsWash.violetTopRight, CsWash.goldTopRight],
           body: premiumState.hasPremium
@@ -135,7 +135,7 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen> {
     final cs = context.cs;
     final t = cs.type;
     final status = _subscribing
-        ? (_sawPurchaseSuccess ? 'Activating Command…' : 'Connecting to the store…')
+        ? (_sawPurchaseSuccess ? 'Activating All Access…' : 'Connecting to the store…')
         : null;
 
     // Content side: may scroll on short phones (never shrinks the fine print
@@ -149,7 +149,7 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CsHeadline(const ['Strike ', 'Command'], prismIndex: 1, maxLines: 1, style: t.display(34, em: -0.03, height: 1)),
+              CsHeadline(const ['All ', 'Access'], prismIndex: 1, maxLines: 1, style: t.display(34, em: -0.03, height: 1)),
               SizedBox(height: cs(8)),
               Text(strikeCommandTagline, style: t.mono(11, em: 0.06, color: CsColors.ink55, height: 1.4)),
               SizedBox(height: cs(16)),
@@ -222,7 +222,7 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen> {
     // Billing works and products loaded, but this specific subscription isn't
     // configured/active on the store yet.
     _showSubscribeIssue(
-      "Strike Command isn't available right now. Try again later.",
+      "All Access isn't available right now. Try again later.",
     );
   }
 
@@ -305,7 +305,7 @@ class _BenefitsList extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CsLabel(owned ? 'Unlocked with Strike Command' : 'Strike Command includes', color: CsColors.gold),
+        CsLabel(owned ? 'Unlocked with All Access' : 'All Access includes', color: CsColors.gold),
         SizedBox(height: cs(6)),
         Expanded(
           child: SingleChildScrollView(
@@ -340,18 +340,18 @@ class _PremiumActiveBlock extends StatelessWidget {
     return CsFitColumn(
       alignment: Alignment.centerLeft,
       children: [
-        const CsChip('Command', kind: CsChipKind.gold, icon: Symbols.workspace_premium_rounded),
+        const CsChip('All Access', kind: CsChipKind.gold, icon: Symbols.workspace_premium_rounded),
         SizedBox(height: cs(16)),
         // Scale down rather than wrap: on phones "Command" alone is wider
         // than the column and broke mid-word ("Comman / d").
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: CsHeadline(const ['Command\n', 'active.'], prismIndex: 1, maxLines: 2, style: t.title),
+          child: CsHeadline(const ['All Access\n', 'is on.'], prismIndex: 1, maxLines: 2, style: t.title),
         ),
         SizedBox(height: cs(14)),
         Text(
-          'Strike Command is active. Every perk on the right applies to this account.',
+          'All Access is active. Every perk on the right applies to this account.',
           style: t.body.copyWith(fontSize: cs(14)),
         ),
         SizedBox(height: cs(18)),

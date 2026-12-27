@@ -213,7 +213,7 @@
 			<string>remote-notification</string>
 		</array>
 		<key>CFBundleDisplayName</key>
-		<string>Cosmo Strike</string>
+		<string>Space Shooter Classic</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -221,7 +221,7 @@
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
 		<key>CFBundleName</key>
-		<string>Cosmo Strike</string>
+		<string>Space Shooter Classic</string>
 		<key>CFBundlePackageType</key>
 		<string>APPL</string>
 		<key>CFBundleShortVersionString</key>

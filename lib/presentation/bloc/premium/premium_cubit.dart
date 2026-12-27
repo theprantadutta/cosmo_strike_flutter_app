@@ -698,7 +698,7 @@ class PremiumCubit extends Cubit<PremiumState> {
       final applied =
           await getIt<PowerUpCubit>().applyServerGrant(grantId, grant);
       if (applied) {
-        AppLogger.info('Applied Strike Command gear grant $grantId: $grant');
+        AppLogger.info('Applied All Access gear grant $grantId: $grant');
       }
     }
 

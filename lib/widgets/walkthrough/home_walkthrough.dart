@@ -68,7 +68,7 @@ class HomeWalkthrough {
         id: 'home_store',
         title: 'Armory',
         message:
-            'Liveries, exhausts, Sectors and Tactical Gear. Strike Command '
+            'Liveries, exhausts, backlights and Tactical Gear. All Access '
             'adds 50% to credit payouts and removes ads.',
         targetKey: storeKey,
         position: TooltipPosition.above,
@@ -110,8 +110,8 @@ class HomeWalkthrough {
         id: 'home_settings',
         title: 'Settings',
         message:
-            'Flight mode, controls, audio and Sectors. Tune the ship to '
-            'your hands.',
+            'Flight mode, controls, audio and backlight. Set it up '
+            'your way.',
         targetKey: settingsKey,
         position: TooltipPosition.below,
         icon: Symbols.settings_rounded,

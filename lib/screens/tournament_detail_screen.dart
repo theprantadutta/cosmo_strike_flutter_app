@@ -348,7 +348,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
           builder: (context) {
             final premiumCubit = context.read<PremiumCubit>();
             if (premiumCubit.state.hasPremium) {
-              return const CsMeta('Strike Command · Unlimited entries', icon: Symbols.workspace_premium_rounded, color: CsColors.gold);
+              return const CsMeta('All Access · Unlimited entries', icon: Symbols.workspace_premium_rounded, color: CsColors.gold);
             }
             final tier = _getTournamentTier(tournament.type);
             final count = premiumCubit.state.getTournamentEntryCount(tier);
@@ -639,7 +639,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
               style: t.mono(11, color: entryCount > 0 ? CsColors.mint : CsColors.pink),
             ),
             SizedBox(height: cs(10)),
-            Text('Strike Command members enter every Cup free.', style: t.body.copyWith(color: CsColors.ink45)),
+            Text('All Access members enter every Cup free.', style: t.body.copyWith(color: CsColors.ink45)),
           ]),
           actions: [
             CsButton.text(label: 'Cancel', onPressed: () => Navigator.of(ctx).pop()),

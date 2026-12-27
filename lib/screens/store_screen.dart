@@ -1,9 +1,9 @@
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cosmo_strike_flutter_app/theme/lcd_palette.dart';
+import 'package:cosmo_strike_flutter_app/widgets/pixel_previews.dart';
 import 'package:cosmo_strike_flutter_app/core/di/injection.dart';
-import 'package:cosmo_strike_flutter_app/game/livery_decals.dart';
 import 'package:cosmo_strike_flutter_app/models/premium_cosmetics.dart';
 import 'package:cosmo_strike_flutter_app/models/premium_power_up.dart';
 import 'package:cosmo_strike_flutter_app/models/ship_coins.dart';
@@ -55,11 +55,11 @@ class _StoreScreenState extends State<StoreScreen>
   // this list (Credits = 1, Liveries = 2, Sectors = 4, Cup Passes = 6).
   // These names are the analytics tab ids — keep them stable.
   static const _tabNames = [
-    'Command',
+    'All Access',
     'Credits',
     'Liveries',
     'Exhausts',
-    'Sectors',
+    'Backlights',
     'Gear',
     'Cup Passes',
   ];
@@ -365,10 +365,10 @@ class _StoreScreenState extends State<StoreScreen>
           size: 34,
           color: isPro ? CsColors.mint : CsColors.gold,
         ),
-        title: isPro ? 'Unlocked by Strike Command' : 'Included with Strike Command',
+        title: isPro ? 'Unlocked by All Access' : 'Included with All Access',
         subtitle: isPro
             ? 'All $itemsNoun are unlocked for your hangar.'
-            : 'Strike Command unlocks all $itemsNoun. No separate purchase.',
+            : 'All Access unlocks all $itemsNoun. No separate purchase.',
         trailing: isPro
             ? null
             : Icon(Symbols.chevron_right_rounded, size: cs(22), color: CsColors.ink45),
@@ -445,7 +445,7 @@ class _StoreScreenState extends State<StoreScreen>
       onTap: onTap,
       preview: preview,
       badge: showCommandBadge
-          ? const CsChip('Command', kind: CsChipKind.gold, icon: Symbols.lock_rounded)
+          ? const CsChip('All Access', kind: CsChipKind.gold, icon: Symbols.lock_rounded)
           : null,
       name: name,
       description: description,
@@ -460,27 +460,6 @@ class _StoreScreenState extends State<StoreScreen>
         Expanded(child: Align(alignment: Alignment.centerLeft, child: left)),
         if (right != null) ...[SizedBox(width: cs(6)), right],
       ],
-    );
-  }
-
-  /// Dark base + soft palette wash behind a cosmetic preview — either a
-  /// [painter] or a [child] widget.
-  Widget _palettePreview(List<Color> palette, CustomPainter? painter, {Widget? child}) {
-    return ColoredBox(
-      color: CsColors.raised,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              palette.first.withValues(alpha: 0.38),
-              palette.last.withValues(alpha: 0.08),
-            ],
-          ),
-        ),
-        child: SizedBox.expand(child: child ?? CustomPaint(painter: painter)),
-      ),
     );
   }
 
@@ -515,7 +494,7 @@ class _StoreScreenState extends State<StoreScreen>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           CsHeadline(
-            const ['Strike ', 'Command'],
+            const ['All ', 'Access'],
             prismIndex: 1,
             maxLines: 1,
             style: t.display(34, em: -0.03, height: 1.05),
@@ -544,7 +523,7 @@ class _StoreScreenState extends State<StoreScreen>
             ),
           ] else
             StrikeCommandFooter(onRestore: _restorePurchases, restoring: _restoring),
-          _sectionLabel(isPaidPro ? 'Unlocked with Strike Command' : 'Strike Command includes'),
+          _sectionLabel(isPaidPro ? 'Unlocked with All Access' : 'All Access includes'),
           LayoutBuilder(
             builder: (context, c) => StrikeCommandFeatureList(
               owned: isPaidPro,
@@ -574,21 +553,21 @@ class _StoreScreenState extends State<StoreScreen>
         isPromo ? Symbols.redeem_rounded : Symbols.verified_rounded,
         color: isPromo ? CsColors.gold : CsColors.mint,
       ),
-      title: isPromo ? 'Strike Command trial active' : 'Strike Command active',
+      title: isPromo ? 'All Access trial active' : 'All Access active',
       titleTrailing: isPromo ? const CsChip('Trial', kind: CsChipKind.gold) : null,
       subtitle: expiryLabel,
       // Convert CTA — fires the monthly purchase, same path as the plan
       // card's Subscribe button.
       trailing: isPromo
           ? CsButton.premium(
-              label: 'Keep Command — Subscribe',
+              label: 'Keep All Access',
               size: CsButtonSize.small,
               icon: Symbols.workspace_premium_rounded,
               loading: _pendingProductIds.contains(ProductIds.commandMonthly),
               onPressed: anyProPending
                   ? null
                   : () => _purchaseSubscription(
-                      ProductIds.commandMonthly, 'Strike Command Monthly'),
+                      ProductIds.commandMonthly, 'All Access Monthly'),
             )
           : null,
     );
@@ -832,21 +811,21 @@ class _StoreScreenState extends State<StoreScreen>
 
     return _tabScroll([
       _box(_tabHeader(
-        'Sectors',
-        subtitle: 'Sectors recolour the battlefield in flight: shots, thrust '
-            'and the sector glow. Menus stay Prism Noir.',
+        'Backlights',
+        subtitle: 'A new screen colour for the whole game: menus, flight, '
+            'everything.',
       )),
-      _box(_buildCommandIncludedRow(premiumState, 'sectors')),
+      _box(_buildCommandIncludedRow(premiumState, 'backlights')),
       // Strike Command already includes every sector — don't sell subscribers
       // the bundle.
       if (!premiumState.hasPremium) _box(_buildSectorAtlasTile(premiumState)),
-      _box(_sectionLabel('Premium sectors')),
+      _box(_sectionLabel('Premium backlights')),
       _tileGrid(
         tab: 4,
         count: premiumSectors.length,
         itemBuilder: (context, i) => _buildSectorTile(premiumSectors[i], theme, premiumState),
       ),
-      _box(_sectionLabel('Free sectors', note: 'Always cleared. Switch back any time.')),
+      _box(_sectionLabel('Free backlights', note: 'Yours already. Switch any time.')),
       _tileGrid(
         tab: 4,
         indexOffset: 4,
@@ -910,7 +889,7 @@ class _StoreScreenState extends State<StoreScreen>
     );
     void buy() => _purchaseSectorProduct(
           ProductIds.sectorAtlas,
-          'Star Atlas',
+          'Backlight Collection',
           fallbackPrice: 6.99,
         );
     final Widget action;
@@ -942,7 +921,7 @@ class _StoreScreenState extends State<StoreScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Star Atlas', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
+                Text('Backlight Collection', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
                 SizedBox(height: cs(3)),
                 Text(
                   _sectorAtlasSubtitle().toUpperCase(),
@@ -1051,7 +1030,7 @@ class _StoreScreenState extends State<StoreScreen>
         ? 'FREE'
         : PurchaseService().getStorePriceOrDefault(productId, 1.99);
     return _cosmeticTile(
-      preview: _SectorPreview(theme: target),
+      preview: PixelFlight(palette: LcdPalette.byId(target.wireId), scene: true),
       name: target.displayName,
       description: target.description,
       isEquipped: isActive,
@@ -1059,12 +1038,12 @@ class _StoreScreenState extends State<StoreScreen>
       isPending: isPending,
       showCommandBadge: !isOwned && productId != null,
       priceLabel: price,
-      equippedLabel: 'Deployed',
+      equippedLabel: 'On',
       ownedLabel: productId == null ? 'Free' : 'Owned',
-      equipLabel: 'Deploy',
+      equipLabel: 'Switch on',
       onEquip: () {
         context.read<ThemeCubit>().setTheme(target);
-        showCsToast(context, 'Sector set: ${target.displayName}.',
+        showCsToast(context, 'Backlight: ${target.displayName}.',
             kind: CsToastKind.success, duration: const Duration(seconds: 1));
       },
       onBuy: () {
@@ -1092,7 +1071,7 @@ class _StoreScreenState extends State<StoreScreen>
             full: singles.fold<double>(0, (a, b) => a + b!),
             actual: bundle,
           );
-    final base = 'All ${_premiumSectorIds.length} premium sectors';
+    final base = 'All ${_premiumSectorIds.length} backlights, one price';
     return pct == null ? base : '$base · save $pct%';
   }
 
@@ -1111,10 +1090,10 @@ class _StoreScreenState extends State<StoreScreen>
     final price = PurchaseService().getStorePriceOrDefault(productId, fallbackPrice);
     final confirmed = await showCsConfirm(
       context,
-      eyebrow: 'Sector',
+      eyebrow: 'Backlight',
       title: displayName,
-      message: 'Unlock $displayName for $price? Sectors recolour shots, thrust '
-          'and the battlefield glow in flight.',
+      message: 'Unlock $displayName for $price? It recolours the whole game, '
+          'menus and flight.',
       confirmLabel: 'Buy · $price',
     );
 
@@ -1129,7 +1108,7 @@ class _StoreScreenState extends State<StoreScreen>
       if (mounted) {
         showCsToast(
           context,
-          'Sector unavailable. Try again later.',
+          'Backlight unavailable. Try again later.',
           kind: CsToastKind.error,
         );
       }
@@ -1160,7 +1139,7 @@ class _StoreScreenState extends State<StoreScreen>
     return _tabScroll([
       _box(_tabHeader(
         'Liveries',
-        subtitle: 'Paint schemes for your hull. Each carries its own decal.',
+        subtitle: 'Hull patterns. They show in every backlight, in menus and in flight.',
       )),
       _box(_buildCommandIncludedRow(premiumState, 'liveries')),
       // Fleet Kits. Strike Command already includes every cosmetic.
@@ -1185,7 +1164,7 @@ class _StoreScreenState extends State<StoreScreen>
           return _cosmeticTile(
             // Each tile shows the real hull painted the way the livery
             // renders in flight: tint + decal.
-            preview: _palettePreview(livery.colors, null, child: _LiveryShipPreview(livery: livery)),
+            preview: PixelFlight(livery: livery, big: true),
             name: livery.displayName,
             description: livery.description,
             isEquipped: isSelected,
@@ -1223,7 +1202,7 @@ class _StoreScreenState extends State<StoreScreen>
     return _tabScroll([
       _box(_tabHeader(
         'Exhausts',
-        subtitle: 'Engine effects behind your hull. Shown while engine '
+        subtitle: 'What your engine leaves behind. Shown while engine '
             'effects are on in Settings.',
       )),
       _box(_buildCommandIncludedRow(premiumState, 'exhausts')),
@@ -1235,15 +1214,8 @@ class _StoreScreenState extends State<StoreScreen>
           final isUnlocked = premiumState.isExhaustUnlocked(exhaust);
           final isSelected = premiumState.selectedTrailId == exhaust.id;
           final productId = ProductIds.withPrefix(exhaust.id);
-          // Stock falls back to the current sector's accent wash.
-          final palette = exhaust.colors.isNotEmpty
-              ? exhaust.colors
-              : [
-                  theme.accentColor.withValues(alpha: 0.35),
-                  theme.backgroundColor.withValues(alpha: 0.6),
-                ];
           return _cosmeticTile(
-            preview: _palettePreview(palette, null, child: _ExhaustShipPreview(exhaust: exhaust)),
+            preview: PixelFlight(exhaust: exhaust),
             name: exhaust.displayName,
             description: exhaust.description,
             isEquipped: isSelected,
@@ -1401,7 +1373,7 @@ class _StoreScreenState extends State<StoreScreen>
       _box(_tabHeader(
         'Cup Passes',
         subtitle: 'Entry passes for Sector Cups. Each Cup takes one pass of '
-            'its tier. Strike Command includes free passes.',
+            'its tier. All Access includes free passes.',
       )),
       _box(_sectionLabel('Requisition passes', first: true)),
       _tileGrid(
@@ -1872,300 +1844,6 @@ class _PrismGlowPainter extends CustomPainter {
 // =============================================================================
 // Helpers
 // =============================================================================
-
-class _SectorPreview extends StatelessWidget {
-  final GameTheme theme;
-  const _SectorPreview({required this.theme});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            theme.backgroundColor,
-            theme.backgroundColor.withValues(alpha: 0.7),
-          ],
-        ),
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: CustomPaint(painter: _SectorScenePainter(theme: theme)),
-          ),
-          Align(
-            alignment: const Alignment(-0.55, 0),
-            child: FractionallySizedBox(
-              widthFactor: 0.34,
-              child: Image.asset('assets/game/player/player_ship.png', filterQuality: FilterQuality.medium),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Sector card scene: what a run looks like in this sector — the hull, a
-/// burst of shots and the battlefield glow in the sector's primary and
-/// secondary, the same pair CosmoPalette.applyGameTheme feeds the game.
-class _SectorScenePainter extends CustomPainter {
-  final GameTheme theme;
-  _SectorScenePainter({required this.theme});
-
-  Color get _accent => theme.shipColor;
-  Color get _secondary => theme.secondaryColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    // Battlefield glow: accent behind the ship, secondary far right.
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(-0.5, 0),
-          radius: 0.9,
-          colors: [_accent.withValues(alpha: 0.22), _accent.withValues(alpha: 0)],
-        ).createShader(Offset.zero & size),
-    );
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = RadialGradient(
-          center: const Alignment(0.9, -0.4),
-          radius: 0.7,
-          colors: [_secondary.withValues(alpha: 0.18), _secondary.withValues(alpha: 0)],
-        ).createShader(Offset.zero & size),
-    );
-    // Shots streaking right from the nose.
-    final shot = Paint()
-      ..color = _accent
-      ..strokeWidth = h * 0.025
-      ..strokeCap = StrokeCap.round;
-    final glow = Paint()
-      ..color = _accent.withValues(alpha: 0.25)
-      ..strokeWidth = h * 0.07
-      ..strokeCap = StrokeCap.round;
-    for (final x in const [0.52, 0.68, 0.84]) {
-      final a = Offset(w * x, h * 0.5), b = Offset(w * (x + 0.07), h * 0.5);
-      canvas.drawLine(a, b, glow);
-      canvas.drawLine(a, b, shot);
-    }
-    // A couple of hostile rounds in the secondary colour.
-    final ring = Paint()
-      ..color = _secondary
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = h * 0.018;
-    canvas.drawCircle(Offset(w * 0.74, h * 0.24), h * 0.04, ring);
-    canvas.drawCircle(Offset(w * 0.88, h * 0.72), h * 0.04, ring);
-  }
-
-  @override
-  bool shouldRepaint(covariant _SectorScenePainter old) => old.theme != theme;
-}
-
-/// Exhaust card: the hull with a static rendering of the exhaust's look
-/// (mirrors the in-game ShipExhaust styles). Stock shows the bare hull.
-class _ExhaustShipPreview extends StatelessWidget {
-  const _ExhaustShipPreview({required this.exhaust});
-  final ExhaustType exhaust;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(fit: StackFit.expand, children: [
-      if (exhaust != ExhaustType.stock) CustomPaint(painter: _ExhaustPainter(exhaust)),
-      Align(
-        alignment: const Alignment(0.45, 0),
-        child: FractionallySizedBox(
-          widthFactor: 0.4,
-          child: Image.asset('assets/game/player/player_ship.png', filterQuality: FilterQuality.medium),
-        ),
-      ),
-    ]);
-  }
-}
-
-class _ExhaustPainter extends CustomPainter {
-  _ExhaustPainter(this.exhaust);
-  final ExhaustType exhaust;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final palette = exhaust.colors;
-    final cy = h * 0.5;
-    final nozzle = w * 0.47; // just behind the hull's tail
-    final rng = math.Random(7); // fixed seed: same scatter every frame
-    final p = Paint();
-    switch (exhaust) {
-      case ExhaustType.stock:
-        return;
-      case ExhaustType.ion:
-        p
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = h * 0.05
-          ..color = palette.first.withValues(alpha: 0.2);
-        canvas.drawLine(Offset(nozzle, cy), Offset(w * 0.08, cy), p);
-        p
-          ..strokeWidth = h * 0.016
-          ..color = palette.last;
-        canvas.drawLine(Offset(nozzle, cy), Offset(w * 0.08, cy), p);
-      case ExhaustType.comet:
-        p.shader = LinearGradient(colors: [
-          palette.last.withValues(alpha: 0),
-          palette.last.withValues(alpha: 0.7),
-          palette.first,
-        ]).createShader(Rect.fromLTRB(w * 0.02, 0, nozzle, h));
-        canvas.drawPath(
-          Path()
-            ..moveTo(nozzle, cy - h * 0.06)
-            ..lineTo(w * 0.02, cy)
-            ..lineTo(nozzle, cy + h * 0.06)
-            ..close(),
-          p,
-        );
-      case ExhaustType.pulse:
-        p
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = h * 0.014;
-        for (var i = 0; i < 3; i++) {
-          final t = i / 2;
-          p.color = palette[i % palette.length].withValues(alpha: 1 - 0.6 * t);
-          canvas.drawCircle(Offset(nozzle - w * (0.1 + 0.14 * i), cy), h * (0.05 + 0.07 * t), p);
-        }
-      case ExhaustType.quantum:
-        // Fading violet/cyan hull outlines trailing behind.
-        for (var i = 3; i >= 1; i--) {
-          p.color = palette[i % palette.length].withValues(alpha: 0.12 + 0.1 * (3 - i));
-          final x = nozzle - w * 0.12 * i;
-          canvas.drawPath(
-            Path()
-              ..moveTo(x + w * 0.1, cy)
-              ..lineTo(x - w * 0.06, cy - h * 0.17)
-              ..lineTo(x - w * 0.03, cy)
-              ..lineTo(x - w * 0.06, cy + h * 0.17)
-              ..close(),
-            p,
-          );
-        }
-      case ExhaustType.plasma:
-      case ExhaustType.ember:
-      case ExhaustType.nova:
-        final count = exhaust == ExhaustType.plasma ? 12 : 22;
-        for (var i = 0; i < count; i++) {
-          final t = i / (count - 1); // 0 at the engine, 1 at the far left
-          final x = w * (0.46 - 0.42 * t);
-          final spread = exhaust == ExhaustType.ember ? 0.42 : 0.24;
-          var y = cy + (rng.nextDouble() - 0.5) * h * (0.04 + spread * t);
-          if (exhaust == ExhaustType.ember) y += h * 0.12 * t * t; // sparks fall
-          final r = exhaust == ExhaustType.plasma
-              ? h * (0.09 - 0.04 * t)
-              : h * (0.035 - 0.02 * t);
-          final c = palette[i % palette.length];
-          final alpha = 1.0 - 0.8 * t;
-          canvas.drawCircle(Offset(x, y), r * 2.2, Paint()..color = c.withValues(alpha: 0.18 * alpha));
-          canvas.drawCircle(Offset(x, y), r, Paint()..color = c.withValues(alpha: alpha));
-        }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _ExhaustPainter old) => old.exhaust != exhaust;
-}
-
-/// Armory preview for a livery: the real hull sprite tinted exactly like
-/// in flight (PlayerShip: hull colour at 55% srcATop plus a soft halo) with
-/// the livery's decal painted on top, clipped to the hull.
-class _LiveryShipPreview extends StatelessWidget {
-  const _LiveryShipPreview({required this.livery});
-  final LiveryType livery;
-
-  @override
-  Widget build(BuildContext context) {
-    final tint = livery == LiveryType.standard ? null : livery.hullColor;
-    final glow = tint == null
-        ? null
-        : (tint.computeLuminance() < 0.05 ? livery.decalColor : tint);
-    return Center(
-      child: FractionallySizedBox(
-        widthFactor: 0.58,
-        child: AspectRatio(
-          aspectRatio: 1.5,
-          child: Stack(fit: StackFit.expand, children: [
-            if (glow != null)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    radius: 0.62,
-                    colors: [glow.withValues(alpha: 0.30), glow.withValues(alpha: 0)],
-                  ),
-                ),
-              ),
-            Image.asset(
-              'assets/game/player/player_ship.png',
-              color: tint?.withValues(alpha: 0.55),
-              colorBlendMode: BlendMode.srcATop,
-              filterQuality: FilterQuality.medium,
-            ),
-            if (livery.decal != LiveryDecal.none)
-              CustomPaint(painter: _LiveryDecalPainter(livery)),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
-/// Static decal (pulse frozen mid-sweep) over the 192x128 hull space.
-class _LiveryDecalPainter extends CustomPainter {
-  _LiveryDecalPainter(this.livery);
-  final LiveryType livery;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final k = size.width / 192;
-    final decal = livery.decal;
-    final color = livery.cycles ? livery.colors[2] : livery.decalColor;
-    canvas.save();
-    canvas.clipPath(LiveryDecals.hull(k));
-    if (decal == LiveryDecal.pulse) {
-      canvas.translate(110 * k, 0);
-      canvas.drawRect(
-        LiveryDecals.pulseBand(k),
-        Paint()
-          ..shader = LiveryDecals.pulseShader(k)
-          ..colorFilter = ColorFilter.mode(color, BlendMode.modulate),
-      );
-    } else {
-      final paint = Paint()
-        ..isAntiAlias = true
-        ..color = color.withValues(alpha: decal == LiveryDecal.split ? 0.5 : 0.8);
-      if (LiveryDecals.isStroked(decal)) {
-        paint
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(0.8, 2.4 * k);
-      }
-      canvas.drawPath(LiveryDecals.pattern(decal, k), paint);
-      if (decal == LiveryDecal.split) {
-        canvas.drawPath(
-          LiveryDecals.splitEdge(k),
-          Paint()
-            ..isAntiAlias = true
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 3 * k
-            ..color = color,
-        );
-      }
-    }
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _LiveryDecalPainter old) => old.livery != livery;
-}
 
 /// A Cup Pass product in the Armory's Cup Passes tab.
 class _CupPassOffer {

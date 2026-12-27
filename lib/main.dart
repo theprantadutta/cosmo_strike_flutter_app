@@ -172,7 +172,7 @@ void main() async {
   // Before any init step: errors from here on are buffered for Crashlytics.
   _installGlobalErrorHandlers();
 
-  AppLogger.lifecycle('Cosmo Strike starting up...');
+  AppLogger.lifecycle('Space Shooter Classic starting up...');
 
   if (await _runBootstrap(isRetry: false)) {
     _startApp();
@@ -206,7 +206,7 @@ Future<bool> _runBootstrap({required bool isRetry}) async {
       _phases,
       outcome: isRetry ? 'retry_ok' : 'ok',
     );
-    AppLogger.success('Cosmo Strike ready to launch!');
+    AppLogger.success('Space Shooter Classic ready to launch!');
     return true;
   } on _BootstrapBudgetExceeded catch (error, stackTrace) {
     // Launch anyway if the router exists: everything after it is optional at
@@ -231,7 +231,7 @@ Future<bool> _runBootstrap({required bool isRetry}) async {
     return launchable;
   } catch (error, stackTrace) {
     _initError = '$error';
-    AppLogger.error('Failed to initialize Cosmo Strike', error, stackTrace);
+    AppLogger.error('Failed to initialize Space Shooter Classic', error, stackTrace);
     StartupReporter.publishPhases(_phases, outcome: 'failed');
     StartupReporter.setKey('startup_failed_phase', _phases.currentPhase ?? '');
     await _reportStartupFailure(

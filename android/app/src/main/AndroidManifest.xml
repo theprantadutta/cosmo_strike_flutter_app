@@ -15,7 +15,7 @@
          Android 16+ (targetSdk 36+) large-screen rule that otherwise ignores
          orientation restrictions on tablets and foldables. -->
     <application
-        android:label="Cosmo Strike"
+        android:label="Space Shooter Classic"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:appCategory="game"

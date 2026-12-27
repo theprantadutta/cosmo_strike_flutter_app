@@ -126,7 +126,7 @@ class _AccountUpgradeDialogState extends State<_AccountUpgradeDialog> {
       title: _forPurchase ? 'Carry your purchases' : 'Back up your Pilot File',
       message: _forPurchase
           ? 'Signing in is optional. It restores your credits, liveries '
-              'and Strike Command on any device. Guests can keep flying and buying.'
+              'and All Access on any device. Guests can keep flying and buying.'
           : 'Guest pilots keep progress on this device only. '
               'Sign in to back it up, post to the Standings and fly on any device.',
       content: Column(

@@ -76,7 +76,7 @@ class DailyBonusStatus {
     DailyBonusReward(day: 4, coins: 25),
     DailyBonusReward(day: 5, coins: 30, bonusItem: 'XP Surge'),
     DailyBonusReward(day: 6, coins: 40),
-    DailyBonusReward(day: 7, coins: 50, bonusItem: 'Sector Pass'),
+    DailyBonusReward(day: 7, coins: 50, bonusItem: 'Backlight pass'),
   ];
 }
 

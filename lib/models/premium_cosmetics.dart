@@ -1,29 +1,4 @@
-import 'package:flutter/painting.dart';
-
-/// Hull decal pattern painted over a livery's tint (see
-/// `lib/game/livery_decals.dart` for the geometry, shared by the in-game
-/// [PlayerShip] render and the Armory preview).
-enum LiveryDecal {
-  /// Plain tint — no pattern.
-  none,
-
-  /// Twin racing stripes along the fuselage.
-  stripe,
-
-  /// Three forward-pointing chevrons across the wings.
-  chevron,
-
-  /// Two-tone diagonal split with a crisp edge line.
-  split,
-
-  /// Fine hex-mesh plating.
-  hex,
-
-  /// Animated light sweep running tail to nose.
-  pulse,
-}
-
-/// Hull paint schemes sold in the Armory. [standard] is the free stock
+/// Hull patterns sold in the Armory. [standard] is the free stock
 /// paint; every other livery is a non-consumable whose store product ID is
 /// `com.pranta.cosmostrike.<id>` (see `ProductIds`).
 ///
@@ -47,46 +22,46 @@ enum LiveryType {
   String get displayName {
     switch (this) {
       case LiveryType.standard:
-        return 'Standard Issue';
+        return 'Factory';
       case LiveryType.aurum:
-        return 'Aurum';
+        return 'Racing Stripe';
       case LiveryType.vanta:
-        return 'Vanta';
+        return 'Outline';
       case LiveryType.redline:
-        return 'Redline';
+        return 'Chevron';
       case LiveryType.glacier:
-        return 'Glacier';
+        return 'Mesh';
       case LiveryType.ionic:
-        return 'Ionic';
+        return 'Scanner';
       case LiveryType.solstice:
-        return 'Solstice';
+        return 'Two-Tone';
       case LiveryType.viridian:
-        return 'Viridian';
+        return 'Scales';
       case LiveryType.prism:
-        return 'Prism';
+        return 'Shimmer';
     }
   }
 
   String get description {
     switch (this) {
       case LiveryType.standard:
-        return 'Factory graphite with the prism keel stripe.';
+        return 'The Twin Engine as it left the yard.';
       case LiveryType.aurum:
-        return 'Gold-leaf plating with twin racing stripes.';
+        return 'Two light stripes down the hull.';
       case LiveryType.vanta:
-        return 'Light-eating matte black, cut by a cyan edge.';
+        return 'A hollow hull. Only the edge is inked.';
       case LiveryType.redline:
-        return 'Crimson hull with attack chevrons on the wings.';
+        return 'Light arrowheads pointing the way you fly.';
       case LiveryType.glacier:
-        return 'Ice-blue armour over hex-mesh plating.';
+        return 'Fine checker plating.';
       case LiveryType.ionic:
-        return 'Charged cyan hull with a violet pulse sweep.';
+        return 'A light bar sweeps the hull, tail to nose.';
       case LiveryType.solstice:
-        return 'Amber and pink, split on the diagonal.';
+        return 'Dark nose, half-ink tail.';
       case LiveryType.viridian:
-        return 'Mint-to-teal finish with deep chevrons.';
+        return 'Layered bands from nose to tail.';
       case LiveryType.prism:
-        return 'The full prism, sweeping the hull end to end.';
+        return 'Three shades run along the hull, always moving.';
     }
   }
 
@@ -111,62 +86,6 @@ enum LiveryType {
         return 4.99;
     }
   }
-
-  LiveryDecal get decal {
-    switch (this) {
-      case LiveryType.standard:
-        return LiveryDecal.none;
-      case LiveryType.aurum:
-        return LiveryDecal.stripe;
-      case LiveryType.vanta:
-      case LiveryType.solstice:
-        return LiveryDecal.split;
-      case LiveryType.redline:
-      case LiveryType.viridian:
-        return LiveryDecal.chevron;
-      case LiveryType.glacier:
-        return LiveryDecal.hex;
-      case LiveryType.ionic:
-      case LiveryType.prism:
-        return LiveryDecal.pulse;
-    }
-  }
-
-  /// Palette: first stop tints the hull, last stop paints the decal.
-  /// Palettes with more than two stops cycle over time ([cycles]).
-  List<Color> get colors {
-    switch (this) {
-      case LiveryType.standard:
-        return const [Color(0xFF7CF5FF), Color(0xFFA78BFA)];
-      case LiveryType.aurum:
-        return const [Color(0xFFFFD58A), Color(0xFFB8862E)];
-      case LiveryType.vanta:
-        return const [Color(0xFF15151A), Color(0xFF7CF5FF)];
-      case LiveryType.redline:
-        return const [Color(0xFFFF4D5E), Color(0xFF7A0F1E)];
-      case LiveryType.glacier:
-        return const [Color(0xFFBFF3FF), Color(0xFF3A8DDE)];
-      case LiveryType.ionic:
-        return const [Color(0xFF7CF5FF), Color(0xFFA78BFA)];
-      case LiveryType.solstice:
-        return const [Color(0xFFFFB347), Color(0xFFFF8AD8)];
-      case LiveryType.viridian:
-        return const [Color(0xFF9BFFC8), Color(0xFF138A72)];
-      case LiveryType.prism:
-        return const [
-          Color(0xFF7CF5FF),
-          Color(0xFFA78BFA),
-          Color(0xFFFF8AD8),
-          Color(0xFFFFD58A),
-        ];
-    }
-  }
-
-  Color get hullColor => colors.first;
-  Color get decalColor => colors.last;
-
-  /// Multi-stop palettes animate through their stops in flight.
-  bool get cycles => colors.length > 2;
 
   /// Parse a persisted / synced / product ID (new or pre-3.2). Unknown
   /// values fall back to [standard] so old data can never crash a render.
@@ -227,17 +146,17 @@ enum ExhaustType {
       case ExhaustType.stock:
         return 'Stock Thruster';
       case ExhaustType.ion:
-        return 'Ion Wake';
+        return 'Ion Line';
       case ExhaustType.plasma:
-        return 'Plasma Plume';
+        return 'Heavy Plume';
       case ExhaustType.ember:
-        return 'Ember Burn';
+        return 'Sparks';
       case ExhaustType.comet:
         return 'Comet Tail';
       case ExhaustType.pulse:
-        return 'Pulse Drive';
+        return 'Pulse Rings';
       case ExhaustType.quantum:
-        return 'Quantum Echo';
+        return 'Afterimage';
       case ExhaustType.nova:
         return 'Nova Stream';
     }
@@ -246,21 +165,21 @@ enum ExhaustType {
   String get description {
     switch (this) {
       case ExhaustType.stock:
-        return 'Standard thruster burn. No extra effect.';
+        return 'The standard burn. No extra effect.';
       case ExhaustType.ion:
-        return 'A thin cyan ion line that flickers at full burn.';
+        return 'One thin line that flickers at full burn.';
       case ExhaustType.plasma:
-        return 'A fat violet-pink plume of superheated plasma.';
+        return 'A fat, rolling plume.';
       case ExhaustType.ember:
-        return 'Orange sparks shed from the nozzle as you fly.';
+        return 'Loose sparks that fall away behind you.';
       case ExhaustType.comet:
-        return 'A long white-to-cyan tail that fades out slow.';
+        return 'The longest tail, breaking up at the end.';
       case ExhaustType.pulse:
-        return 'Shock rings fired off the engine at intervals.';
+        return 'Rings that grow as they leave the engine.';
       case ExhaustType.quantum:
-        return 'Ghost after-images of your hull trail behind.';
+        return 'Copies of your ship left hanging behind.';
       case ExhaustType.nova:
-        return 'A stream of particles across the full prism.';
+        return 'Two strands winding round each other.';
     }
   }
 
@@ -282,33 +201,6 @@ enum ExhaustType {
       case ExhaustType.quantum:
       case ExhaustType.nova:
         return 3.99;
-    }
-  }
-
-  List<Color> get colors {
-    switch (this) {
-      case ExhaustType.stock:
-        return const [];
-      case ExhaustType.ion:
-        return const [Color(0xFF7CF5FF), Color(0xFFB8FAFF)];
-      case ExhaustType.plasma:
-        return const [Color(0xFFA78BFA), Color(0xFFFF8AD8)];
-      case ExhaustType.ember:
-        return const [Color(0xFFFF8A3D), Color(0xFFFFC24B), Color(0xFFFF5A1F)];
-      case ExhaustType.comet:
-        return const [Color(0xFFFFFFFF), Color(0xFF7CF5FF)];
-      case ExhaustType.pulse:
-        return const [Color(0xFF7CF5FF), Color(0xFF9BFFC8)];
-      case ExhaustType.quantum:
-        return const [Color(0xFFA78BFA), Color(0xFF7CF5FF)];
-      case ExhaustType.nova:
-        return const [
-          Color(0xFF7CF5FF),
-          Color(0xFFA78BFA),
-          Color(0xFFFF8AD8),
-          Color(0xFFFFD58A),
-          Color(0xFF9BFFC8),
-        ];
     }
   }
 
@@ -451,7 +343,7 @@ class FleetKit {
     FleetKit(
       id: 'kit_recruit',
       name: 'Recruit Kit',
-      description: 'Two liveries and two exhausts to fly out of basic.',
+      description: 'Racing Stripe, Outline, Ion Line and Sparks.',
       liveries: [LiveryType.aurum, LiveryType.vanta],
       exhausts: [ExhaustType.ion, ExhaustType.ember],
       kitPrice: 3.99,
@@ -459,7 +351,7 @@ class FleetKit {
     FleetKit(
       id: 'kit_vanguard',
       name: 'Vanguard Kit',
-      description: 'Front-line paint and engines for a full wing.',
+      description: 'Chevron, Mesh, Scanner, Two-Tone and three exhausts.',
       liveries: [
         LiveryType.redline,
         LiveryType.glacier,

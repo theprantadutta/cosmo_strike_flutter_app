@@ -216,7 +216,7 @@ IconData _rewardIcon(BattlePassReward r) => switch (r.type) {
 String _rewardShort(BattlePassReward r) => switch (r.type) {
       BattlePassRewardType.coins => '${r.quantity} CR',
       BattlePassRewardType.xp => '${r.quantity} XP',
-      BattlePassRewardType.theme => 'SECTOR',
+      BattlePassRewardType.theme => 'BACKLIGHT',
       BattlePassRewardType.skin => 'LIVERY',
       BattlePassRewardType.trail => 'EXHAUST',
       BattlePassRewardType.powerUp => r.quantity > 1 ? '${r.quantity}× GEAR' : 'GEAR',
@@ -341,7 +341,7 @@ class _Header extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 32),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Flexible(
-                  // Plain sentence: "Next reward at Tier 3: Surge XP (Command lane)".
+                  // Plain sentence: "Next reward at Tier 3: Surge XP (All Access lane)".
                   child: Text.rich(
                     TextSpan(children: [
                       TextSpan(text: 'Next reward at Tier ${next.tier}: ', style: t.body),
@@ -354,7 +354,7 @@ class _Header extends StatelessWidget {
                       ),
                       if (next.isPremium)
                         TextSpan(
-                          text: state.isActive ? ' (Command lane)' : ' (Command lane, locked)',
+                          text: state.isActive ? ' (All Access lane)' : ' (All Access lane, locked)',
                           style: t.body.copyWith(color: CsColors.gold),
                         ),
                     ]),
@@ -391,8 +391,8 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Gold-bordered premium card. Free players: "Command lane locked" +
-/// UNLOCK pill. Strike Command: "Command lane active" + claimable count.
+/// Gold-bordered premium card. Free players: "All Access lane locked" +
+/// UNLOCK pill. Strike Command: "All Access lane active" + claimable count.
 class _PremiumCard extends StatelessWidget {
   const _PremiumCard({required this.state, required this.season, required this.onUnlock});
 
@@ -414,15 +414,15 @@ class _PremiumCard extends StatelessWidget {
     final String title;
     final String sub;
     if (hasPremium) {
-      title = 'Command lane active';
+      title = 'All Access lane active';
       sub = reachedPremium > 0
           ? '$reachedPremium ${reachedPremium == 1 ? 'reward' : 'rewards'} to claim'
           : (state.isValid ? 'All caught up' : 'Season closed');
     } else {
-      title = 'Command lane locked';
+      title = 'All Access lane locked';
       sub = reachedPremium > 0
           ? '$reachedPremium ${reachedPremium == 1 ? 'reward' : 'rewards'} waiting'
-          : '$totalPremium Command rewards this season';
+          : '$totalPremium All Access rewards this season';
     }
 
     return Container(
@@ -600,7 +600,7 @@ class _TierStrip extends StatelessWidget {
             SizedBox(height: gap),
             SizedBox(
               height: tileH,
-              child: Align(alignment: Alignment.centerLeft, child: CsLabel('Command', size: 10, color: CsColors.gold)),
+              child: Align(alignment: Alignment.centerLeft, child: CsLabel('All Access', size: 10, color: CsColors.gold)),
             ),
           ],
         ),
@@ -823,7 +823,7 @@ class _RewardDetailDialog extends StatelessWidget {
       maxWidth: 440,
       icon: _rewardIcon(reward),
       iconColor: accent,
-      eyebrow: 'Tier $tier · ${reward.isPremium ? 'Command lane' : 'Frontline track'} · ${reward.type.displayName}',
+      eyebrow: 'Tier $tier · ${reward.isPremium ? 'All Access lane' : 'Frontline track'} · ${reward.type.displayName}',
       title: reward.name,
       message: reward.description.isNotEmpty ? reward.description : null,
       content: Wrap(spacing: cs(8), runSpacing: cs(8), children: [
@@ -831,11 +831,11 @@ class _RewardDetailDialog extends StatelessWidget {
           const CsChip('Unlocked', kind: CsChipKind.mint, icon: Symbols.check_circle_rounded)
         else if (!unlocked)
           CsChip('Reach tier $tier to unlock', icon: Symbols.lock_rounded),
-        if (lockedBehindPro) const CsChip('Command lane', kind: CsChipKind.gold, icon: Symbols.workspace_premium_rounded),
+        if (lockedBehindPro) const CsChip('All Access lane', kind: CsChipKind.gold, icon: Symbols.workspace_premium_rounded),
       ]),
       actions: [
         CsButton.text(label: 'Close', onPressed: () => Navigator.of(context).pop()),
-        if (lockedBehindPro) CsButton.premium(label: 'Unlock Command lane', onPressed: onUnlockPro),
+        if (lockedBehindPro) CsButton.premium(label: 'Unlock All Access lane', onPressed: onUnlockPro),
       ],
     );
   }

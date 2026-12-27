@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cosmo_strike_flutter_app/models/premium_cosmetics.dart';
 import 'package:cosmo_strike_flutter_app/models/control_settings.dart';
 import 'package:cosmo_strike_flutter_app/screens/flight_controls_screen.dart';
 import 'package:cosmo_strike_flutter_app/services/control_settings_service.dart';
@@ -612,7 +613,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   /// One-tap color-blind friendly sector. Toggling on applies the high-contrast
   /// blue↔orange [GameTheme.highContrast] palette through the normal ThemeCubit
-  /// path (persisted + synced); toggling off returns to Prism Noir.
+  /// path (persisted + synced); toggling off returns to Handset.
   Widget _buildColorBlindControl(ThemeState themeState) {
     final isOn = themeState.currentTheme == GameTheme.highContrast;
     return _buildSwitchRow(
@@ -708,15 +709,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  /// Sectors tint GAMEPLAY only — menus always use Prism Noir. The picker
-  /// lives in the Armory's Sectors tab.
+  /// Backlights recolour the whole app. The picker
+  /// lives in the Armory's Backlights tab.
   Widget _buildThemeSelector(GameTheme theme) {
     final cs = context.cs;
     return _SettingRow(
-      icon: Symbols.public_rounded,
-      title: 'Sector · ${theme.displayName}',
-      subtitle: 'Colours your ship, hostiles and effects in flight. '
-          'Menus always use Prism Noir.',
+      icon: Symbols.contrast_rounded,
+      title: 'Backlight · ${theme.displayName}',
+      subtitle: 'The screen colour of the whole game, menus and flight.',
       first: true,
       onTap: () => context.push('${AppRoutes.store}?tab=4'),
       trailing: Row(
@@ -1262,7 +1262,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return _buildActionRow(
       icon: Symbols.star_rate_rounded,
       iconColor: CsColors.gold,
-      title: 'Rate Cosmo Strike',
+      title: 'Rate Space Shooter Classic',
       subtitle: 'Flying well? Leave a rating',
       onTap: () => getIt<ReviewService>().rateAppManually(),
     );
@@ -1273,7 +1273,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return _buildActionRow(
       icon: Symbols.share_rounded,
       title: 'Recruit Pilots',
-      subtitle: 'Send Cosmo Strike to a friend',
+      subtitle: 'Send Space Shooter Classic to a friend',
       onTap: () => ShareService().shareApp(),
     );
   }
@@ -1513,7 +1513,7 @@ extension _SettingsPremium on _SettingsScreenState {
                 children: [
                   pro
                       ? CsHeadline(const ['Strike ', 'Command'], prismIndex: 1, style: t.display(20, em: -0.02))
-                      : Text('Strike Command', style: t.display(20, em: -0.02)),
+                      : Text('All Access', style: t.display(20, em: -0.02)),
                   SizedBox(height: cs(3)),
                   Text(
                     pro ? 'Membership active' : 'Not enlisted',
@@ -1545,7 +1545,7 @@ extension _SettingsPremium on _SettingsScreenState {
       padding: EdgeInsets.only(bottom: context.cs(14)),
       child: CsButton.premium(
         onPressed: () => context.push(AppRoutes.premiumBenefits),
-        label: 'Join Strike Command',
+        label: 'Join All Access',
         icon: Symbols.workspace_premium_rounded,
         expand: true,
       ),
@@ -1789,6 +1789,16 @@ extension _SettingsPremium on _SettingsScreenState {
   String _formatProductName(String productId) {
     // Strip store prefix before formatting
     final bare = ProductIds.stripPrefix(productId);
+    // Today's names; retired products fall through to their old id.
+    if (bare.startsWith('command_')) {
+      return 'All Access ${bare.endsWith('annual') ? 'Annual' : 'Monthly'}';
+    }
+    if (bare == FleetKit.sectorAtlasId) return 'Backlight Collection';
+    final name = FleetKit.byId(bare)?.name ??
+        (bare.startsWith('livery_') ? LiveryType.tryParse(bare)?.displayName : null) ??
+        (bare.startsWith('exhaust_') ? ExhaustType.tryParse(bare)?.displayName : null) ??
+        (bare.startsWith('sector_') ? GameTheme.fromId(bare)?.displayName : null);
+    if (name != null) return name;
     return bare
         .replaceAll(RegExp(r'^(skin|livery|exhaust|sector|kit|cup)_'), '')
         .replaceAll('_', ' ')

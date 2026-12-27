@@ -199,7 +199,7 @@ class _LoadingScreenState extends State<LoadingScreen>
       await _updateProgress(
         0.4,
         'Loading cockpit settings…',
-        'Controls, audio, Sectors',
+        'Controls, audio, backlight',
       );
       await _boundedStep<void>(
         'preferences',

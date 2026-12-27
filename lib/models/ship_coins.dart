@@ -158,7 +158,7 @@ enum CoinSpendingCategory {
       case CoinSpendingCategory.extraLives:
         return 'Revives';
       case CoinSpendingCategory.themes:
-        return 'Sectors';
+        return 'Backlights';
     }
   }
 
@@ -375,7 +375,7 @@ class DailyLoginBonus {
       const DailyLoginBonus(
         day: 7,
         coins: 10,
-        bonusItem: 'Premium Sector (1 day)',
+        bonusItem: 'Premium backlight (1 day)',
         isCollected: false,
       ),
     ];
