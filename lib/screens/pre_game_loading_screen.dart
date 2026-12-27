@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cosmo_strike_flutter_app/models/control_settings.dart';
+import 'package:cosmo_strike_flutter_app/services/control_settings_service.dart';
 import 'package:cosmo_strike_flutter_app/game/game_assets.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/game/game_settings_cubit.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/tournament/tournament_context_cubit.dart';
@@ -87,7 +89,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
     'Blitz gives you three minutes. Score everything.',
     'Cruise: enemies hold fire. Learn the patterns.',
     'Knife Edge: one hit ends the run. Fly clean.',
-    'The D-Pad gives precise steering; swipe is faster.',
+    'Drag, D-pad, joystick or keypad: pick yours in Settings.',
     'Pause anytime from the HUD. The clock holds with you.',
   ];
 
@@ -216,8 +218,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
     final isOverride = activeMode != settingsMode;
     final isDaily =
         context.select<TournamentContextCubit, bool>((c) => c.state.isDailyRun);
-    final dPadEnabled =
-        context.select<GameSettingsCubit, bool>((c) => c.state.dPadEnabled);
+    final controls = ControlSettingsService.instance.value.scheme;
     final highScore =
         context.select<GameSettingsCubit, int>((c) => c.state.highScore);
 
@@ -238,7 +239,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
               child: _Entrance(
                 child: CsFitColumn(
                   alignment: Alignment.centerLeft,
-                  children: _buildMission(activeMode, isOverride, dPadEnabled, daily: isDaily),
+                  children: _buildMission(activeMode, isOverride, controls, daily: isDaily),
                 ),
               ),
             ),
@@ -261,7 +262,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
 
   // ---- LEFT: level + mode ----
 
-  List<Widget> _buildMission(GameMode mode, bool isOverride, bool dPad, {bool daily = false}) {
+  List<Widget> _buildMission(GameMode mode, bool isOverride, ControlScheme controls, {bool daily = false}) {
     final cs = context.cs;
     final t = cs.type;
     final level = widget.startLevel;
@@ -319,8 +320,8 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
       ),
       SizedBox(height: cs(14)),
       CsChip(
-        dPad ? 'D-Pad controls' : 'Swipe controls',
-        icon: dPad ? Symbols.gamepad_rounded : Symbols.swipe_rounded,
+        '${controls.label} controls',
+        icon: controls.hasPad ? Symbols.gamepad_rounded : Symbols.swipe_rounded,
         size: 10,
       ),
     ];

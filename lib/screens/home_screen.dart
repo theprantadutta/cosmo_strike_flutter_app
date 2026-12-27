@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cosmo_strike_flutter_app/screens/flight_controls_screen.dart';
+import 'package:cosmo_strike_flutter_app/services/control_settings_service.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/auth/auth_cubit.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/coins/coins_cubit.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/game/game_settings_cubit.dart';
@@ -123,7 +125,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
   /// Home's interruptions, strictly one at a time: Play update offer
   /// (Android, not before the first run; ends the queue for that visit) ->
   /// walkthrough (first visit; ends the queue for that visit) -> daily
-  /// bonus -> game-mode picker (after the first run) -> notification
+  /// bonus -> controls picker (after the first run) -> game-mode picker (after the first run) -> notification
   /// soft-ask (after onboarding). Each step is a no-op once done, so re-running on every
   /// return to Home is cheap.
   Future<void> _runPromptQueue() async {
@@ -146,6 +148,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
       await _checkDailyBonus();
       if (!mounted || !_onTop) return;
       final firstRun = FirstRunService.instance;
+      if (firstRun.gamesStarted >= 1 && await _maybeOfferControls()) return;
+      if (!mounted || !_onTop) return;
       if (firstRun.gamesStarted >= 1 && await _maybeShowGameModePrompt()) return;
       if (!mounted || !_onTop || !firstRun.hasCompletedOnboarding) return;
       await NotificationSoftAsk.maybeShow(context);
@@ -169,6 +173,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
     if (flow != UpdateFlow.offer || !updates.offerPending) return false;
     if (!mounted || !_onTop) return false;
     await showPlayUpdateOfferDialog(context);
+    return true;
+  }
+
+  /// The controls picker, once, after a new pilot's first run (never for
+  /// someone who already chose, or who was here before the four schemes).
+  Future<bool> _maybeOfferControls() async {
+    final controls = ControlSettingsService.instance;
+    if (FirstRunService.instance.hasCompletedOnboarding || !controls.pickerDue) {
+      return false;
+    }
+    await controls.markPickerOffered();
+    if (!mounted) return false;
+    await FlightControlsScreen.open(context);
     return true;
   }
 

@@ -3,6 +3,10 @@ import 'dart:math' as math;
 
 import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/models/control_settings.dart';
+import 'package:cosmo_strike_flutter_app/screens/flight_controls_screen.dart';
+import 'package:cosmo_strike_flutter_app/services/control_settings_service.dart';
+import 'package:cosmo_strike_flutter_app/widgets/flight_pad.dart';
 import 'package:cosmo_strike_flutter_app/game/cosmo_palette.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -46,7 +50,6 @@ import '../services/walkthrough_service.dart';
 import '../theme/lcd_palette.dart';
 import '../ui/cs.dart';
 import '../ui/design/immersive.dart';
-import '../widgets/game_dpad.dart';
 import '../widgets/gameplay/game_over_overlay.dart';
 import '../widgets/gameplay/hud_motion.dart';
 import '../widgets/gameplay/level_complete_overlay.dart';
@@ -89,8 +92,7 @@ class _GameplayScreenState extends State<GameplayScreen>
   GameResult? _lastResult;
 
   // Snapshotted control settings (mid-run changes don't retro-apply).
-  late final bool _dPadEnabled;
-  late final DPadPosition _dPadPosition;
+  final _controls = ControlSettingsService.instance;
 
   /// Outcomes of the incremental per-level-clear persists, keyed by
   /// stage id — drives the "LEVEL N+1 UNLOCKED" flourish + end rewards.
@@ -208,8 +210,6 @@ class _GameplayScreenState extends State<GameplayScreen>
 
     _settingsCubit = context.read<GameSettingsCubit>();
     final settings = _settingsCubit.state;
-    _dPadEnabled = settings.dPadEnabled;
-    _dPadPosition = settings.dPadPosition;
 
     // Capture the tournament context for this run (set by the tournament
     // detail screen / Daily Run before launching). Held for the screen's
@@ -334,14 +334,16 @@ class _GameplayScreenState extends State<GameplayScreen>
       armedLoadoutKey: loadoutKey,
       screenShake: settings.screenShakeEnabled,
       tutorial: _tutorialRun,
-      dPadControls: _dPadEnabled,
+      controls: _controls.value.scheme,
+      autoFire: _controls.value.autoFire || DemoMode.enabled,
       onTutorialOutcome: _handleTutorialOutcome,
       selectedSkinId: premium.selectedSkinId,
       selectedTrailId: premium.selectedTrailId,
       trailEffectsEnabled: themeState.trailSystemEnabled,
     );
+    _controls.addListener(_onControlsChanged);
     if (DemoMode.enabled) _game.phaseNotifier.addListener(_demoOnPhase);
-    RunSession.begin(mode: _mode, startLevel: widget.startLevel, controlScheme: _dPadEnabled ? 'dpad' : 'drag', previousBest: _prevBestScore, phase: _game.phaseNotifier, score: _game.scoreNotifier);
+    RunSession.begin(mode: _mode, startLevel: widget.startLevel, controlScheme: _controls.value.scheme.name, previousBest: _prevBestScore, phase: _game.phaseNotifier, score: _game.scoreNotifier);
     if (_tutorialRun) {
       _game.onTutorialStep = (beat, completed) {
         final analytics = GetIt.I<AnalyticsFacade>();
@@ -502,6 +504,7 @@ class _GameplayScreenState extends State<GameplayScreen>
 
   @override
   void dispose() {
+    _controls.removeListener(_onControlsChanged);
     // Leaving mid-run by any path that didn't already save (no-op after
     // quit / restart / game over).
     _persistAbandonedRun();
@@ -969,9 +972,26 @@ class _GameplayScreenState extends State<GameplayScreen>
 
   void _steerBy(Offset delta) {
     RunSession.current?.markFirstInput('drag');
-    _game.steerBy(
-      Vector2(delta.dx * _dragSensitivity, delta.dy * _dragSensitivity),
-    );
+    final k = _dragSensitivity * _controls.value.sensitivity;
+    _game.steerBy(Vector2(delta.dx * k, delta.dy * k));
+  }
+
+  /// New controls apply to the run in progress.
+  void _onControlsChanged() {
+    final c = _controls.value;
+    _game
+      ..releaseInputs()
+      ..controls = c.scheme
+      ..autoFire = c.autoFire || DemoMode.enabled;
+    if (mounted) setState(() {});
+  }
+
+  void _holdTrigger(bool on) =>
+      _game.triggerHeld = on && _game.phase == GamePhase.playing;
+
+  void _openControls() {
+    _game.pauseGame();
+    unawaited(FlightControlsScreen.open(context));
   }
 
   // ---- Revive ----
@@ -1150,24 +1170,32 @@ class _GameplayScreenState extends State<GameplayScreen>
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    final dPadOnRight =
-        _dPadEnabled && _dPadPosition == DPadPosition.bottomRight;
-    final dPadOnLeft = _dPadEnabled && _dPadPosition == DPadPosition.bottomLeft;
-    final dPadCenter =
-        _dPadEnabled && _dPadPosition == DPadPosition.bottomCenter;
+    final controls = _controls.value;
+    final hasPad = controls.scheme.hasPad;
+    final padOnRight =
+        hasPad && controls.placement == DPadPosition.bottomRight;
+    final padOnLeft = hasPad && controls.placement == DPadPosition.bottomLeft;
+    final padCenter =
+        hasPad && controls.placement == DPadPosition.bottomCenter;
+    // The keypad fires with its own 5.
+    final fireButton =
+        !controls.autoFire && controls.scheme != ControlScheme.keypad;
 
     // HUD inset (28 in the design frame) and the bottom-corner controls'
     // footprint, so the boss bar never runs under the missile button or
     // the d-pad.
     final inset = cs(CsSpace.hud);
-    final missileSize = _OverdriveButton.sizeFor(cs);
-    const dPad = GameDPad.defaultDiameter;
+    final actionsWidth = _OverdriveButton.sizeFor(cs) +
+        (fireButton ? FireButton.sizeFor(cs) + cs(14) : 0);
+    final pad = controls.padSize;
     final gap = cs(24);
-    final leftReserve = dPadOnRight
-        ? missileSize + gap
-        : (dPadOnLeft ? dPad + gap : 0.0);
-    final rightReserve = dPadOnRight ? dPad + gap : missileSize + gap;
-    final bossLift = dPadCenter ? dPad + cs(12) : 0.0;
+    final leftReserve = controls.actionsOnLeft
+        ? actionsWidth + gap
+        : (padOnLeft ? pad + gap : 0.0);
+    final rightReserve = !controls.actionsOnLeft
+        ? actionsWidth + gap
+        : (padOnRight ? pad + gap : 0.0);
+    final bossLift = padCenter ? pad + cs(12) : 0.0;
 
     return Scaffold(
       backgroundColor: CsColors.bgGame,
@@ -1186,10 +1214,10 @@ class _GameplayScreenState extends State<GameplayScreen>
                   behavior: HitTestBehavior.opaque,
                   // Relative drag: touching down does NOT teleport the steer
                   // target to the finger — only movement steers.
-                  onPanUpdate: (d) => _steerBy(d.delta),
+                  onPanUpdate: hasPad ? null : (d) => _steerBy(d.delta),
                   onTapDown: (_) {
                     RunSession.current?.markFirstInput('tap');
-                    if (!_game.autoFire) _game.firePrimary();
+                    if (!_game.autoFire && !hasPad) _game.firePrimary();
                   },
                   onDoubleTap: _game.fireMissile,
                   child: GameWidget(game: _game),
@@ -1227,26 +1255,41 @@ class _GameplayScreenState extends State<GameplayScreen>
                         ),
                       ),
 
-                      // Optional on-screen d-pad (settings-driven,
-                      // snapshotted).
-                      if (_dPadEnabled)
+                      // The on-screen pad the player chose, if any.
+                      if (hasPad)
                         SafeArea(
                           child: Align(
-                            alignment: switch (_dPadPosition) {
-                              DPadPosition.bottomLeft => Alignment.bottomLeft,
-                              DPadPosition.bottomCenter =>
-                                Alignment.bottomCenter,
-                              DPadPosition.bottomRight => Alignment.bottomRight,
-                            },
+                            alignment: padAlignment(controls.placement),
                             child: Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: inset,
                                 vertical: cs(20),
                               ),
-                              child: GameDPad(
+                              child: FlightPad(
+                                settings: controls,
                                 onDirection: (dir) => _game.setMoveDirection(
                                   Vector2(dir.dx, dir.dy),
                                 ),
+                                onTrigger: _holdTrigger,
+                                onMissile: _game.fireMissile,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      // First run only: a way out for anyone who doesn't
+                      // like dragging, without a question in front of it.
+                      if (_onboardingRunNumber == 1 && !_controls.chosen)
+                        SafeArea(
+                          child: Align(
+                            alignment: Alignment.bottomLeft,
+                            child: Padding(
+                              padding: EdgeInsets.all(inset),
+                              child: CsButton.secondary(
+                                label: 'Controls',
+                                icon: Symbols.gamepad_rounded,
+                                size: CsButtonSize.small,
+                                onPressed: _openControls,
                               ),
                             ),
                           ),
@@ -1255,14 +1298,18 @@ class _GameplayScreenState extends State<GameplayScreen>
                       // Missile fire button (docks away from the d-pad).
                       SafeArea(
                         child: Align(
-                          alignment: dPadOnRight
+                          alignment: controls.actionsOnLeft
                               ? Alignment.bottomLeft
                               : Alignment.bottomRight,
                           child: Padding(
                             // Same inset on both axes so the cluster sits
                             // square in its corner.
                             padding: EdgeInsets.all(inset),
-                            child: _ActionButtons(game: _game),
+                            child: _ActionButtons(
+                              game: _game,
+                              left: controls.actionsOnLeft,
+                              onFire: fireButton ? _holdTrigger : null,
+                            ),
                           ),
                         ),
                       ),
@@ -1388,6 +1435,7 @@ class _GameplayScreenState extends State<GameplayScreen>
                           outcomes: _outcomes,
                           runLabel: _runLabel,
                           onResume: _game.resumeGame,
+                          onControls: _openControls,
                           onRestart: _confirmRestart,
                           onQuit: _confirmQuit,
                           // Opt-in rewarded "+1 life" perk — shown only when an ad
@@ -1790,21 +1838,35 @@ class _BossBar extends StatelessWidget {
 /// Bottom-corner actions: the Overdrive button (big, ring = meter) with the
 /// missile launcher stacked above it.
 class _ActionButtons extends StatelessWidget {
-  const _ActionButtons({required this.game});
+  const _ActionButtons({required this.game, this.left = false, this.onFire});
   final CosmoStrikeGame game;
+
+  /// Docked bottom-left (the pad is on the right).
+  final bool left;
+
+  /// Manual fire: a third, bigger button in the very corner.
+  final ValueChanged<bool>? onFire;
 
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
     // The smaller missile chip shares the Overdrive button's centre line;
     // edge-aligning both left them 13pt off-axis in the corner.
-    return Column(
+    final column = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         _MissileChip(game: game),
         SizedBox(height: cs(10)),
         _OverdriveButton(game: game),
       ],
+    );
+    final onFire = this.onFire;
+    if (onFire == null) return column;
+    final row = [column, SizedBox(width: cs(14)), FireButton(onHeld: onFire)];
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: left ? row.reversed.toList() : row,
     );
   }
 }

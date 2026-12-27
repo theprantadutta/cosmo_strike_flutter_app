@@ -56,7 +56,8 @@ put sign-in, privacy, notifications or setup choices in front of the first run.
   (`PrivacyPolicy.needsReconsent`). Read-only `/privacy-policy` from Settings.
 - **Home prompt queue** (`home_screen._runPromptQueue`, re-runs on return via
   `appRouteObserver`): Play update offer (Android, ends the queue) →
-  walkthrough (first visit, ends the queue) → daily bonus → game-mode picker
+  walkthrough (first visit, ends the queue) → daily bonus → controls picker
+  (once, after run 1) → game-mode picker
   (after run 1) → notification soft-ask (after onboarding). One at a time —
   never stack dialogs.
 - **In-app updates** (Android only; `InAppUpdateService` + pure
@@ -262,6 +263,15 @@ downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
   outlines, spikes and pointed stars with a clear edge = danger; scenery only
   ever uses the faint "mist" tone. Nothing hostile may look like a badge. Look:
   `RETRO_PICKUPS=1 RETRO_PREVIEW=<folder> flutter test test/retro_preview_test.dart`.
+- **Four ways to fly** (`models/control_settings.dart`): Drag (default), D-pad,
+  Joystick (the old analog "D-Pad"), Keypad (2/4/6/8, corners diagonal, 5 =
+  FIRE, or missile while auto-fire is on). `ControlSettingsService` keeps them
+  per device in SharedPreferences and a running game follows it live; the old
+  synced `dPadEnabled` / position are only a fallback and are still written.
+  `FlightPad` / `FireButton` use raw pointers and always let go;
+  `game.releaseInputs()` runs on pause. `FlightControlsScreen` opens from
+  Settings, Pause, a small button in the very first run, and once after it.
+  Pictures: `CONTROLS_PREVIEW=<folder> flutter test test/flight_controls_test.dart`.
 - **Upgrade draft** (`run_upgrades.dart`, `widgets/gameplay/upgrade_draft_overlay.dart`):
   pick 1 of 3 after every level clear; stacks for the run only.
 - **Hangar** (`hangar.dart`, `services/hangar_service.dart`, `screens/hangar_screen.dart`):

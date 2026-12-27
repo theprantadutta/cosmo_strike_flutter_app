@@ -139,7 +139,8 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
           _InfoRow(
             leading: CsIconDisc(Symbols.bolt_rounded),
             title: 'Auto-Fire',
-            body: 'Your cannon fires by itself — focus on flying',
+            body: 'Your cannon fires by itself. Turn it off in Settings to '
+                'shoot with FIRE, or 5 on the keypad',
           ),
           _InfoRow(
             leading: CsIconDisc(Symbols.touch_double_rounded),
@@ -153,8 +154,9 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
           ),
           _InfoRow(
             leading: CsIconDisc(Symbols.gamepad_rounded),
-            title: 'D-Pad (optional)',
-            body: 'Prefer old-school? Enable the on-screen D-pad in Settings',
+            title: 'Four ways to fly',
+            body: 'Drag, D-pad, joystick or a phone keypad. Pick one in '
+                'Settings or from Pause',
           ),
         ];
       case 2:

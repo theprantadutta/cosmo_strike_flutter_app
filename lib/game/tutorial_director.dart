@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart' show IconData, Icons;
 
+import '../models/control_settings.dart';
 import 'components/bullets.dart';
 import 'components/enemy.dart';
 import 'components/fx.dart';
@@ -139,11 +140,16 @@ class TutorialDirector extends Component
       case _TutorialBeat.steer:
         game.tutorialNotifier.value = TutorialPrompt(
           title: 'FLIGHT CONTROLS',
-          body: game.dPadControls
-              ? 'Hold the D-PAD to fly your ship around.'
-              : 'DRAG anywhere on screen to steer — your ship '
-                  'mirrors your finger.',
-          icon: game.dPadControls ? Icons.gamepad : Icons.swipe,
+          body: switch (game.controls) {
+            ControlScheme.drag => 'DRAG anywhere on screen to steer. Your '
+                'ship mirrors your finger.',
+            ControlScheme.dpad => 'Hold the D-PAD to fly your ship around.',
+            ControlScheme.joystick =>
+              'Push the JOYSTICK to fly your ship around.',
+            ControlScheme.keypad =>
+              'Hold 2 4 6 8 on the KEYPAD to fly. The corners go diagonal.',
+          },
+          icon: game.controls.hasPad ? Icons.gamepad : Icons.swipe,
           showSkip: false,
         );
         _lastShipPos = game.player.position.clone();
@@ -154,8 +160,8 @@ class TutorialDirector extends Component
           body: game.autoFire
               ? 'Your cannon fires automatically — line up with the '
                   'scout drones and destroy all $_droneGoal!'
-              : 'TAP to fire your cannon — destroy all '
-                  '$_droneGoal scout drones!',
+              : '${game.controls == ControlScheme.keypad ? 'Hold 5' : 'Hold FIRE'}'
+                  ' to shoot — destroy all $_droneGoal scout drones!',
           icon: Icons.gps_fixed,
         );
         _killBaseline = game.enemiesKilled;

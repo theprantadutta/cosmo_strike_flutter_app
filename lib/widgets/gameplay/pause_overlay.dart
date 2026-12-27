@@ -25,6 +25,7 @@ class PauseOverlay extends StatefulWidget {
     required this.outcomes,
     this.runLabel,
     required this.onResume,
+    required this.onControls,
     required this.onRestart,
     required this.onQuit,
     this.lifeAdReady = false,
@@ -42,6 +43,9 @@ class PauseOverlay extends StatefulWidget {
   final String? runLabel;
 
   final VoidCallback onResume;
+
+  /// Opens the controls; the run waits, and new ones apply to it.
+  final VoidCallback onControls;
 
   /// Restart / quit: the host confirms before abandoning the run.
   final VoidCallback onRestart;
@@ -118,6 +122,12 @@ class _PauseOverlayState extends State<PauseOverlay> {
                 runSpacing: cs(10),
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
+                  CsButton.secondary(
+                    label: 'Controls',
+                    icon: Symbols.gamepad_rounded,
+                    size: CsButtonSize.small,
+                    onPressed: widget.onControls,
+                  ),
                   // Opt-in rewarded perk: watch an ad → +1 life. Only
                   // rendered when an ad is loaded and the daily cap isn't
                   // hit, so it never shows as a dead button (and never for

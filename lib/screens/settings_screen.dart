@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cosmo_strike_flutter_app/models/control_settings.dart';
+import 'package:cosmo_strike_flutter_app/screens/flight_controls_screen.dart';
+import 'package:cosmo_strike_flutter_app/services/control_settings_service.dart';
 import 'package:cosmo_strike_flutter_app/core/di/injection.dart';
 import 'package:cosmo_strike_flutter_app/services/ads/ad_service.dart';
 import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dart';
@@ -68,7 +71,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final ScrollController _railScrollController = ScrollController();
   bool _soundEnabled = true;
   bool _musicEnabled = true;
-  bool _dPadEnabled = false;
   bool _screenShakeEnabled = false;
   // Hydrated in main.dart from the Drift settings row — the in-memory
   // singleton value is authoritative by the time this screen builds.
@@ -76,7 +78,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   // Accessibility: reduce-motion mirror. PreferencesService is a boot-time
   // singleton, so its value is authoritative by the time this screen builds.
   bool _reduceMotion = PreferencesService().reduceMotion;
-  DPadPosition _dPadPosition = DPadPosition.bottomCenter;
   GameMode _selectedGameMode = GameMode.sortie;
 
   // Notification preferences. Mirrored from NotificationService at init
@@ -135,14 +136,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _syncFromSettingsCubit(GameSettingsState s) {
     if (!s.isReady) return;
     final changed =
-        _dPadEnabled != s.dPadEnabled ||
-        _dPadPosition != s.dPadPosition ||
         _screenShakeEnabled != s.screenShakeEnabled ||
         _selectedGameMode != s.gameMode;
     if (!changed) return;
     setState(() {
-      _dPadEnabled = s.dPadEnabled;
-      _dPadPosition = s.dPadPosition;
       _screenShakeEnabled = s.screenShakeEnabled;
       _selectedGameMode = s.gameMode;
     });
@@ -196,10 +193,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() {
         _soundEnabled = _audioService.isSoundEnabled;
         _musicEnabled = _audioService.isMusicEnabled;
-        _dPadEnabled = settingsData['dPadEnabled'] ?? false;
         _screenShakeEnabled = settingsData['screenShakeEnabled'] ?? false;
-        _dPadPosition =
-            settingsData['dPadPosition'] ?? DPadPosition.bottomCenter;
       });
       // Game mode lives in SharedPreferences, not the cached settings map.
       _storageService.getGameMode().then((mode) {
@@ -213,16 +207,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _loadSettingsDirectly() async {
     await _audioService.initialize();
-    final dPadEnabled = await _storageService.isDPadEnabled();
     final screenShakeEnabled = await _storageService.isScreenShakeEnabled();
-    final dPadPosition = await _storageService.getDPadPosition();
     final gameMode = await _storageService.getGameMode();
     setState(() {
       _soundEnabled = _audioService.isSoundEnabled;
       _musicEnabled = _audioService.isMusicEnabled;
-      _dPadEnabled = dPadEnabled;
       _screenShakeEnabled = screenShakeEnabled;
-      _dPadPosition = dPadPosition;
       _selectedGameMode = gameMode;
     });
   }
@@ -237,8 +227,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return BlocListener<GameSettingsCubit, GameSettingsState>(
       listenWhen: (prev, curr) =>
           prev.isReady != curr.isReady ||
-          prev.dPadEnabled != curr.dPadEnabled ||
-          prev.dPadPosition != curr.dPadPosition ||
           prev.screenShakeEnabled != curr.screenShakeEnabled ||
           prev.gameMode != curr.gameMode,
       listener: (context, settingsState) =>
@@ -355,25 +343,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
       // 1. Controls (most frequently adjusted during gameplay)
       case 0:
         return [
-          _buildSwitchRow(
-            icon: Symbols.gamepad_rounded,
-            title: 'D-Pad Controls',
-            subtitle: 'On-screen analog pad for steering in flight',
-            value: _dPadEnabled,
-            first: true,
-            onChanged: (value) async {
-              setState(() {
-                _dPadEnabled = value;
-              });
-              await context.read<GameSettingsCubit>().updateDPadEnabled(value);
-              _analytics.trackSettingChanged(
-                settingName: 'dpad_enabled',
-                value: '$value',
-              );
-            },
+          ValueListenableBuilder<ControlSettings>(
+            valueListenable: ControlSettingsService.instance,
+            builder: (context, controls, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildActionRow(
+                  icon: Symbols.gamepad_rounded,
+                  title: 'Controls · ${controls.scheme.label}',
+                  subtitle: 'Drag, D-pad, joystick or keypad. Side, size and more',
+                  first: true,
+                  onTap: () => FlightControlsScreen.open(context),
+                ),
+                _buildSwitchRow(
+                  icon: Symbols.bolt_rounded,
+                  title: 'Auto-Fire',
+                  subtitle: 'Guns fire by themselves. Off: hold FIRE, or 5 on the keypad',
+                  value: controls.autoFire,
+                  onChanged: (value) {
+                    ControlSettingsService.instance
+                        .save(controls.copyWith(autoFire: value));
+                    _analytics.trackSettingChanged(
+                      settingName: 'auto_fire',
+                      value: '$value',
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-          // D-Pad Position Selector (only show when D-Pad is enabled)
-          if (_dPadEnabled) _buildDPadPositionSelector(),
           _buildSwitchRow(
             icon: Symbols.vibration_rounded,
             title: 'Haptic Feedback',
@@ -738,34 +736,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildDPadPositionSelector() {
-    final cs = context.cs;
-    return _SettingRow(
-      icon: Symbols.open_with_rounded,
-      title: 'D-Pad Position',
-      below: Padding(
-        padding: EdgeInsets.only(top: cs(4)),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: CsSegmented<DPadPosition>(
-            segments: {
-              for (final p in DPadPosition.values) p: p.displayName,
-            },
-            selected: _dPadPosition,
-            onChanged: (position) async {
-              setState(() {
-                _dPadPosition = position;
-              });
-              await context.read<GameSettingsCubit>().updateDPadPosition(
-                position,
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildControlInfo() {
     final cs = context.cs;
     return Column(
@@ -773,16 +743,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       children: [
         const CsLabel('Flight controls'),
         SizedBox(height: cs(6)),
-        _buildControlItem('Drag', 'Slide anywhere. The ship tracks your finger', first: true),
-        _buildControlItem('D-Pad', 'Analog steering (when enabled)'),
+        for (final (i, c) in ControlScheme.values.indexed)
+          _buildControlItem(c.label, c.help, first: i == 0),
         _buildControlItem('Double Tap', 'Fire a missile (uses ammo)'),
         _buildControlItem('Missile Button', 'Fire a missile (uses ammo)'),
         _buildControlItem('Pause Button', 'Pause / resume the run'),
-        SizedBox(height: cs(10)),
-        Text(
-          'Guns fire automatically. Fly the ship.'.toUpperCase(),
-          style: cs.type.micro,
-        ),
       ],
     );
   }
@@ -1896,7 +1861,7 @@ class _NavItem extends StatelessWidget {
 
 /// Settings row: hairline-separated, leading glyph, title, unclamped
 /// subtitle (settings copy is the documentation — never truncate it),
-/// optional extra content [below], trailing control.
+/// trailing control.
 class _SettingRow extends StatelessWidget {
   const _SettingRow({
     required this.icon,
@@ -1904,7 +1869,6 @@ class _SettingRow extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.onTap,
-    this.below,
     this.first = false,
     this.iconColor = CsColors.ink70,
     this.titleColor,
@@ -1916,7 +1880,6 @@ class _SettingRow extends StatelessWidget {
   final String? subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
-  final Widget? below;
   final bool first;
   final Color iconColor;
   final Color? titleColor;
@@ -1957,7 +1920,6 @@ class _SettingRow extends StatelessWidget {
                     style: subtitleColor == null ? t.body : t.body.copyWith(color: subtitleColor),
                   ),
                 ],
-                if (below != null) ...[SizedBox(height: cs(8)), below!],
               ],
             ),
           ),

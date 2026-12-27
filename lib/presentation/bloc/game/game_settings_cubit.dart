@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cosmo_strike_flutter_app/data/database/app_database.dart';
 import 'package:cosmo_strike_flutter_app/services/api_service.dart';
+import 'package:cosmo_strike_flutter_app/services/control_settings_service.dart';
 import 'package:cosmo_strike_flutter_app/services/storage_service.dart';
 import 'package:cosmo_strike_flutter_app/services/statistics_service.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart';
@@ -75,6 +76,8 @@ class GameSettingsCubit extends Cubit<GameSettingsState> {
           .getCrashFeedbackDuration();
       final dPadEnabled = await _storageService.isDPadEnabled();
       final dPadPosition = await _storageService.getDPadPosition();
+      await ControlSettingsService.instance
+          .load(legacyDPad: dPadEnabled, legacyPosition: dPadPosition);
       final screenShakeEnabled = await _storageService.isScreenShakeEnabled();
       final gameMode = await _storageService.getGameMode();
       final gameModePrompted = await _storageService.hasGameModeBeenPrompted();

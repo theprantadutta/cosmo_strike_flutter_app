@@ -6,6 +6,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../models/control_settings.dart';
 import '../models/level_run_result.dart';
 import '../models/premium_cosmetics.dart' show ExhaustType;
 import '../services/haptic_service.dart';
@@ -130,7 +131,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     this.armedLoadoutKey,
     this.screenShake = false,
     this.tutorial = false,
-    this.dPadControls = false,
+    this.controls = ControlScheme.drag,
     this.onTutorialOutcome,
     this.selectedSkinId = 'standard',
     this.selectedTrailId = 'stock',
@@ -227,9 +228,18 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   /// choreography starts only when the tutorial certifies or is skipped.
   final bool tutorial;
 
-  /// Whether the player chose D-pad controls — the tutorial's steer
-  /// prompt demos whichever input they actually have.
-  final bool dPadControls;
+  /// How the player flies, so the tutorial explains the input they have. Can
+  /// change mid-run (Pause > Controls).
+  ControlScheme controls;
+
+  /// The fire button (or keypad 5) is held, with manual fire.
+  bool triggerHeld = false;
+
+  /// Lets go of everything: pause, focus loss, a change of controls.
+  void releaseInputs() {
+    triggerHeld = false;
+    if (isLoaded) player.setMoveDirection(Vector2.zero());
+  }
 
   /// Fired once when the tutorial resolves: `true` = all beats done
   /// (PILOT CERTIFIED — the screen awards the completion bonus),
@@ -1484,6 +1494,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
 
   void pauseGame() {
     if (phase == GamePhase.playing) {
+      releaseInputs();
       phaseNotifier.value = GamePhase.paused;
       pauseEngine();
     }

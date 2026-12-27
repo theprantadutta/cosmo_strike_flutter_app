@@ -454,7 +454,7 @@ class PlayerShip extends PositionComponent
     }
 
     _fireCooldown -= dt;
-    if (game.autoFire &&
+    if ((game.autoFire || game.triggerHeld) &&
         _fireCooldown <= 0 &&
         !flyingIn &&
         game.phase == GamePhase.playing) {

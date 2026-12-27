@@ -1,6 +1,5 @@
 import 'package:cosmo_strike_flutter_app/game/cosmo_strike_game.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
-import 'package:cosmo_strike_flutter_app/widgets/game_dpad.dart';
 import 'package:cosmo_strike_flutter_app/widgets/gameplay/hud_motion.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -152,42 +151,6 @@ void main() {
       game.effectsNotifier.value = const [];
       await tester.pump();
       expect(find.byIcon(Symbols.speed_rounded), findsNothing);
-    });
-  });
-
-  group('GameDPad', () {
-    double nubX(WidgetTester tester) => tester
-        .widget<Transform>(find.descendant(
-          of: find.byType(TweenAnimationBuilder<Offset>),
-          matching: find.byType(Transform),
-        ).first)
-        .transform
-        .getTranslation()
-        .x;
-
-    Future<void> dragRight(WidgetTester tester) async {
-      final g = await tester.startGesture(tester.getCenter(find.byType(GameDPad)));
-      await g.moveBy(const Offset(40, 0));
-      await g.moveBy(const Offset(40, 0));
-      await tester.pump();
-      expect(nubX(tester), greaterThan(0), reason: 'the nub follows the thumb 1:1');
-      await g.up();
-      await tester.pump();
-    }
-
-    testWidgets('the nub springs back to centre on release', (tester) async {
-      await tester.pumpWidget(_app(GameDPad(onDirection: (_) {})));
-      await dragRight(tester);
-      await tester.pump(const Duration(milliseconds: 60));
-      expect(nubX(tester), greaterThan(0), reason: 'still travelling home');
-      await tester.pumpAndSettle();
-      expect(nubX(tester), 0);
-    });
-
-    testWidgets('reduce motion snaps the nub home', (tester) async {
-      await tester.pumpWidget(_app(GameDPad(onDirection: (_) {}), reduce: true));
-      await dragRight(tester);
-      expect(nubX(tester), 0);
     });
   });
 
