@@ -3,8 +3,9 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:cosmo_strike_flutter_app/models/control_settings.dart';
+import 'package:cosmo_strike_flutter_app/data/database/app_database.dart';
 import 'package:cosmo_strike_flutter_app/services/control_settings_service.dart';
 import 'package:cosmo_strike_flutter_app/game/game_assets.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/game/game_settings_cubit.dart';
@@ -12,11 +13,9 @@ import 'package:cosmo_strike_flutter_app/presentation/bloc/tournament/tournament
 import 'package:cosmo_strike_flutter_app/router/routes.dart';
 import 'package:cosmo_strike_flutter_app/services/audio_service.dart';
 import 'package:cosmo_strike_flutter_app/services/first_run_service.dart';
-import 'package:cosmo_strike_flutter_app/services/progression_service.dart';
-import 'package:cosmo_strike_flutter_app/services/statistics_service.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/campaign_catalog.dart';
-import 'package:cosmo_strike_flutter_app/utils/title_case.dart';
+import 'package:cosmo_strike_flutter_app/widgets/mission_briefing.dart';
 
 /// Pre-game loading screen shown between level select / Home LAUNCH and the
 /// Game screen.
@@ -32,10 +31,8 @@ import 'package:cosmo_strike_flutter_app/utils/title_case.dart';
 /// first tap on Play goes straight into the game; the game awaits the same
 /// memoized preload in onLoad).
 ///
-/// Prism Noir interstitial: LEFT = "LEVEL 03 / ASTEROID BELT" + the level
-/// name set huge with a prism tail, then the mode you're launching into and
-/// your control scheme. RIGHT = live status, prism progress line, your record
-/// (pilot level / best / games) and a rotating pro tip.
+/// [MissionBriefing] is the content (mission, boss, hostiles, your record); this
+/// screen adds the ship flying along the loading bar, the status and a tip.
 ///
 /// When both the floor and the preload are done, the screen does a
 /// `pushReplacement` to
@@ -54,8 +51,8 @@ class PreGameLoadingScreen extends StatefulWidget {
 class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
     with SingleTickerProviderStateMixin {
   // Shortest time the loader is on screen (polish floor; the real wait is
-  // the sprite preload).
-  static const Duration _minDuration = Duration(milliseconds: 800);
+  // the sprite preload). Long enough to read the briefing; a tap skips it.
+  static const Duration _minDuration = Duration(milliseconds: 2400);
   // Safety cap on waiting for the preload: past this the game takes over
   // (CosmoStrikeGame.onLoad awaits the same memoized future).
   static const Duration _maxAssetWait = Duration(seconds: 6);
@@ -64,7 +61,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
   // Progress the bar holds at while the assets are still decoding.
   static const double _holdProgress = 0.9;
   // How often the tip rotates.
-  static const Duration _tipRotation = Duration(milliseconds: 1400);
+  static const Duration _tipRotation = Duration(milliseconds: 2600);
 
   /// Stage milestones — each step drives the status label. Pairs are
   /// (fractional progress, status label). The bar runs to [_holdProgress]
@@ -106,6 +103,9 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
   /// Flips when the sprite preload settles (or times out).
   final ValueNotifier<bool> _assetsReady = ValueNotifier(false);
   bool _floorDone = false;
+
+  /// This level's best score and stars, from this device.
+  StageProgressRow? _record;
 
   @override
   void initState() {
@@ -154,12 +154,26 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
       }),
     );
 
+    unawaited(_loadRecord());
+
     // Kick off the visual progress AFTER the first frame so the entrance
     // animations get a clean start.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _progressController.forward();
     });
+  }
+
+  Future<void> _loadRecord() async {
+    final row = await GetIt.I<AppDatabase>().stageProgressDao.getStage(widget.startLevel);
+    if (mounted && row != null) setState(() => _record = row);
+  }
+
+  /// A tap means "I've read it": the bar runs out and the flight starts as
+  /// soon as the art is ready.
+  void _skip() {
+    if (_floorDone) return;
+    _progressController.animateTo(_holdProgress, duration: const Duration(milliseconds: 120));
   }
 
   /// Leaves once the polish floor has run AND the assets are ready.
@@ -219,215 +233,97 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
     final isDaily =
         context.select<TournamentContextCubit, bool>((c) => c.state.isDailyRun);
     final controls = ControlSettingsService.instance.value.scheme;
-    final highScore =
-        context.select<GameSettingsCubit, int>((c) => c.state.highScore);
 
-    final cs = context.cs;
     return PopScope(
       // Allow Android back to bail out to Home — there's no game state
       // to protect yet. _navigated guards against double navigation.
       canPop: true,
-      child: CsScaffold(
-        showTopBar: false,
-        stars: true,
-        washes: const [CsWash.violetTopRight, CsWash.cyanBottomLeft],
-        body: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              flex: 6,
-              child: _Entrance(
-                child: CsFitColumn(
-                  alignment: Alignment.centerLeft,
-                  children: _buildMission(activeMode, isOverride, controls, daily: isDaily),
-                ),
-              ),
-            ),
-            SizedBox(width: cs(44)),
-            Expanded(
-              flex: 4,
-              child: _Entrance(
-                delay: 0.25,
-                child: CsFitColumn(
-                  alignment: Alignment.centerLeft,
-                  children: _buildStatus(highScore),
-                ),
-              ),
-            ),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _skip,
+        child: CsScaffold(
+          title: isDaily ? 'Daily run' : 'Mission briefing',
+          trailing: [
+            CsLabel('Level ${widget.startLevel.toString().padLeft(2, '0')} / '
+                '${CampaignCatalog.biomeNameFor(widget.startLevel)}'),
           ],
+          body: MissionBriefing(
+            level: widget.startLevel,
+            mode: activeMode,
+            controlsLabel: controls.label,
+            bestScore: _record?.bestScore ?? 0,
+            stars: _record?.stars ?? 0,
+            daily: isDaily,
+            cupMode: isOverride,
+            bottom: _buildStatus(),
+          ),
         ),
       ),
     );
   }
 
-  // ---- LEFT: level + mode ----
+  // ---- BOTTOM: the ship flies along the loading bar, with a tip under it ----
 
-  List<Widget> _buildMission(GameMode mode, bool isOverride, ControlScheme controls, {bool daily = false}) {
+  Widget _buildStatus() {
     final cs = context.cs;
     final t = cs.type;
-    final level = widget.startLevel;
-    final accent = isOverride ? CsColors.gold : CsColors.ink55;
-    return [
-      Text(
-        daily
-            ? 'DAILY RUN · SAME SKY FOR EVERY PILOT TODAY'
-            : 'LEVEL ${level.toString().padLeft(2, '0')} / ${CampaignCatalog.biomeNameFor(level)}',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: t.mono(11, em: 0.16, color: daily ? CsColors.gold : CsColors.ink55),
-      ),
-      SizedBox(height: cs(16)),
-      FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.centerLeft,
-        child: _PrismTailTitle(name: titleCaseName(CampaignCatalog.levelNameFor(level))),
-      ),
-      SizedBox(height: cs(26)),
-      const CsHairline(),
-      SizedBox(height: cs(16)),
-      // The mode you're about to play.
-      Row(
-        children: [
-          CsIconDisc(CsIcons.mode(mode), size: 40, color: isOverride ? CsColors.gold : CsColors.ink),
-          SizedBox(width: cs(14)),
-          Expanded(
-            child: Column(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedBuilder(
+          animation: Listenable.merge([_progressController, _assetsReady]),
+          child: CsFlight(dot: cs(1.6)),
+          builder: (context, ship) {
+            final p = _displayProgress;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Align(alignment: Alignment(p * 2 - 1, 0), child: ship),
+                SizedBox(height: cs(6)),
+                CsProgressLine(value: p, gradient: CsGradients.prism, animate: false),
+                SizedBox(height: cs(10)),
                 Row(children: [
-                  Flexible(
+                  Expanded(
                     child: Text(
-                      isOverride ? 'CUP MODE' : 'MODE',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.mono(10, color: accent),
-                    ),
-                  ),
-                  if (isOverride) ...[
-                    SizedBox(width: cs(6)),
-                    Icon(Symbols.trophy_rounded, size: cs(13), color: CsColors.gold),
-                  ],
-                ]),
-                SizedBox(height: cs(4)),
-                Text(mode.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
-                SizedBox(height: cs(3)),
-                Text(mode.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
-              ],
-            ),
-          ),
-        ],
-      ),
-      SizedBox(height: cs(14)),
-      CsChip(
-        '${controls.label} controls',
-        icon: controls.hasPad ? Symbols.gamepad_rounded : Symbols.swipe_rounded,
-        size: 10,
-      ),
-    ];
-  }
-
-  // ---- RIGHT: live status + progress + record + tip ----
-
-  List<Widget> _buildStatus(int highScore) {
-    final cs = context.cs;
-    final t = cs.type;
-    final pilotLevel = ProgressionService().level;
-    final games = StatisticsService().statistics.totalGamesPlayed;
-    return [
-      AnimatedBuilder(
-        animation: Listenable.merge([_progressController, _assetsReady]),
-        builder: (context, _) {
-          final p = _displayProgress;
-          final status = _statusFor(p).replaceAll('...', '').toUpperCase();
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(children: [
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: CsMotion.base,
-                    // Only the incoming label: a crossfade draws two mono
-                    // labels on top of each other mid-transition.
-                    layoutBuilder: (current, previous) => Align(
-                      alignment: Alignment.centerLeft,
-                      child: current,
-                    ),
-                    child: Text(
-                      status,
-                      key: ValueKey(status),
+                      _statusFor(p).replaceAll('...', '').toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.mono(11, em: 0.16, color: CsColors.ink),
                     ),
                   ),
-                ),
-                SizedBox(width: cs(12)),
-                Text(
-                  '${(p * 100).round().toString().padLeft(2, '0')}%',
-                  style: t.mono(11, color: CsColors.ink55).copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  SizedBox(width: cs(12)),
+                  Text(
+                    '${(p * 100).round().toString().padLeft(2, '0')}%',
+                    style: t.mono(11, color: CsColors.ink).copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
-              ]),
-              SizedBox(height: cs(12)),
-              CsProgressLine(value: p, gradient: CsGradients.prism, animate: false),
-            ],
-          );
-        },
-      ),
-      SizedBox(height: cs(22)),
-      CsStatGrid(
-        columns: 3,
-        valueSize: 20,
-        stats: [
-          CsStat(pilotLevel.toString().padLeft(2, '0'), 'Pilot LV'),
-          CsStat(_compactNumber(highScore), 'Best'),
-          CsStat(_compactNumber(games), 'Runs'),
-        ],
-      ),
-      SizedBox(height: cs(20)),
-      Row(children: [
-        Icon(Symbols.lightbulb_rounded, size: cs(14), color: CsColors.gold),
-        SizedBox(width: cs(8)),
-        const CsLabel('Field note'),
-      ]),
-      SizedBox(height: cs(8)),
-      // Rotating tip with a short fade; fixed height stops jumps.
-      SizedBox(
-        height: cs(40),
-        child: AnimatedSwitcher(
-          duration: CsMotion.slow,
-          switchInCurve: CsMotion.standard,
-          switchOutCurve: CsMotion.standard,
-          layoutBuilder: (current, previous) => Stack(
-            alignment: Alignment.topLeft,
-            children: [...previous, ?current],
-          ),
-          child: Text(
-            _tips[_tipIndex],
-            key: ValueKey<int>(_tipIndex),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: t.body,
+                ]),
+              ],
+            );
+          },
+        ),
+        SizedBox(height: cs(6)),
+        // Rotating tip with a short fade; the fixed height stops jumps.
+        SizedBox(
+          height: cs(20),
+          child: AnimatedSwitcher(
+            duration: CsMotion.slow,
+            layoutBuilder: (current, _) =>
+                Align(alignment: Alignment.centerLeft, child: current),
+            child: Text(
+              _tips[_tipIndex],
+              key: ValueKey<int>(_tipIndex),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.body,
+            ),
           ),
         ),
-      ),
-    ];
-  }
-
-
-  /// 1234 -> "1.2K", 1500000 -> "1.5M". Keeps the stats from overflowing on
-  /// big lifetime numbers.
-  String _compactNumber(int n) {
-    if (n < 1000) return '$n';
-    if (n < 1000000) {
-      final v = (n / 1000);
-      return '${v.toStringAsFixed(v >= 100 ? 0 : 1)}K';
-    }
-    final v = (n / 1000000);
-    return '${v.toStringAsFixed(v >= 100 ? 0 : 1)}M';
+      ],
+    );
   }
 }
 
@@ -435,60 +331,4 @@ class _Stage {
   final double threshold;
   final String label;
   const _Stage(this.threshold, this.label);
-}
-
-/// One-shot fade + 12px rise (no looping effects). [delay] is a fraction of
-/// the 600ms run.
-class _Entrance extends StatelessWidget {
-  const _Entrance({required this.child, this.delay = 0});
-  final Widget child;
-  final double delay;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: CsMotion.countUp,
-      curve: Interval(delay, 1, curve: CsMotion.standard),
-      builder: (_, v, c) => Opacity(
-        opacity: v,
-        child: Transform.translate(offset: Offset(0, 12 * (1 - v)), child: c),
-      ),
-      child: child,
-    );
-  }
-}
-
-/// Two-line hero name: all but the last word on line 1, the last word on
-/// line 2 with its second half in prism ("Iron / Dread·nought") — the same
-/// treatment as the home hero.
-class _PrismTailTitle extends StatelessWidget {
-  const _PrismTailTitle({required this.name});
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final st = context.type.hero;
-    final words = name.split(' ');
-    final last = words.removeLast();
-    final cut = (last.length / 2).floor().clamp(1, last.length - 1);
-    final line2a = last.length > 1 ? last.substring(0, cut) : last;
-    final line2b = last.length > 1 ? last.substring(cut) : '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (words.isNotEmpty) Text(words.join(' '), maxLines: 1, style: st),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(line2a, maxLines: 1, style: st),
-            if (line2b.isNotEmpty) CsPrismText(line2b, style: st, maxLines: 1),
-          ],
-        ),
-      ],
-    );
-  }
 }

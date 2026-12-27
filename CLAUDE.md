@@ -319,6 +319,15 @@ downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
   in one nebula band, a low bare horizon; no full-screen colour wash, nothing
   that looks like trees, a city or clouds. Check all levels with
   `LEVEL_PREVIEW=<folder> flutter test test/level_preview_test.dart`.
+- **Mission briefing** (`widgets/mission_briefing.dart`, shown by
+  `pre_game_loading_screen.dart`): boss, hostiles and record come from the
+  level's own script (`MissionIntel`). About 2.4 s, a tap skips it; the first run
+  never sees it.
+- **Replays** (`replay_recorder.dart`, `models/game_replay.dart`): positions ten
+  times a second, last 60 s of a finished run, packed as 16-bit numbers and
+  redrawn by `replay_viewer_screen.dart`. It only watches the game. A new kind of
+  thing in flight needs a case in `ReplayRecorder._look`. Pictures:
+  `REPLAY_PREVIEW=<folder> flutter test test/replay_test.dart`.
 - **Terrain is gameplay**: `TerrainStrip` bands animate (SetPieceEvent
   corridor squeezes; growth rate-clamped; a rising band displaces the
   player without damage). `EnemyType.turret` mounts floor/ceiling.

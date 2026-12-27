@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cosmo_strike_flutter_app/data/database/app_database.dart';
@@ -281,21 +280,17 @@ class StorageService {
 
   // ==================== Replays ====================
 
-  Future<void> saveReplay(String replayId, String replayJson) async {
-    final data = json.decode(replayJson) as Map<String, dynamic>;
+  Future<void> saveReplay(GameReplay replay) async {
     await _gameDao?.saveReplay(
       ReplaysCompanion(
-        id: Value(replayId),
-        name: Value(data['name']),
-        score: Value(data['score'] ?? 0),
-        shipLength: Value(data['shipLength'] ?? 0),
-        gameDurationSeconds: Value(data['gameDurationSeconds'] ?? 0),
-        gameMode: Value(
-          GameMode.fromWire(data['gameMode'] as String?).wireName,
-        ),
-        boardSize: Value(data['boardSize'] ?? '20x20'),
-        replayData: Value(json.encode(data['replayData'] ?? [])),
-        isFavorite: Value(data['isFavorite'] ?? false),
+        id: Value(replay.id),
+        name: Value(replay.playerName),
+        score: Value(replay.finalScore),
+        // Old column name; holds the furthest level.
+        shipLength: Value(replay.level),
+        gameDurationSeconds: Value(replay.gameTimeSeconds),
+        gameMode: Value(GameMode.fromWire(replay.gameMode).wireName),
+        replayData: Value(replay.toJsonString()),
       ),
     );
   }
@@ -303,14 +298,7 @@ class StorageService {
   Future<String?> getReplay(String replayId) async {
     final replay = await _gameDao?.getReplay(replayId);
     if (replay == null) return null;
-    // Drift stores the full GameReplay JSON (frames + metadata) in
-    // replayData. Earlier this method wrapped that string in a second
-    // envelope — but every caller (ReplaysScreen, ReplayViewerScreen)
-    // passes the result straight into GameReplay.fromJsonString which
-    // expects the *inner* shape. The wrapper made fromJson see no
-    // frames / no totalFrames / no playerName at the top level, so
-    // every freshly-saved replay deserialized as empty and was then
-    // auto-deleted by the screen's 0-frame sanitize step.
+    // The whole GameReplay JSON, ready for GameReplay.fromJsonString.
     return replay.replayData;
   }
 

@@ -48,12 +48,9 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
     _replaysSub = _storageService.watchReplays().listen(
       (replays) {
         if (!mounted) return;
-        // Sanitize empty-frame rows in the background — they shouldn't
-        // exist in the fresh write path, but a historical bug let them
-        // accumulate. Schedule deletes off the stream callback so the
-        // delete-then-watch-re-emits loop is well-behaved.
+        // Rows from before the recorder worked hold no tape: clear them out.
         final bad = replays
-            .where((r) => r.frames.isEmpty || r.totalFrames == 0)
+            .where((r) => r.tape.isEmpty)
             .map((r) => r.id)
             .toList();
         // Purge the bad rows in the background, but DON'T skip the render —
@@ -65,7 +62,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
         }
         final sorted = [
           for (final r in replays)
-            if (r.frames.isNotEmpty && r.totalFrames != 0) r,
+            if (r.tape.isNotEmpty) r,
         ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
         setState(() {
           _replays = sorted;
@@ -90,7 +87,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
     return sorted;
   }
 
-  List<GameReplay> get _crashReplays => _replays.where((r) => r.crashReason != null).toList();
+  List<GameReplay> get _crashReplays => _replays.where((r) => r.shipLost).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +140,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
         ),
         SizedBox(height: cs(12)),
         Text(
-          '${_replays.length} SAVED · ${_crashReplays.length} SHIPS LOST',
+          '${_replays.length} SAVED / ${_crashReplays.length} ${_crashReplays.length == 1 ? 'SHIP' : 'SHIPS'} LOST',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: t.label,
@@ -151,7 +148,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
         SizedBox(height: cs(18)),
         CsFlight(dot: cs(3.4)),
         SizedBox(height: cs(14)),
-        Text('Tap a run to review it frame by frame.', style: t.body),
+        Text('Tap a run to watch its last minute again.', style: t.body),
       ],
     );
   }
@@ -185,8 +182,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
   Widget _buildReplayRow(BuildContext context, GameReplay replay, {required bool first}) {
     final cs = context.cs;
     final t = cs.type;
-    final summary = replay.getSummary();
-    final crashed = replay.crashReason != null;
+    final crashed = replay.shipLost;
 
     void open() {
       getIt<AnalyticsFacade>().trackReplayViewed();
@@ -195,11 +191,10 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
 
     final meta = [
       _formatDate(replay.createdAt).toUpperCase(),
-      '${summary['duration']}',
-      '${summary['kills']} KILLS',
-      '${replay.totalFrames} FRAMES',
-      '${summary['powerUpsCollected']} PWR',
-    ].join(' · ');
+      replay.formattedDuration,
+      '${replay.kills} KILLS',
+      '${replay.pickups} PICKUPS',
+    ].join('  /  ');
 
     return CsPressable(
       onTap: open,
@@ -239,8 +234,8 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
               Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.micro),
               SizedBox(height: cs(8)),
               Wrap(spacing: cs(6), runSpacing: cs(6), children: [
-                CsChip('${summary['outcome']}', kind: crashed ? CsChipKind.pink : CsChipKind.mint),
-                CsChip('Stage ${summary['maxLength']}'),
+                CsChip(replay.gameOutcome, kind: crashed ? CsChipKind.pink : CsChipKind.mint),
+                CsChip('Level ${replay.level}'),
                 if (replay.gameMode.isNotEmpty) CsChip(_prettyMode(replay.gameMode)),
               ]),
             ]),
@@ -250,7 +245,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
             label: 'Watch',
             icon: Symbols.play_arrow_rounded,
             size: CsButtonSize.small,
-            onPressed: () => context.push(AppRoutes.replayViewerPath(replay.id), extra: replay),
+            onPressed: open,
           ),
           SizedBox(width: cs(4)),
           CsIconButton(

@@ -39,8 +39,10 @@ class BossPod extends PositionComponent
   double _age = 0;
   double _flash = 0;
 
-  late final Sprite _sprite = Sprite(Flame.images.fromCache(
-      isShieldGenerator ? GameAssets.bossPodShield : GameAssets.bossPodEscort));
+  String get asset =>
+      isShieldGenerator ? GameAssets.bossPodShield : GameAssets.bossPodEscort;
+
+  late final Sprite _sprite = Sprite(Flame.images.fromCache(asset));
 
   static final Paint _flashPaint = Paint()
     ..colorFilter =

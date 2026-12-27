@@ -1,541 +1,417 @@
-import 'dart:async';
-import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:cosmo_strike_flutter_app/models/game_replay.dart';
-import 'package:cosmo_strike_flutter_app/services/storage_service.dart';
-import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 
+import '../game/game_assets.dart';
+import '../game/replay_recorder.dart';
+import '../models/game_replay.dart';
+import '../services/storage_service.dart';
+import '../ui/cs.dart';
+
+/// Plays a recorded run on the full screen, drawn with the same dots the game
+/// uses, with one control strip along the bottom.
 class ReplayViewerScreen extends StatefulWidget {
-  /// The replay ID for deep link support.
+  const ReplayViewerScreen({super.key, required this.replayId, this.replay});
+
   final String replayId;
 
-  /// Optional replay object (for instant display when navigating with object).
+  /// Already loaded (from the list). Null = read [replayId] from the device.
   final GameReplay? replay;
-
-  const ReplayViewerScreen({
-    super.key,
-    required this.replayId,
-    this.replay,
-  });
 
   @override
   State<ReplayViewerScreen> createState() => _ReplayViewerScreenState();
 }
 
-class _ReplayViewerScreenState extends State<ReplayViewerScreen> {
-  final StorageService _storageService = StorageService();
+class _ReplayViewerScreenState extends State<ReplayViewerScreen> with SingleTickerProviderStateMixin {
+  static const List<double> _speeds = [1, 2, .5];
 
-  GameReplay? _replay;
-  int _currentFrameIndex = 0;
-  bool _isPlaying = false;
-  double _playbackSpeed = 1.0;
-  Timer? _playbackTimer;
-  bool _isLoadingReplay = false;
-  String? _loadError;
+  ReplayScene? _scene;
+  bool _missing = false;
+
+  /// Seconds into the tape.
+  final ValueNotifier<double> _at = ValueNotifier(0);
+  late final Ticker _ticker = createTicker(_tick);
+  Duration _last = Duration.zero;
+  double _speed = 1;
 
   @override
   void initState() {
     super.initState();
-    _replay = widget.replay;
-
-    if (_replay == null) {
-      // Deep link: need to load replay from storage
-      _loadReplayFromId();
-    }
+    _load();
   }
 
-  Future<void> _loadReplayFromId() async {
-    setState(() {
-      _isLoadingReplay = true;
-      _loadError = null;
-    });
-
+  Future<void> _load() async {
     try {
-      final replayJson = await _storageService.getReplay(widget.replayId);
-      if (mounted) {
-        if (replayJson != null) {
-          final data = json.decode(replayJson) as Map<String, dynamic>;
-          setState(() {
-            _replay = GameReplay.fromJson(data);
-            _isLoadingReplay = false;
-          });
-        } else {
-          setState(() {
-            _loadError = 'Recording not found';
-            _isLoadingReplay = false;
-          });
-        }
+      var replay = widget.replay;
+      if (replay == null) {
+        final json = await StorageService().getReplay(widget.replayId);
+        if (json != null) replay = GameReplay.fromJsonString(json);
       }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _loadError = 'Recording failed to load';
-          _isLoadingReplay = false;
-        });
-      }
+      if (replay == null || replay.tape.isEmpty) throw StateError('no tape');
+      final scene = await ReplayScene.load(replay);
+      if (!mounted) return;
+      setState(() => _scene = scene);
+      _play();
+    } catch (_) {
+      if (mounted) setState(() => _missing = true);
     }
   }
 
   @override
   void dispose() {
-    _playbackTimer?.cancel();
+    _ticker.dispose();
+    _at.dispose();
     super.dispose();
   }
 
-  GameFrame? get _currentFrame {
-    final replay = _replay;
-    if (replay == null) return null;
-    return replay.frames.isNotEmpty && _currentFrameIndex < replay.frames.length
-        ? replay.frames[_currentFrameIndex]
-        : null;
+  void _tick(Duration now) {
+    final scene = _scene!;
+    final dt = (now - _last).inMicroseconds / 1e6;
+    _last = now;
+    _at.value = math.min(scene.seconds, _at.value + dt * _speed);
+    if (_at.value >= scene.seconds) setState(_ticker.stop);
   }
+
+  void _play() {
+    if (_at.value >= _scene!.seconds) _at.value = 0;
+    _last = Duration.zero;
+    setState(_ticker.start);
+  }
+
+  void _toggle() => _ticker.isActive ? setState(_ticker.stop) : _play();
 
   @override
   Widget build(BuildContext context) {
-    return CsScaffold(
-      title: _replay != null ? 'Flight Recorder · ${_replay!.playerName}' : 'Flight Recorder',
-      trailing: [
-        if (_replay != null) CsMeta(_replay!.formattedDuration, icon: Symbols.timer_rounded),
-      ],
-      body: _buildContent(context),
-    );
-  }
-
-  Widget _buildContent(BuildContext context) {
-    // Show loading state when fetching replay from deep link
-    if (_isLoadingReplay) {
-      return const CsLoadingState(label: 'Loading recording');
-    }
-
-    // Show error state
-    if (_loadError != null || _replay == null) {
-      return CsEmptyState.error(
-        title: _loadError ?? 'Recording not found',
-        action: CsButton.secondary(
-          label: 'Back',
-          icon: Symbols.arrow_back_rounded,
-          onPressed: () => Navigator.of(context).pop(),
-        ),
+    final scene = _scene;
+    if (scene == null) {
+      return CsScaffold(
+        title: 'Flight recorder',
+        body: _missing
+            ? CsEmptyState.error(
+                title: 'Recording not found',
+                action: CsButton.secondary(
+                  label: 'Back',
+                  icon: Symbols.arrow_back_rounded,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              )
+            : const CsLoadingState(label: 'Loading recording'),
       );
     }
-
-    return CsSplit(
-      leftFlex: 5,
-      left: CsFitColumn(
-        alignment: Alignment.centerLeft,
-        children: [
-          _buildGameInfo(context),
-          SizedBox(height: context.cs(18)),
-          _buildPlaybackControls(context),
-        ],
-      ),
-      right: Center(child: AspectRatio(aspectRatio: 1, child: _buildGameBoard(context))),
+    final cs = context.cs;
+    return CsScaffold(
+      showTopBar: false,
+      padding: EdgeInsets.zero,
+      body: Stack(children: [
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _toggle,
+            child: RepaintBoundary(child: CustomPaint(painter: ReplayPainter(scene, _at))),
+          ),
+        ),
+        SafeArea(
+          minimum: EdgeInsets.fromLTRB(cs(24), cs(14), cs(24), cs(14)),
+          child: Column(children: [
+            _hud(context, scene),
+            const Spacer(),
+            _controls(context, scene),
+          ]),
+        ),
+      ]),
     );
   }
 
-  Widget _buildGameInfo(BuildContext context) {
+  Widget _hud(BuildContext context, ReplayScene scene) {
     final cs = context.cs;
     final t = cs.type;
-    final replay = _replay!;
-    final frame = _currentFrame;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const CsLabel('Score'),
-        SizedBox(height: cs(6)),
-        FittedBox(
+    return Row(children: [
+      CsIconButton(
+        icon: Symbols.chevron_left_rounded,
+        tooltip: 'Back',
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      SizedBox(width: cs(12)),
+      Expanded(
+        child: FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text('${frame?.score ?? 0}', maxLines: 1, style: t.hudScore),
-        ),
-        SizedBox(height: cs(12)),
-        CsStatGrid(
-          columns: 3,
-          valueSize: 18,
-          cellPadding: 10,
-          stats: [
-            CsStat('${frame?.level ?? 1}', 'Level'),
-            CsStat('${_currentFrameIndex + 1}/${replay.totalFrames}', 'Frame'),
-            CsStat(replay.formattedDuration, 'Time'),
-          ],
-        ),
-        // Reserve a fixed slot for the event chip so the column doesn't
-        // grow/shrink each time a frame has (or stops having) a
-        // `gameEvent`. AnimatedSwitcher fades the chip within the slot.
-        SizedBox(height: cs(10)),
-        SizedBox(
-          height: cs(24),
-          child: AnimatedSwitcher(
-            duration: CsMotion.base,
-            transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
-            child: frame?.gameEvent != null
-                ? Align(
-                    key: ValueKey('event-${frame!.frameNumber}'),
-                    alignment: Alignment.centerLeft,
-                    child: _eventChip(frame.gameEvent!),
-                  )
-                : const SizedBox.shrink(key: ValueKey('event-empty')),
+          child: ValueListenableBuilder(
+            valueListenable: _at,
+            builder: (_, at, _) {
+              final s = scene.sampleAt(at);
+              return Row(children: [
+                Text('${s.score}', style: t.display(28, em: -.02, height: 1)),
+                SizedBox(width: cs(22)),
+                const CsLabel('Hull'),
+                SizedBox(width: cs(8)),
+                SizedBox(
+                  width: cs(90),
+                  height: cs(12),
+                  child: CustomPaint(painter: _HullPainter((s.hull / 100 * 9).ceil())),
+                ),
+                SizedBox(width: cs(22)),
+                Text(
+                  'L${s.level.toString().padLeft(2, '0')} / W${s.wave.toString().padLeft(2, '0')}',
+                  style: t.mono(12, color: CsColors.ink),
+                ),
+              ]);
+            },
           ),
         ),
-      ],
-    );
-  }
-
-  Widget _buildGameBoard(BuildContext context) {
-    final cs = context.cs;
-    final frame = _currentFrame;
-
-    const boardWidth = 20;
-    const boardHeight = 20;
-    const cellSize = 12.0;
-    const side = boardWidth * cellSize + 2;
-
-    final Widget inner = frame == null
-        ? Center(child: Text('NO FRAME DATA', style: cs.type.micro))
-        : CustomPaint(
-            size: const Size(boardWidth * cellSize, boardHeight * cellSize),
-            painter: ReplayBoardPainter(frame: frame, cellSize: cellSize),
-          );
-
-    // Fill the available height; the board is painted at its native cell
-    // size and scaled as one unit.
-    return FittedBox(
-      fit: BoxFit.contain,
-      child: Container(
-        width: side,
-        height: side,
-        padding: const EdgeInsets.all(1),
-        decoration: BoxDecoration(
-          color: CsColors.bgGame,
-          borderRadius: BorderRadius.circular(CsRadius.tile / 2),
-          border: Border.all(color: CsColors.lineSubtle),
-        ),
-        child: inner,
       ),
-    );
+      SizedBox(width: cs(12)),
+      CsChip('Replay', icon: Symbols.videocam_rounded),
+    ]);
   }
 
-  Widget _buildPlaybackControls(BuildContext context) {
+  Widget _controls(BuildContext context, ReplayScene scene) {
     final cs = context.cs;
     final t = cs.type;
-    final replay = _replay!;
-    final atStart = _currentFrameIndex <= 0;
-    final atEnd = _currentFrameIndex >= replay.totalFrames - 1;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Scrubber (theme slider: 2px ink track, white thumb).
-        Row(
-          children: [
-            Text('${_currentFrameIndex + 1}', style: t.micro),
-            Expanded(
-              child: Slider(
-                value: _currentFrameIndex.toDouble(),
-                min: 0,
-                max: (replay.totalFrames - 1).toDouble(),
-                onChanged: (value) {
-                  setState(() {
-                    _currentFrameIndex = value.round();
-                  });
-                },
-              ),
-            ),
-            Text('${replay.totalFrames}', style: t.micro),
-          ],
-        ),
-        SizedBox(height: cs(6)),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            CsIconButton(
-              icon: Symbols.skip_previous_rounded,
-              tooltip: 'Previous frame',
-              bordered: false,
-              onPressed: atStart ? null : _previousFrame,
-            ),
-            CsIconButton(
-              icon: Symbols.chevron_left_rounded,
-              tooltip: 'Step back',
-              onPressed: atStart ? null : () => _seekFrames(-1),
-            ),
-            _PlayButton(playing: _isPlaying, onPressed: _togglePlayback),
-            CsIconButton(
-              icon: Symbols.chevron_right_rounded,
-              tooltip: 'Step forward',
-              onPressed: atEnd ? null : () => _seekFrames(1),
-            ),
-            CsIconButton(
-              icon: Symbols.skip_next_rounded,
-              tooltip: 'Next frame',
-              bordered: false,
-              onPressed: atEnd ? null : _nextFrame,
-            ),
-          ],
-        ),
-        SizedBox(height: cs(14)),
-        Row(children: [
-          const CsLabel('Speed', size: 10),
-          SizedBox(width: cs(12)),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: CsSegmented<double>(
-                segments: {0.25: '0.25×', 0.5: '0.5×', 1.0: '1×', 2.0: '2×', 4.0: '4×'},
-                selected: _playbackSpeed,
-                onChanged: (speed) {
-                  setState(() {
-                    _playbackSpeed = speed;
-                  });
-                  if (_isPlaying) {
-                    _startPlayback();
-                  }
-                },
-              ),
-            ),
+    final playing = _ticker.isActive;
+    String clock(double s) => '${s ~/ 60}:${(s.floor() % 60).toString().padLeft(2, '0')}';
+    return Container(
+      padding: EdgeInsets.all(cs(8)),
+      decoration: csRowBoxOn,
+      child: Row(children: [
+        CsPressable(
+          onTap: _toggle,
+          semanticLabel: playing ? 'Pause' : 'Play',
+          child: Container(
+            width: math.max(48, cs(52)),
+            height: math.max(44, cs(44)),
+            decoration: csRowBoxSolid,
+            child: Icon(playing ? Symbols.pause_rounded : Symbols.play_arrow_rounded,
+                size: cs(24), color: CsColors.onLight),
           ),
-        ]),
-      ],
-    );
-  }
-
-  Widget _eventChip(Map<String, dynamic> event) {
-    final type = event['type'] as String;
-    final icon = switch (type) {
-      'enemy_destroyed' || 'food_consumed' => Symbols.explosion_rounded,
-      'power_up_collected' => Symbols.bolt_rounded,
-      _ => Symbols.info_rounded,
-    };
-    return CsChip(_formatGameEvent(event), icon: icon);
-  }
-
-  void _togglePlayback() {
-    if (_isPlaying) {
-      _pausePlayback();
-    } else {
-      _startPlayback();
-    }
-  }
-
-  void _startPlayback() {
-    final replay = _replay;
-    if (replay == null) return;
-
-    if (_currentFrameIndex >= replay.totalFrames - 1) {
-      _currentFrameIndex = 0;
-    }
-
-    setState(() {
-      _isPlaying = true;
-    });
-
-    _playbackTimer?.cancel();
-    final interval = (100 / _playbackSpeed).round(); // Base 100ms interval
-
-    _playbackTimer = Timer.periodic(Duration(milliseconds: interval), (_) {
-      if (_currentFrameIndex < replay.totalFrames - 1) {
-        setState(() {
-          _currentFrameIndex++;
-        });
-      } else {
-        _pausePlayback();
-      }
-    });
-  }
-
-  void _pausePlayback() {
-    _playbackTimer?.cancel();
-    setState(() {
-      _isPlaying = false;
-    });
-  }
-
-  void _previousFrame() {
-    if (_currentFrameIndex > 0) {
-      setState(() {
-        _currentFrameIndex--;
-      });
-    }
-  }
-
-  void _nextFrame() {
-    final replay = _replay;
-    if (replay == null) return;
-
-    if (_currentFrameIndex < replay.totalFrames - 1) {
-      setState(() {
-        _currentFrameIndex++;
-      });
-    }
-  }
-
-  void _seekFrames(int delta) {
-    final replay = _replay;
-    if (replay == null) return;
-
-    final newIndex = (_currentFrameIndex + delta).clamp(
-      0,
-      replay.totalFrames - 1,
-    );
-    setState(() {
-      _currentFrameIndex = newIndex;
-    });
-  }
-
-  String _formatGameEvent(Map<String, dynamic> event) {
-    final type = event['type'] as String;
-    switch (type) {
-      case 'enemy_destroyed':
-      case 'food_consumed':
-        return 'Hostile destroyed';
-      case 'power_up_collected':
-        return 'Pickup collected';
-      default:
-        return event.toString();
-    }
-  }
-}
-
-/// White play / pause disc — the focal control of the viewer.
-class _PlayButton extends StatelessWidget {
-  const _PlayButton({required this.playing, required this.onPressed});
-  final bool playing;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final d = context.cs(56).clamp(48.0, 76.0);
-    return CsPressable(
-      onTap: onPressed,
-      semanticLabel: playing ? 'Pause' : 'Play',
-      child: Container(
-        width: d,
-        height: d,
-        decoration: const BoxDecoration(color: CsColors.ink, shape: BoxShape.circle),
-        alignment: Alignment.center,
-        child: Icon(
-          playing ? Symbols.pause_rounded : Symbols.play_arrow_rounded,
-          size: d * 0.5,
-          color: CsColors.onLight,
         ),
-      ),
+        SizedBox(width: cs(14)),
+        Expanded(
+          child: ValueListenableBuilder(
+            valueListenable: _at,
+            builder: (_, at, _) => Row(children: [
+              Expanded(
+                child: LayoutBuilder(builder: (_, c) {
+                  void seek(double x) => _at.value = (x / c.maxWidth).clamp(0.0, 1.0) * scene.seconds;
+                  return Semantics(
+                    slider: true,
+                    label: 'Position',
+                    value: clock(at),
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (d) => seek(d.localPosition.dx),
+                      onHorizontalDragUpdate: (d) => seek(d.localPosition.dx),
+                      child: SizedBox(
+                        height: math.max(44, cs(44)),
+                        child: Center(
+                          child: CsProgressLine(
+                              value: scene.seconds == 0 ? 1 : at / scene.seconds,
+                              gradient: CsGradients.prism,
+                              animate: false),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+              SizedBox(width: cs(14)),
+              Text('${clock(at)} / ${clock(scene.seconds)}', style: t.mono(12, color: CsColors.ink)),
+            ]),
+          ),
+        ),
+        SizedBox(width: cs(14)),
+        CsButton.secondary(
+          label: _speed == .5 ? '0.5×' : '${_speed.round()}×',
+          size: CsButtonSize.small,
+          onPressed: () => setState(() => _speed = _speeds[(_speeds.indexOf(_speed) + 1) % _speeds.length]),
+        ),
+      ]),
     );
   }
 }
 
-/// Paints one recorded frame: the ship (ink, head with dark "eyes"), the
-/// enemy target (pink — danger) and a power-up star (gold).
-class ReplayBoardPainter extends CustomPainter {
-  final GameFrame frame;
-  final double cellSize;
-
-  ReplayBoardPainter({
-    required this.frame,
-    required this.cellSize,
-  });
+class _HullPainter extends CustomPainter {
+  _HullPainter(this.lit);
+  final int lit;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint();
-
-    // Faint cell grid so positions read on the black board.
-    final grid = Paint()
-      ..color = CsColors.fill04
-      ..strokeWidth = 1;
-    for (double x = cellSize; x < size.width; x += cellSize) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), grid);
-    }
-    for (double y = cellSize; y < size.height; y += cellSize) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), grid);
-    }
-
-    // Draw ship
-    if (frame.shipPositions.isNotEmpty) {
-      for (int i = 0; i < frame.shipPositions.length; i++) {
-        final pos = frame.shipPositions[i];
-        final isHead = i == 0;
-
-        paint.color = isHead ? CsColors.ink : CsColors.ink60;
-
-        final rect = Rect.fromLTWH(
-          pos[0] * cellSize + 1,
-          pos[1] * cellSize + 1,
-          cellSize - 2,
-          cellSize - 2,
-        );
-
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(rect, const Radius.circular(2)),
-          paint,
-        );
-
-        if (isHead) {
-          paint.color = CsColors.bg;
-          final eyeSize = cellSize * 0.12;
-          canvas.drawCircle(
-            Offset(pos[0] * cellSize + cellSize * 0.3, pos[1] * cellSize + cellSize * 0.3),
-            eyeSize,
-            paint,
-          );
-          canvas.drawCircle(
-            Offset(pos[0] * cellSize + cellSize * 0.7, pos[1] * cellSize + cellSize * 0.3),
-            eyeSize,
-            paint,
-          );
-        }
-      }
-    }
-
-    // Draw enemy target
-    if (frame.pickupPosition != null) {
-      paint.color = CsColors.pink;
-      final pos = frame.pickupPosition!;
-      final rect = Rect.fromLTWH(
-        pos[0] * cellSize + 1,
-        pos[1] * cellSize + 1,
-        cellSize - 2,
-        cellSize - 2,
-      );
-
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(cellSize * 0.3)),
-        paint,
-      );
-    }
-
-    // Draw power-up
-    if (frame.powerUpPosition != null) {
-      paint.color = CsColors.gold;
-      final pos = frame.powerUpPosition!;
-      final center = Offset(
-        pos[0] * cellSize + cellSize / 2,
-        pos[1] * cellSize + cellSize / 2,
-      );
-
-      // Draw star shape for power-up
-      final path = Path();
-      final radius = cellSize * 0.4;
-      for (int i = 0; i < 5; i++) {
-        final angle = (i * 2 * math.pi) / 5 - math.pi / 2;
-        final x = center.dx + radius * 0.6 * (i % 2 == 0 ? 1 : 0.5) * math.cos(angle);
-        final y = center.dy + radius * 0.6 * (i % 2 == 0 ? 1 : 0.5) * math.sin(angle);
-        if (i == 0) {
-          path.moveTo(x, y);
-        } else {
-          path.lineTo(x, y);
-        }
-      }
-      path.close();
-      canvas.drawPath(path, paint);
+    final step = size.width / 9;
+    for (var i = 0; i < 9; i++) {
+      canvas.drawRect(Rect.fromLTWH(i * step, 0, step - 2, size.height),
+          Paint()..color = i < lit ? CsColors.ink : CsColors.track);
     }
   }
 
   @override
-  bool shouldRepaint(covariant ReplayBoardPainter oldDelegate) =>
-      oldDelegate.frame != frame || oldDelegate.cellSize != cellSize;
+  bool shouldRepaint(_HullPainter old) => old.lit != lit;
+}
+
+/// One sprite as ready-made paths, one per animation frame and ink, in dots
+/// around its own centre.
+typedef _Stamp = List<List<(LcdToken, Path)>>;
+
+class _Burst {
+  const _Burst(this.sample, this.at, this.big);
+  final int sample;
+  final Offset at;
+  final bool big;
+}
+
+/// A recording unpacked and ready to draw.
+class ReplayScene {
+  ReplayScene._(this.replay, this.samples, this._stamps) {
+    // Whatever was shot down is simply gone from the next sample: burst there.
+    final explosive = [
+      for (final a in replay.assets) a.startsWith('enemies/') || a.startsWith('bosses/') || a.startsWith('obstacles/') || a.startsWith('player/'),
+    ];
+    for (var i = 0; i + 1 < samples.length; i++) {
+      final next = {for (final s in samples[i + 1].sprites) s.id};
+      for (final s in samples[i].sprites) {
+        if (!explosive[s.asset] || next.contains(s.id)) continue;
+        if (s.x < 30 || s.x > replay.worldWidth - 20 || s.y < 10 || s.y > replay.worldHeight - 10) continue;
+        _bursts.add(_Burst(i, Offset(s.x, s.y), replay.assets[s.asset].startsWith('bosses/boss_') && !replay.assets[s.asset].contains('pod')));
+      }
+    }
+  }
+
+  final GameReplay replay;
+  final List<ReplaySample> samples;
+  final Map<int, _Stamp> _stamps;
+  final List<_Burst> _bursts = [];
+
+  double get seconds => math.max(0, samples.length - 1) / ReplayTape.samplesPerSecond;
+
+  ReplaySample sampleAt(double seconds) =>
+      samples[(seconds * ReplayTape.samplesPerSecond).floor().clamp(0, samples.length - 1)];
+
+  static Future<ReplayScene> load(GameReplay replay) async {
+    final samples = ReplayTape.decode(replay.tape);
+    if (samples.isEmpty) throw StateError('empty tape');
+    final stamps = <int, _Stamp>{};
+    for (final (i, name) in replay.assets.indexed) {
+      final [path, frames] = name.split('#');
+      if (!GameAssets.all.contains(path)) continue;
+      final art = await CsPixelArt.load('${GameAssets.prefix}$path');
+      final n = int.parse(frames), w = art.width ~/ n;
+      stamps[i] = [
+        for (var f = 0; f < n; f++)
+          [
+            for (final MapEntry(key: token, value: dots) in art.dots.entries)
+              (
+                token,
+                Path()
+                  ..addDots(
+                    dots.where((d) => d.dx >= f * w && d.dx < (f + 1) * w),
+                    Offset(-f * w - w / 2, -art.height / 2),
+                  ),
+              ),
+          ],
+      ];
+    }
+    return ReplayScene._(replay, samples, stamps);
+  }
+}
+
+extension on Path {
+  void addDots(Iterable<Offset> dots, Offset shift) {
+    for (final d in dots) {
+      addRect((d + shift) & const Size(.9, .9));
+    }
+  }
+}
+
+class ReplayPainter extends CustomPainter {
+  ReplayPainter(this.scene, this.at) : super(repaint: at);
+  final ReplayScene scene;
+  final ValueNotifier<double> at;
+
+  /// Game units per dot, as in flight.
+  static const double _dot = 4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = scene.replay;
+    // The recording's own playfield, fitted to this screen.
+    final s = math.min(size.width / r.worldWidth, size.height / r.worldHeight);
+    canvas
+      ..clipRect(Offset.zero & size)
+      ..translate((size.width - r.worldWidth * s) / 2, (size.height - r.worldHeight * s) / 2)
+      ..scale(s * _dot);
+    final w = r.worldWidth / _dot, h = r.worldHeight / _dot;
+    final time = at.value;
+    _ground(canvas, w, h, time);
+
+    final pos = time * ReplayTape.samplesPerSecond;
+    final i = pos.floor().clamp(0, scene.samples.length - 1);
+    final f = pos - i;
+    final now = scene.samples[i];
+    final next = i + 1 < scene.samples.length
+        ? {for (final e in scene.samples[i + 1].sprites) e.id: e}
+        : const <int, ReplaySprite>{};
+    final ink = Paint()..color = CsColors.ink;
+
+    for (final e in now.sprites) {
+      final n = next[e.id];
+      // A pooled shot comes back somewhere else: only glide short hops.
+      final glide = n != null && n.asset == e.asset && (n.x - e.x).abs() < 130 && (n.y - e.y).abs() < 130;
+      final x = (glide ? e.x + (n.x - e.x) * f : e.x) / _dot;
+      final y = (glide ? e.y + (n.y - e.y) * f : e.y) / _dot;
+      final name = r.assets[e.asset];
+      if (name == ReplayRecorder.beam) {
+        canvas.drawRect(Rect.fromLTRB(0, y - 3, x, y + 3), ink);
+        continue;
+      }
+      if (name == ReplayRecorder.overdrive) {
+        canvas.drawRect(Rect.fromLTRB(x, y - 2, w, y + 2), ink);
+        continue;
+      }
+      final stamp = scene._stamps[e.asset];
+      if (stamp == null) {
+        // Art that came with a level pack.
+        canvas.drawRect(Rect.fromCenter(center: Offset(x, y), width: 8, height: 8), ink);
+        continue;
+      }
+      canvas
+        ..save()
+        ..translate(x, y);
+      for (final (token, path) in stamp[(time * 7).floor() % stamp.length]) {
+        canvas.drawPath(path, Paint()..color = LcdColor(token));
+      }
+      canvas.restore();
+    }
+
+    for (final b in scene._bursts) {
+      final age = (pos - b.sample) / ReplayTape.samplesPerSecond;
+      if (age < 0 || age > .45) continue;
+      final reach = (b.big ? 26 : 9) * (age / .45);
+      for (var k = 0; k < (b.big ? 28 : 12); k++) {
+        final a = k * 2.399;
+        final d = reach * (.4 + .6 * ((k * 7) % 10) / 10);
+        canvas.drawRect(
+            Offset(b.at.dx / _dot + math.cos(a) * d, b.at.dy / _dot + math.sin(a) * d) & const Size(.9, .9), ink);
+      }
+    }
+  }
+
+  /// A scrolling ridge along the floor so the ship is going somewhere.
+  void _ground(Canvas canvas, double w, double h, double time) {
+    final line = Path(), dust = Path();
+    final off = (time * 18).floor();
+    for (var c = 0; c <= w; c++) {
+      final x = c + off;
+      final top = h - 5 - (1.6 * math.sin(x * .09) + 1.6 * math.sin(x * .031 + 1)).roundToDouble();
+      line.addRect(Rect.fromLTWH(c.toDouble(), top, .9, 1.4));
+      for (var y = top + 2; y < h; y++) {
+        if ((x * 7 + y.toInt() * 13) % 5 == 0) dust.addRect(Rect.fromLTWH(c.toDouble(), y, .9, .9));
+      }
+    }
+    canvas
+      ..drawPath(dust, Paint()..color = CsColors.track)
+      ..drawPath(line, Paint()..color = CsColors.ink);
+  }
+
+  @override
+  bool shouldRepaint(ReplayPainter old) => old.scene != scene;
 }

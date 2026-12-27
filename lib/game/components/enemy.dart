@@ -48,6 +48,9 @@ class EnemyShip extends PositionComponent
         );
 
   final EnemyType type;
+
+  /// The picture it flies with (flight recorder).
+  String get asset => type.asset;
   final EnemyPattern pattern;
 
   /// Terrain-mounted types only: hang from the ceiling band instead of

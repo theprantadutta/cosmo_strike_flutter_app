@@ -17,6 +17,10 @@ import '../data/database/app_database.dart';
 import '../debug/demo_mode.dart';
 import '../game/components/power_up.dart';
 import '../game/cosmo_strike_game.dart';
+import '../game/replay_recorder.dart';
+import '../services/storage_service.dart';
+import '../services/unified_user_service.dart';
+import '../utils/logger.dart';
 import '../game/tuning.dart';
 import '../game/tutorial_director.dart';
 import '../models/daily_challenge.dart';
@@ -341,6 +345,7 @@ class _GameplayScreenState extends State<GameplayScreen>
       selectedTrailId: premium.selectedTrailId,
       trailEffectsEnabled: themeState.trailSystemEnabled,
     );
+    if (!DemoMode.enabled) _game.add(_recorder);
     _controls.addListener(_onControlsChanged);
     if (DemoMode.enabled) _game.phaseNotifier.addListener(_demoOnPhase);
     RunSession.begin(mode: _mode, startLevel: widget.startLevel, controlScheme: _controls.value.scheme.name, previousBest: _prevBestScore, phase: _game.phaseNotifier, score: _game.scoreNotifier);
@@ -559,8 +564,27 @@ class _GameplayScreenState extends State<GameplayScreen>
     }());
   }
 
+  final ReplayRecorder _recorder = ReplayRecorder();
+
+  /// Keeps the run's last minute for the Replays screen. Never in the way of
+  /// the game over.
+  Future<void> _saveReplay(GameResult result) async {
+    try {
+      final replay = _recorder.finish(
+        result,
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        pilot: GetIt.I<UnifiedUserService>().currentUser?.username ?? '',
+        mode: _gameModeName,
+      );
+      if (replay != null) await StorageService().saveReplay(replay);
+    } catch (e) {
+      AppLogger.warning('Replay not saved: $e');
+    }
+  }
+
   void _handleGameOver(GameResult result) {
     _lastResult = result;
+    unawaited(_saveReplay(result));
     RunSession.current?.recordEnd(result);
     // Game over submits the whole run; a parked background checkpoint would
     // count it twice.

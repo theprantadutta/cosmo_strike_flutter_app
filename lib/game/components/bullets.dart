@@ -40,6 +40,9 @@ class PlayerBullet extends PositionComponent
   late final RectangleHitbox _hitbox =
       RectangleHitbox(collisionType: CollisionType.inactive);
 
+  /// The picture it flies with (flight recorder).
+  String get asset => heavy ? GameAssets.bulletPlayerHeavy : GameAssets.bulletPlayer;
+
   static Sprite? _normalSprite;
   static Sprite? _heavySprite;
 
@@ -285,6 +288,13 @@ class EnemyBullet extends PositionComponent
   static Sprite? _mortarSprite;
 
   bool get _isMortar => gravity != 0;
+
+  /// The picture it flies with (flight recorder).
+  String get asset => _isMortar
+      ? GameAssets.mortarShell
+      : fromBoss
+          ? GameAssets.bulletBoss
+          : GameAssets.bulletEnemy;
 
   Sprite get _sprite => _isMortar
       ? (_mortarSprite ??=

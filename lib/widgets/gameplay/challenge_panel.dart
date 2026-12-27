@@ -187,7 +187,7 @@ class _ChallengeRow extends StatelessWidget {
         text: count,
         children: [
           if (claimed) const TextSpan(text: '  ·  CLAIMED') else if (done) const TextSpan(text: '  ·  COMPLETE'),
-          if (runDelta > 0)
+          if (runDelta > 0 && !done)
             TextSpan(
               text: '  +$runDelta THIS RUN',
               style: const TextStyle(color: CsColors.gold),

@@ -975,7 +975,7 @@ class _HeroShipState extends State<_HeroShip> with SingleTickerProviderStateMixi
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: LayoutBuilder(builder: (context, c) {
-          final dot = math.min(c.maxWidth / 38, c.maxHeight / 19);
+          final dot = math.min(c.maxWidth / 42, c.maxHeight / 19);
           return Stack(alignment: Alignment.center, children: [
             Positioned.fill(child: CustomPaint(painter: _FramesPainter(dot))),
             AnimatedBuilder(

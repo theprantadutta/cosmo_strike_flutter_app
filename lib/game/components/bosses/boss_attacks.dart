@@ -881,6 +881,9 @@ class ShardBomber extends EnemyShip {
           speedScale: _speed / 150,
         );
 
+  @override
+  String get asset => GameAssets.shardBomber;
+
   static const double _speed = 330;
   static const double _fallSpeed = 300;
 

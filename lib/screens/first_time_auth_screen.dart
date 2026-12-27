@@ -106,7 +106,7 @@ By using Cosmo Strike, you acknowledge that you have read, understood, and agree
                   gap: cs(44),
                   left: _AuthIntro(
                     eyebrow: 'Pilot registration',
-                    headline: const ['Welcome to\nCosmo ', 'Strike'],
+                    headline: const ['Welcome to Space\n', 'Shooter Classic'],
                     keepLines: true,
                     body: 'Choose how you launch. A guest pilot can link an '
                         'account later.',
