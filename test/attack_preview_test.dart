@@ -50,8 +50,8 @@ void main() {
 
   const cases = <(String, int, BossAttack, List<double>)>[
     ('laser', 1, BeamRowAttack(), [0.3, 0.8, 1.15, 1.26, 1.6, 1.92]),
-    ('twin', 4, CrossfireBeamsAttack(), [0.3, 0.8, 1.15, 1.27, 1.7, 2.2]),
-    ('grid', 6, GridBeamsAttack(), [0.4, 1.0, 1.45, 1.6, 2.0, 2.4]),
+    ('twin', 4, CrossfireBeamsAttack(), [0.3, 0.7, 1.0, 1.65, 1.85, 2.2]),
+    ('grid', 6, GridBeamsAttack(), [0.4, 0.8, 1.1, 1.75, 1.95, 2.2]),
     ('ram', 7, DashSweepAttack(), [0.5, 1.4, 1.7, 1.95, 2.2, 2.4, 2.8, 3.2]),
     ('fan', 4, AimedFanAttack(), [0.5, 1.1, 1.6, 2.2]),
     ('burst', 1, AimedBurstAttack(), [0.5, 1.1, 1.6, 2.0]),

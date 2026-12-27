@@ -99,6 +99,42 @@ void main() {
     });
   });
 
+  testWidgets('every beam starts at the boss or at a cannon on its arm', (tester) async {
+    await tester.runAsync(() async {
+      final (game, boss) = await fight(6);
+      for (final attack in const <BossAttack>[
+        BeamRowAttack(),
+        CrossfireBeamsAttack(),
+        GridBeamsAttack(),
+      ]) {
+        while (!boss.ready) {
+          await step(game);
+        }
+        boss.startAttack(attack);
+        var beams = 0;
+        for (var i = 0; i < 60 * 2.9; i++) {
+          await step(game);
+          for (final beam in game.children.whereType<BossBeam>()) {
+            beams++;
+            final atMouth = (beam.rowY - boss.muzzle.y).abs() < 6;
+            final guns = game.children
+                .whereType<LaserEmitter>()
+                .where((g) => g.drone && (g.position.y - beam.rowY).abs() < 6);
+            expect(atMouth || guns.isNotEmpty, isTrue, reason: '$attack fires from nothing');
+            expect((beam.fromX - boss.muzzle.x).abs(), lessThan(8), reason: '$attack');
+            // As far above the boss as below it.
+            if (attack is CrossfireBeamsAttack) {
+              final rows = [for (final b in game.children.whereType<BossBeam>()) b.rowY - boss.position.y];
+              expect(rows, hasLength(2));
+              expect(rows.first + rows.last, closeTo(0, 4));
+            }
+          }
+        }
+        expect(beams, greaterThan(0), reason: '$attack never fires');
+      }
+    });
+  });
+
   testWidgets("the wall leaves the gap its gate shows", (tester) async {
     await tester.runAsync(() async {
       final (game, boss) = await fight(10);

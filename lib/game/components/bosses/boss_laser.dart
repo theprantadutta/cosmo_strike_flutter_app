@@ -17,9 +17,10 @@ const Color _hot = Color(0xFFFFF1FA);
 
 /// Where a laser comes from. It gathers light for the whole windup, blooms
 /// while the beam is on and goes dark after it. At the boss's own mouth it is
-/// just the light; for any other row the boss sends out a small gun
-/// ([drone]) that flies to its row on a tether first, so no beam ever starts
-/// in empty space.
+/// just the light; for any other row the boss pushes a cannon out
+/// of its hull on a thick arm ([drone]) first, so every beam is visibly joined
+/// to the boss. Arm and cannon are solid shapes: thin lines and dark outlines
+/// vanish on the LCD (owner, Dec 2026: "the laser came from under the boss").
 class LaserEmitter extends PositionComponent
     with HasGameReference<CosmoStrikeGame> {
   LaserEmitter({
@@ -28,6 +29,7 @@ class LaserEmitter extends PositionComponent
     required this.windup,
     required this.duration,
     this.drone = false,
+    this.outAt = 0,
   })  : _target = target.clone(),
         super(position: drone ? boss.muzzle : target, priority: 13);
 
@@ -35,9 +37,12 @@ class LaserEmitter extends PositionComponent
   final double windup;
   final double duration;
   final bool drone;
+
+  /// Seconds the cannon waits inside the hull before it comes out.
+  final double outAt;
   final Vector2 _target;
 
-  static const double _flyOut = 0.55;
+  static const double _flyOut = 0.45;
   static const double _flyHome = 0.35;
   static const int _sparks = 10;
 
@@ -53,18 +58,26 @@ class LaserEmitter extends PositionComponent
       CosmoPalette.pink.withValues(alpha: 0),
     ], [0, 0.35, 1]);
   final Paint _line = Paint()..strokeCap = StrokeCap.round;
-  static final Paint _body = Paint()..color = const Color(0xFF17171F);
-  final Paint _rim = Paint()
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 2;
-  static final Path _gun = Path()
-    ..moveTo(-15, 0)
-    ..lineTo(-3, -11)
-    ..lineTo(13, -8)
-    ..lineTo(8, 0)
-    ..lineTo(13, 8)
-    ..lineTo(-3, 11)
-    ..close();
+  static final Paint _solid = Paint()
+    ..color = CosmoPalette.ink
+    ..isAntiAlias = false;
+  static final Paint _cut = Paint()
+    ..color = const Color(0xFF000000)
+    ..isAntiAlias = false;
+
+  /// Side of one LCD dot, half the arm's width.
+  static const double _dot = 4, _armHalf = 6;
+
+  /// The cannon, muzzle to the left. `#` solid, `o` cut out.
+  static const List<String> _cannon = [
+    '....#####.',
+    '..########',
+    '###ooooo##',
+    '#ooooooo##',
+    '###ooooo##',
+    '..########',
+    '....#####.',
+  ];
 
   /// The attack was cancelled: no more light, go home.
   void dismiss() => _dismissed = true;
@@ -88,7 +101,7 @@ class LaserEmitter extends PositionComponent
       return;
     }
     if (drone) {
-      final t = _smooth(_age / _flyOut);
+      final t = _smooth((_age - outAt) / _flyOut);
       final m = boss.muzzle;
       position.setValues(
           m.x + (_target.x - m.x) * t, m.y + (_target.y - m.y) * t);
@@ -97,23 +110,12 @@ class LaserEmitter extends PositionComponent
 
   @override
   void render(Canvas canvas) {
+    if (drone && _age < outAt) return;
     final leave = (1 - _home / _flyHome).clamp(0.0, 1.0);
     final firing = _home == 0 && _age >= windup;
     final charge = (_age / windup).clamp(0.0, 1.0);
 
-    if (drone) {
-      final m = boss.muzzle - position;
-      _line
-        ..strokeWidth = 1.5
-        ..color = CosmoPalette.violet.withValues(alpha: 0.55 * leave);
-      canvas.drawLine(Offset(m.x, m.y), Offset.zero, _line);
-      final grow = math.min(1.0, _age / 0.25) * (0.3 + 0.7 * leave);
-      canvas.save();
-      canvas.scale(grow);
-      canvas.drawPath(_gun, _body);
-      canvas.drawPath(_gun, _rim..color = CosmoPalette.pink);
-      canvas.restore();
-    }
+    if (drone) _renderCannon(canvas);
 
     // Light streams in from all around, faster and faster.
     if (!firing && _home == 0) {
@@ -142,6 +144,45 @@ class LaserEmitter extends PositionComponent
     canvas.scale(radius);
     canvas.drawCircle(Offset.zero, 1, _glow);
     canvas.restore();
+  }
+
+  /// Where the arm leaves the hull, seen from the cannon.
+  double get _root => boss.position.y - position.y;
+
+  void _renderCannon(Canvas canvas) {
+    const armX = 14.0;
+    final root = _root;
+    // The arm: solid, with a joint every few dots so it reads as machinery.
+    final from = math.min(0.0, root), to = math.max(0.0, root);
+    final hull = boss.size.y * 0.34;
+    canvas.save();
+    // Only the part outside the hull.
+    canvas.clipRect(
+        Rect.fromLTRB(-400, root - hull, 400, root + hull),
+        clipOp: ui.ClipOp.difference);
+    canvas.drawRect(
+        Rect.fromLTRB(armX - _armHalf, from, armX + _armHalf, to), _solid);
+    final dir = root > 0 ? 1 : -1;
+    for (var d = 24.0; d < to - from; d += 24) {
+      canvas.drawRect(
+          Rect.fromCenter(
+              center: Offset(armX, d * dir), width: _armHalf * 2 + 8, height: 8),
+          _solid);
+      canvas.drawRect(
+          Rect.fromCenter(center: Offset(armX, d * dir), width: 4, height: 4),
+          _cut);
+    }
+    canvas.restore();
+    for (var y = 0; y < _cannon.length; y++) {
+      for (var x = 0; x < _cannon[y].length; x++) {
+        final c = _cannon[y][x];
+        if (c == '.') continue;
+        canvas.drawRect(
+            Rect.fromLTWH(
+                (x - 3) * _dot, (y - _cannon.length / 2) * _dot, _dot, _dot),
+            c == '#' ? _solid : _cut);
+      }
+    }
   }
 }
 

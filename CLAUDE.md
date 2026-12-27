@@ -290,7 +290,9 @@ downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
   autopilot builds log `[BOSS] ... worst N` / `JUMP` to logcat.
 - **Boss lasers and rams** (`bosses/boss_laser.dart`, `DashSweepAttack`): every
   beam comes out of a `LaserEmitter` (the mouth, or a small gun the boss sends to
-  that row), never from empty space, and hurts only while it is wide.
+  that row on a thick arm), never from empty space, and hurts only while it is
+  wide. Twin lasers and the grid use fixed rows, so the boss first lines up with
+  their middle (`_lineUpForLasers`) and the cannons come out of it evenly.
   `RowBandMarker` rails close in and arrows run the way the attack comes. The
   attack's name pops over the boss.
 - **A boss attack must make sense** (owner, Dec 2026: "some just look weird"):

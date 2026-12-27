@@ -26,6 +26,9 @@ class ReplayRecorder extends Component with HasGameReference<CosmoStrikeGame> {
   /// The player's Overdrive beam, from [ReplaySprite.x] to the right edge.
   static const String overdrive = 'overdrive#1';
 
+  /// A boss cannon on its arm; the arm runs to the boss.
+  static const String cannon = 'cannon#1';
+
   final Queue<Int16List> _samples = Queue();
   final Map<String, int> _assets = {};
   final Expando<int> _ids = Expando();
@@ -83,6 +86,8 @@ class ReplayRecorder extends Component with HasGameReference<CosmoStrikeGame> {
           put(c, _asset(c.kind.asset));
         case TerrainObstacle():
           put(c, _asset(c.spec.asset));
+        case LaserEmitter(:final drone) when drone:
+          out.add(ReplaySprite(_asset(cannon), _id(c), c.position.x, c.position.y));
         case BossBeam():
           out.add(ReplaySprite(_asset(beam), _id(c), c.fromX, c.rowY));
         default:

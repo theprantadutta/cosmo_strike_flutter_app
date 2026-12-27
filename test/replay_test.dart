@@ -98,6 +98,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('REPLAY'), findsOneWidget);
+      // Pause and resume.
+      for (var i = 0; i < 2; i++) {
+        await tester.tapAt(size.center(Offset.zero));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(tester.takeException(), isNull);
     }
     await tester.pumpWidget(const SizedBox());

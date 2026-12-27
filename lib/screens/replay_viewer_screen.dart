@@ -70,16 +70,17 @@ class _ReplayViewerScreenState extends State<ReplayViewerScreen> with SingleTick
     final dt = (now - _last).inMicroseconds / 1e6;
     _last = now;
     _at.value = math.min(scene.seconds, _at.value + dt * _speed);
-    if (_at.value >= scene.seconds) setState(_ticker.stop);
+    if (_at.value >= scene.seconds) setState(() => _ticker.stop());
   }
 
   void _play() {
     if (_at.value >= _scene!.seconds) _at.value = 0;
     _last = Duration.zero;
-    setState(_ticker.start);
+    _ticker.start();
+    setState(() {});
   }
 
-  void _toggle() => _ticker.isActive ? setState(_ticker.stop) : _play();
+  void _toggle() => _ticker.isActive ? setState(() => _ticker.stop()) : _play();
 
   @override
   Widget build(BuildContext context) {
@@ -365,6 +366,14 @@ class ReplayPainter extends CustomPainter {
       }
       if (name == ReplayRecorder.overdrive) {
         canvas.drawRect(Rect.fromLTRB(x, y - 2, w, y + 2), ink);
+        continue;
+      }
+      if (name == ReplayRecorder.cannon) {
+        for (final b in now.sprites) {
+          if (!r.assets[b.asset].startsWith('bosses/boss_') || r.assets[b.asset].contains('pod')) continue;
+          canvas.drawRect(Rect.fromLTRB(x + 2, math.min(y, b.y / _dot), x + 5, math.max(y, b.y / _dot)), ink);
+        }
+        canvas.drawRect(Rect.fromLTRB(x - 3, y - 3, x + 7, y + 3), ink);
         continue;
       }
       final stamp = scene._stamps[e.asset];

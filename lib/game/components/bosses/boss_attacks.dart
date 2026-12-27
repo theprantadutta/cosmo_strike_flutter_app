@@ -457,13 +457,14 @@ class RakeGun extends PositionComponent with HasGameReference<CosmoStrikeGame> {
 }
 
 /// Pops the attack's name up at the boss, so players learn what is coming.
-void _announce(Boss boss, CosmoStrikeGame game, String name) {
+void _announce(Boss boss, CosmoStrikeGame game, String name, {double? y}) {
   // Above the hull, or below it when the boss is close to the top (the popup
   // rises while it shows).
   final reach = boss.size.y * 0.5;
   final above = boss.position.y - reach - 8;
   game.pools.scorePopup(
-    Vector2(boss.position.x, above > 64 ? above : boss.position.y + reach + 30),
+    Vector2(boss.position.x,
+        y ?? (above > 64 ? above : boss.position.y + reach + 30)),
     name,
     color: CosmoPalette.pink,
     scale: 1.4,
@@ -471,9 +472,23 @@ void _announce(Boss boss, CosmoStrikeGame game, String name) {
   );
 }
 
-/// Sends a gun to every captured row and marks the rows it will burn.
+/// Seconds the boss takes to line up before its cannons come out.
+const double _lineUp = 0.65;
+
+/// The rows of a multi-beam attack are fixed on the screen, so the boss lines
+/// up with their middle first: the cannons then come out of its top and bottom
+/// alike (owner, Dec 2026: "it was like shuffled").
+void _lineUpForLasers(Boss boss, CosmoStrikeGame game, double elapsed) {
+  final from = boss.capturedAim.y;
+  final middle = (game.playfieldTop + game.playfieldBottom) / 2;
+  boss.position.y = from + (middle - from) * _smooth(elapsed / _lineUp);
+  boss.rumble = 0.6 * _smooth((elapsed - _lineUp) / 0.8);
+}
+
+/// Sends a cannon to every captured row and marks the rows it will burn.
 void _aimLasers(
     Boss boss, CosmoStrikeGame game, double windup, double duration) {
+  boss.capturedAim.setValues(boss.position.x, boss.position.y);
   final x = boss.muzzle.x;
   for (final p in boss.capturedPoints) {
     game.add(LaserEmitter(
@@ -482,6 +497,7 @@ void _aimLasers(
       windup: windup,
       duration: duration,
       drone: true,
+      outAt: _lineUp * 0.8,
     ));
     game.add(RowBandMarker(
       centerY: p.y,
@@ -724,7 +740,7 @@ class CrossfireBeamsAttack extends BossAttack {
   final double duration;
 
   @override
-  double get telegraphSeconds => 1.2;
+  double get telegraphSeconds => 1.7;
 
   @override
   bool get sustained => true;
@@ -739,7 +755,7 @@ class CrossfireBeamsAttack extends BossAttack {
       ..clear()
       ..add(Vector2(0, top + span * 0.25))
       ..add(Vector2(0, top + span * 0.75));
-    _announce(boss, game, 'TWIN LASERS');
+    _announce(boss, game, 'TWIN LASERS', y: top + 24);
     _aimLasers(boss, game, telegraphSeconds, duration);
     game.add(SafeGapMarker(
       centerY: top + span * 0.5,
@@ -747,6 +763,10 @@ class CrossfireBeamsAttack extends BossAttack {
       life: telegraphSeconds + duration,
     ));
   }
+
+  @override
+  void updateTelegraph(Boss boss, CosmoStrikeGame game, double elapsed) =>
+      _lineUpForLasers(boss, game, elapsed);
 
   @override
   void execute(Boss boss, CosmoStrikeGame game) {
@@ -771,7 +791,7 @@ class GridBeamsAttack extends BossAttack {
   final double duration;
 
   @override
-  double get telegraphSeconds => 1.5;
+  double get telegraphSeconds => 1.8;
 
   @override
   bool get sustained => true;
@@ -794,7 +814,7 @@ class GridBeamsAttack extends BossAttack {
       final y = top + (i + 0.5) * laneH;
       boss.capturedPoints.add(Vector2(0, y));
     }
-    _announce(boss, game, 'LASER GRID');
+    _announce(boss, game, 'LASER GRID', y: top + 24);
     _aimLasers(boss, game, telegraphSeconds, duration);
     game.add(SafeGapMarker(
       centerY: top + (safe + 0.5) * laneH,
@@ -802,6 +822,10 @@ class GridBeamsAttack extends BossAttack {
       life: telegraphSeconds + duration,
     ));
   }
+
+  @override
+  void updateTelegraph(Boss boss, CosmoStrikeGame game, double elapsed) =>
+      _lineUpForLasers(boss, game, elapsed);
 
   @override
   void execute(Boss boss, CosmoStrikeGame game) {
