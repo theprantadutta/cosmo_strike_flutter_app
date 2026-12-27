@@ -89,6 +89,8 @@ class GamePools {
     double damage = 0.34,
     bool fromBoss = false,
     double gravity = 0,
+    double fuse = 0,
+    double? laneY,
   }) {
     final b = _enemyBullets[_eb];
     _eb = (_eb + 1) % _enemyBullets.length;
@@ -98,6 +100,8 @@ class GamePools {
       damage: damage,
       fromBoss: fromBoss,
       gravity: gravity,
+      fuse: fuse,
+      laneY: laneY,
     );
     return b;
   }

@@ -258,12 +258,25 @@ oo---oo
 ..ooo..
 ...o...''')))
 save('projectiles/mortar_shell.png', bitmap(rows('''
-...ooo
-..o--o
-.o--oo
-oo-o+.
-.oo+..
-..o...''')))
+.....o.....
+.o.ooooo.o.
+..ooooooo..
+.ooo---ooo.
+.oo--o--oo.
+ooo-ooo-ooo
+.oo--o--oo.
+.ooo---ooo.
+..ooooooo..
+.o.ooooo.o.
+.....o.....''')))
+save('enemies/shard_bomber.png', bitmap(rows('''
+..........ooo
+.......oooo..
+.oooooooooo..
+oo-oo-oo-oooo
+.oooooooooo..
+...+oo+oo....
+....o..o.....''')))
 
 # --------------------------------------------------------------- pickups ----
 # Always the same solid badge with a light symbol: nothing hostile looks so.

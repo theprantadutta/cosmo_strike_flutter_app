@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
@@ -7,6 +5,7 @@ import 'package:flutter/painting.dart';
 
 import '../cosmo_strike_game.dart';
 import '../game_assets.dart';
+import '../game_audio.dart';
 import '../lcd/lcd_screen.dart';
 import 'boss.dart';
 import 'bosses/boss_pod.dart';
@@ -241,6 +240,14 @@ class EnemyBullet extends PositionComponent
 
   /// Mortar lobs: vertical acceleration giving an arcing trajectory.
   double gravity = 0;
+
+  /// Shells burst when this runs out (0 = never), hurting within
+  /// [blastRadius].
+  double _fuse = 0;
+  static const double blastRadius = 46;
+
+  /// Curtain shots: fly out to this row, then straight on.
+  double? _laneY;
   bool _grazed = false;
 
   /// Intercept durability. Regular enemy shots and mortar shells pop on the
@@ -270,6 +277,9 @@ class EnemyBullet extends PositionComponent
       CircleHitbox(collisionType: CollisionType.inactive);
 
   static final Paint _hitFlashPaint = Paint();
+  static final Paint _shellBlink = Paint()
+    ..colorFilter =
+        const ColorFilter.mode(Color(0x90000000), BlendMode.srcATop);
   static Sprite? _enemySprite;
   static Sprite? _bossSprite;
   static Sprite? _mortarSprite;
@@ -296,7 +306,11 @@ class EnemyBullet extends PositionComponent
     double damage = 0.34,
     bool fromBoss = false,
     double gravity = 0,
+    double fuse = 0,
+    double? laneY,
   }) {
+    _fuse = fuse;
+    _laneY = laneY;
     this.velocity.setFrom(velocity);
     this.damage = damage;
     this.fromBoss = fromBoss;
@@ -305,7 +319,7 @@ class EnemyBullet extends PositionComponent
     _fade = 0;
     hitsTaken = 0;
     _hitFlash = 0;
-    final side = gravity != 0 ? 22.0 : (fromBoss ? 18.0 : 14.0);
+    final side = gravity != 0 ? 30.0 : (fromBoss ? 18.0 : 14.0);
     size.setValues(side, side);
     position.setFrom(spawn);
     active = true;
@@ -343,8 +357,25 @@ class EnemyBullet extends PositionComponent
     // Slow-mo power-up stretches enemy time.
     final scaledDt = dt * game.enemyTimeScale;
     if (_hitFlash > 0) _hitFlash -= dt;
-    if (gravity != 0) velocity.y += gravity * scaledDt;
     position += velocity * scaledDt;
+    if (gravity != 0) {
+      // Exact, so a shell comes down on its mark at any frame rate.
+      position.y += gravity * scaledDt * scaledDt / 2;
+      velocity.y += gravity * scaledDt;
+    }
+    final lane = _laneY;
+    if (lane != null && (lane - position.y) * velocity.y <= 0) {
+      position.y = lane;
+      velocity.y = 0;
+      _laneY = null;
+    }
+    if (_fuse > 0) {
+      _fuse -= scaledDt;
+      if (_fuse <= 0) {
+        _burst();
+        return;
+      }
+    }
     // Graze: once per bullet, while the player can actually be hit (no
     // free meter during ghost/invuln windows).
     if (!_grazed) {
@@ -360,10 +391,20 @@ class EnemyBullet extends PositionComponent
     }
     if (position.x < -20 ||
         position.x > game.size.x + 30 ||
-        position.y < -20 ||
+        // A shell may arc over the top of the screen on its way.
+        (position.y < -20 && _fuse <= 0) ||
         position.y > game.size.y + 20) {
       deactivate();
     }
+  }
+
+  void _burst() {
+    final p = game.player;
+    final near = position.distanceTo(p.position) < blastRadius + 8;
+    game.add(explosionBig(position.clone()));
+    GameAudio.enemyDown();
+    if (near && !p.ghosted && !p.down) game.onPlayerHit(damage);
+    deactivate();
   }
 
   @override
@@ -376,13 +417,9 @@ class EnemyBullet extends PositionComponent
       return;
     }
     if (_isMortar) {
-      // The shell art points up-right (-45°); spin it along the arc.
-      canvas.save();
-      canvas.translate(size.x / 2, size.y / 2);
-      canvas.rotate(math.atan2(velocity.y, velocity.x) + math.pi / 4);
-      canvas.translate(-size.x / 2, -size.y / 2);
-      _sprite.renderDots(canvas, size);
-      canvas.restore();
+      // Blinks, faster and faster, until it goes off.
+      final blink = (_fuse < 0.4 ? _fuse * 16 : _fuse * 7).floor().isOdd;
+      _sprite.renderDots(canvas, size, paint: blink ? _shellBlink : null);
       return;
     }
     // Damaged-but-alive boss bolt: a brief white swell so the player sees
@@ -414,6 +451,10 @@ class EnemyBullet extends PositionComponent
     if (other is PlayerShip) {
       // Ghost mode: shots pass straight through the phased-out ship.
       if (game.player.ghosted || game.player.down) return;
+      if (_isMortar) {
+        _burst();
+        return;
+      }
       game.onPlayerHit(damage);
       deactivate();
     }

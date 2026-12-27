@@ -239,7 +239,7 @@ class Boss extends PositionComponent
 
     _idleTimer -= dt;
     // Stopped and back at its station first: a windup freezes the hull.
-    if (_idleTimer <= 0 && braking && _velocity.length < 8) {
+    if (_idleTimer <= 0 && braking && _velocity.length < 8 && !_signUp) {
       _startNextAttack();
     }
   }
@@ -329,6 +329,10 @@ class Boss extends PositionComponent
     startAttack(attack);
   }
 
+  /// A gate or a door is still showing the player where to go. One at a time.
+  bool get _signUp =>
+      game.children.any((c) => c is SafeGapMarker || c is DoorMarker);
+
   /// At its station, between two attacks.
   bool get ready => _entered && _current == null && _velocity.length < 8;
 
@@ -410,11 +414,18 @@ class Boss extends PositionComponent
       if (c is RowBandMarker ||
           c is AimLineMarker ||
           c is SafeGapMarker ||
-          c is LandingRingMarker ||
+          c is BlastMarker ||
+          c is DropLineMarker ||
+          c is LaneFanMarker ||
+          c is VolleyMarker ||
+          c is DoorMarker ||
+          c is RakeGun ||
           c is BossBeam) {
         c.removeFromParent();
       } else if (c is LaserEmitter) {
         c.dismiss();
+      } else if (c is ShardBomber) {
+        c.disarm();
       }
     }
   }

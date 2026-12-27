@@ -75,6 +75,7 @@ abstract final class GameAssets {
   static const String beamSegment = 'projectiles/beam_segment.png';
   static const String bulletEnemy = 'projectiles/bullet_enemy.png';
   static const String bulletBoss = 'projectiles/bullet_boss.png';
+  static const String shardBomber = 'enemies/shard_bomber.png';
   static const String mortarShell = 'projectiles/mortar_shell.png';
 
   // ---- power-up orbs ----
@@ -174,6 +175,7 @@ abstract final class GameAssets {
     bulletEnemy,
     bulletBoss,
     mortarShell,
+    shardBomber,
     powerupShield,
     powerupLife,
     powerupBomb,

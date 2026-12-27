@@ -1,11 +1,18 @@
 import 'dart:math' as math;
 
 import 'package:flame/components.dart';
+import 'package:flame/flame.dart';
+import 'package:flutter/painting.dart';
 
 import '../../cosmo_palette.dart';
 import '../../cosmo_strike_game.dart';
+import '../../game_assets.dart';
 import '../../game_audio.dart';
+import '../../lcd/lcd_screen.dart';
+import '../../levels/level_def.dart';
 import '../boss.dart';
+import '../bullets.dart';
+import '../enemy.dart';
 import '../telegraph.dart';
 import '../fx.dart';
 import 'boss_brain.dart';
@@ -16,29 +23,26 @@ export 'boss_laser.dart';
 /// Shared parameterized boss attacks. Tuning numbers (counts, bullet
 /// speed, cadence) come from the level's BossDef; shapes come from here.
 
-/// Velocity that streams a field-spanning bullet OUT of the boss [muzzle]
-/// and fans it to its lane, reconverging to [laneY] at [convergeX] (the
-/// player's zone) while keeping a constant horizontal [speed]. This makes
-/// curtains/rakes read as leaving the boss's gun instead of materialising
-/// across the whole screen — yet they still arrive in their lanes with the
-/// same gap, so the dodge geometry near the player is unchanged.
-Vector2 _fanFromMuzzle(
-  Vector2 muzzle,
-  double convergeX,
-  double laneY,
-  double speed,
-) {
-  // Horizontal travel time to the convergence column; vy is solved so the
-  // bullet is exactly on its lane when it gets there.
-  final t = ((muzzle.x - convergeX) / speed).clamp(0.0001, double.infinity);
-  return Vector2(-speed, (laneY - muzzle.y) / t);
+/// Rings and spirals only go where the player can be: this far to each side
+/// of straight ahead. Bullets behind the boss were only noise.
+const double _front = 1.4;
+
+/// Angles of an arc in front of the boss, [step] apart, the middle one
+/// straight ahead (or half a step off for [shifted]).
+Iterable<double> _frontArc(double step, {bool shifted = false}) sync* {
+  final first = shifted ? step / 2 : 0.0;
+  for (var a = first; a <= _front; a += step) {
+    yield math.pi + a;
+    if (a > 0) yield math.pi - a;
+  }
 }
 
-/// Aimed scatter cone: a TIGHT fan of bullets along a ray captured at
-/// telegraph start and shown as a dashed aim-line. The spread cousin of
-/// [AimedBurstAttack] — you read the cone's direction and sidestep it. This
-/// replaced the old blind 180° half-circle spray (which had no telegraph and
-/// no aim, the "blind darts" that made the late bosses feel cheap).
+/// How long something fired at [speed] takes from the boss to the ship.
+double _travel(Boss boss, CosmoStrikeGame game, double speed) =>
+    math.max(0, boss.muzzle.x - game.player.position.x) / speed;
+
+/// Aimed scatter shot. Every lane it will use is shown during the windup, so
+/// you can settle between two of them or leave the cone.
 class AimedFanAttack extends BossAttack {
   const AimedFanAttack({double telegraph = 0.9, this.spreadDeg = 42})
       : _telegraph = telegraph;
@@ -51,30 +55,33 @@ class AimedFanAttack extends BossAttack {
   @override
   double get telegraphSeconds => _telegraph;
 
+  List<double> _angles(Boss boss) {
+    final count = boss.def.sprayCount;
+    final base = math.atan2(boss.capturedAim.y, boss.capturedAim.x);
+    final spread = spreadDeg * math.pi / 180;
+    return [
+      for (var i = 0; i < count; i++)
+        base + (count <= 1 ? 0 : (i / (count - 1)) * 2 - 1) * spread,
+    ];
+  }
+
   @override
   void telegraph(Boss boss, CosmoStrikeGame game) {
     boss.capturedAim
       ..setFrom(game.player.position - boss.muzzle)
       ..normalize();
-    game.add(AimLineMarker(
+    game.add(LaneFanMarker(
       origin: boss.muzzle,
-      direction: boss.capturedAim,
+      angles: _angles(boss),
       life: telegraphSeconds,
     ));
   }
 
   @override
   void execute(Boss boss, CosmoStrikeGame game) {
-    final count = boss.def.sprayCount;
-    final base = math.atan2(boss.capturedAim.y, boss.capturedAim.x);
-    final spread = spreadDeg * math.pi / 180;
-    final muzzle = boss.muzzle;
-    for (var i = 0; i < count; i++) {
-      // Even spread across [-spread, +spread] around the captured aim.
-      final f = count <= 1 ? 0.0 : (i / (count - 1)) * 2 - 1; // -1..1
-      final angle = base + f * spread;
+    for (final angle in _angles(boss)) {
       game.pools.enemyBullet(
-        spawn: muzzle,
+        spawn: boss.muzzle,
         velocity: Vector2(math.cos(angle), math.sin(angle)) *
             boss.def.bulletSpeed,
         damage: 0.25,
@@ -119,16 +126,32 @@ class AimedBurstAttack extends BossAttack {
   }
 }
 
-/// Leviathan's wall: full-height bullet curtain with ONE safe gap —
-/// telegraphed green so you can be in position before it arrives.
+/// Leviathan's wall: a full-height curtain with ONE safe gap. It unfolds
+/// right out of the mouth and marches as a straight wall, and the gate for
+/// its gap stands at the ship's end until the wall has passed.
 class BulletWallAttack extends BossAttack {
   const BulletWallAttack({this.gapHalf = 55, this.walls = 1});
 
   final double gapHalf;
   final int walls;
 
+  /// Seconds the curtain takes to unfold.
+  static const double _unfold = 0.4;
+
   @override
   double get telegraphSeconds => 1.1;
+
+  double _speed(Boss boss, int wall) => boss.def.bulletSpeed * (1 - 0.18 * wall);
+
+  /// The second wall trails behind with its gap shifted: thread one, then
+  /// drift to the other.
+  double _gapY(Boss boss, CosmoStrikeGame game, int wall) {
+    if (wall == 0) return boss.capturedY;
+    final top = game.playfieldTop + 10, bottom = game.playfieldBottom - 10;
+    final up = boss.capturedY > (top + bottom) / 2;
+    return (boss.capturedY + (bottom - top) * (up ? -0.35 : 0.35))
+        .clamp(top + gapHalf, bottom - gapHalf);
+  }
 
   @override
   void telegraph(Boss boss, CosmoStrikeGame game) {
@@ -137,11 +160,18 @@ class BulletWallAttack extends BossAttack {
     boss.capturedY = top +
         gapHalf +
         game.rng.nextDouble() * math.max(1, bottom - top - gapHalf * 2);
-    game.add(SafeGapMarker(
-      centerY: boss.capturedY,
-      bandHeight: gapHalf * 2,
-      life: telegraphSeconds + 0.5,
-    ));
+    _announce(boss, game, 'BULLET WALL');
+    var from = 0.0;
+    for (var w = 0; w < walls; w++) {
+      final until = telegraphSeconds + _travel(boss, game, _speed(boss, w)) + 0.15;
+      game.add(SafeGapMarker(
+        centerY: _gapY(boss, game, w),
+        bandHeight: gapHalf * 2,
+        delay: from,
+        life: math.max(0.5, until - from),
+      ));
+      from = until;
+    }
   }
 
   @override
@@ -149,43 +179,40 @@ class BulletWallAttack extends BossAttack {
     final top = game.playfieldTop + 10;
     final bottom = game.playfieldBottom - 10;
     final muzzle = boss.muzzle;
-    final convergeX = game.size.x * 0.16; // the wall "forms" at the player zone
-    const step = 46.0;
+    const step = 40.0;
     for (var w = 0; w < walls; w++) {
-      // The second wall trails behind (slower) with its gap shifted —
-      // thread one, then drift to the other.
-      final gapY = w == 0
-          ? boss.capturedY
-          : (boss.capturedY + (bottom - top) * 0.35)
-              .clamp(top + gapHalf, bottom - gapHalf);
-      final speed = boss.def.bulletSpeed * (1 - 0.18 * w);
-      for (double y = top; y <= bottom; y += step) {
+      final gapY = _gapY(boss, game, w);
+      for (var y = top; y <= bottom; y += step) {
         if ((y - gapY).abs() < gapHalf) continue;
-        // All bullets leave the boss's muzzle and fan out to the curtain.
         game.pools.enemyBullet(
           spawn: muzzle,
-          velocity: _fanFromMuzzle(muzzle, convergeX, y, speed),
+          velocity: Vector2(-_speed(boss, w), (y - muzzle.y) / _unfold),
           damage: 0.3,
           fromBoss: true,
+          laneY: y,
         );
       }
     }
   }
 }
 
-/// Slow expanding ring with generous spacing (Hive Queen's organic pulse).
+/// One slow wave with generous gaps (Hive Queen's organic pulse).
 class PulseRingAttack extends BossAttack {
   const PulseRingAttack({this.count = 12});
 
+  /// Density: bullets of a full circle would be 0.6 of a slot apart.
   final int count;
 
   @override
   double get telegraphSeconds => 0.8;
 
   @override
+  void telegraph(Boss boss, CosmoStrikeGame game) => game.add(VolleyMarker(
+      at: boss.muzzle, cue: VolleyCue.pulse, life: telegraphSeconds));
+
+  @override
   void execute(Boss boss, CosmoStrikeGame game) {
-    for (var i = 0; i < count; i++) {
-      final a = (i / count) * math.pi * 2;
+    for (final a in _frontArc(math.pi * 2 / count * 0.6)) {
       game.pools.enemyBullet(
         spawn: boss.muzzle,
         velocity:
@@ -197,26 +224,44 @@ class PulseRingAttack extends BossAttack {
   }
 }
 
-/// Dense radial burst with one rotating safe wedge (Mothership
-/// desperation): the gap angle advances every cast — follow it around.
+/// Dense volley with one door in it (Mothership desperation). The door is
+/// always within reach of the ship and moves with every cast.
 class RotatingGapRadialAttack extends BossAttack {
   const RotatingGapRadialAttack({this.count = 22});
 
   final int count;
+  static const double _doorHalf = 0.2;
 
   @override
   double get telegraphSeconds => 1.0;
 
   @override
+  void telegraph(Boss boss, CosmoStrikeGame game) {
+    final ship = game.player.position;
+    final top = game.playfieldTop + 50, bottom = game.playfieldBottom - 50;
+    // Up or down from the ship, whichever has room.
+    final reach = (bottom - top) * (0.3 + 0.2 * game.rng.nextDouble());
+    final y = ship.y + reach <= bottom &&
+            (ship.y - reach < top || game.rng.nextBool())
+        ? ship.y + reach
+        : ship.y - reach;
+    final to = Vector2(ship.x, y.clamp(top, bottom)) - boss.muzzle;
+    boss.scratchAngle = math.atan2(to.y, to.x);
+    _announce(boss, game, 'FIND THE DOOR');
+    game.add(DoorMarker(
+      origin: boss.muzzle,
+      heading: boss.scratchAngle,
+      halfAngle: _doorHalf,
+      life: telegraphSeconds + _travel(boss, game, boss.def.bulletSpeed * 0.85),
+    ));
+  }
+
+  @override
   void execute(Boss boss, CosmoStrikeGame game) {
-    const gapWidth = math.pi / 3;
-    final gapCenter = boss.scratchAngle % (math.pi * 2);
-    boss.scratchAngle += 0.9;
-    for (var i = 0; i < count; i++) {
-      final a = (i / count) * math.pi * 2;
-      var d = (a - gapCenter).abs() % (math.pi * 2);
+    for (final a in _frontArc(math.pi * 2 / count * 0.55)) {
+      var d = (a - boss.scratchAngle).abs() % (math.pi * 2);
       if (d > math.pi) d = math.pi * 2 - d;
-      if (d < gapWidth / 2) continue;
+      if (d < _doorHalf) continue;
       game.pools.enemyBullet(
         spawn: boss.muzzle,
         velocity:
@@ -228,7 +273,8 @@ class RotatingGapRadialAttack extends BossAttack {
   }
 }
 
-/// War Machine artillery: arcing shells onto marked landing points.
+/// War Machine artillery: big shells arc over and burst around the ship, at
+/// its height. The rings show how far each blast reaches.
 class MortarLobAttack extends BossAttack {
   const MortarLobAttack({this.count = 3});
 
@@ -236,22 +282,32 @@ class MortarLobAttack extends BossAttack {
   static const double _flightTime = 1.15;
   static const double _gravity = 540;
 
+  /// The first on the ship, the rest around it; there is always a way out.
+  static const _spots = [
+    (0.0, 0.0), (130.0, -80.0), (120.0, 85.0), (-10.0, -125.0), //
+    (0.0, 130.0), (240.0, 10.0), (-110.0, 60.0),
+  ];
+
   @override
   double get telegraphSeconds => 1.1;
 
   @override
   void telegraph(Boss boss, CosmoStrikeGame game) {
     boss.capturedPoints.clear();
-    final floorY = game.playfieldBottom - 14;
-    final px = game.player.position.x;
-    for (var i = 0; i < count; i++) {
-      final x = (px + (i - (count - 1) / 2) * 120 +
-              (game.rng.nextDouble() - 0.5) * 60)
-          .clamp(game.size.x * 0.08, game.size.x * 0.7);
-      final p = Vector2(x, floorY);
+    final ship = game.player.position;
+    for (final (dx, dy) in _spots.take(count)) {
+      final p = Vector2(
+        (ship.x + dx).clamp(40, game.size.x * 0.62),
+        (ship.y + dy).clamp(game.playfieldTop + 30, game.playfieldBottom - 30),
+      );
       boss.capturedPoints.add(p);
-      game.add(LandingRingMarker(at: p, life: telegraphSeconds + _flightTime));
+      game.add(BlastMarker(
+        at: p,
+        radius: EnemyBullet.blastRadius,
+        life: telegraphSeconds + _flightTime,
+      ));
     }
+    _announce(boss, game, 'MORTARS');
     GameAudio.mortar();
   }
 
@@ -269,13 +325,14 @@ class MortarLobAttack extends BossAttack {
         damage: 0.4,
         fromBoss: true,
         gravity: _gravity,
+        fuse: _flightTime,
       );
     }
   }
 }
 
-/// Dreadnought turret rake: straight volleys stepping top → bottom — a
-/// curtain that combs the field row by row.
+/// Dreadnought turret rake: a gun swings out of the bow and combs the field
+/// from top to bottom, one shot a row.
 class TurretSweepAttack extends BossAttack {
   const TurretSweepAttack({this.rows = 6});
 
@@ -288,38 +345,114 @@ class TurretSweepAttack extends BossAttack {
   @override
   bool get sustained => true;
 
+  double _rowY(Boss boss, CosmoStrikeGame game, double row) {
+    final top = game.playfieldTop;
+    return top + (row + 0.5 + boss.scratchAngle) * (game.playfieldBottom - top) / rows;
+  }
+
+  /// The gun's angle for [row], aiming at the ship's end of the field.
+  double _aim(Boss boss, CosmoStrikeGame game, double row) {
+    final m = boss.muzzle;
+    return math.atan2(_rowY(boss, game, row) - m.y, game.size.x * 0.16 - m.x);
+  }
+
   @override
-  void execute(Boss boss, CosmoStrikeGame game) {
-    boss.scratchCount = 0;
+  void telegraph(Boss boss, CosmoStrikeGame game) {
     // Shift the row grid so one row lands exactly on the ship's current
     // row: the sweep has no permanently safe lane.
     final top = game.playfieldTop;
-    final rowH = (game.playfieldBottom - top) / rows;
-    final rowPos = (game.player.position.y - top) / rowH;
+    final rowPos = (game.player.position.y - top) /
+        ((game.playfieldBottom - top) / rows);
     boss.scratchAngle = rowPos - rowPos.floorToDouble() - 0.5;
+    boss.scratchCount = 0;
+    final m = boss.muzzle;
+    // atan2 wraps at straight left: keep both ends on one side of it.
+    double unwrap(double a) => a < 0 ? a + math.pi * 2 : a;
+    game.add(RakeGun(
+      at: m,
+      first: unwrap(_aim(boss, game, 0)),
+      last: unwrap(_aim(boss, game, rows - 1.0)),
+      windup: telegraphSeconds,
+      sweep: _rowInterval * (rows - 1),
+    ));
   }
+
+  @override
+  void execute(Boss boss, CosmoStrikeGame game) => boss.scratchCount = 0;
 
   @override
   bool updateExecution(Boss boss, CosmoStrikeGame game, double dt) {
     final due = (boss.execClock / _rowInterval).floor() + 1;
-    final muzzle = boss.muzzle;
-    final convergeX = game.size.x * 0.16;
-    final speed = boss.def.bulletSpeed + 40;
     while (boss.scratchCount < due && boss.scratchCount < rows) {
-      final top = game.playfieldTop;
-      final span = game.playfieldBottom - top;
-      final y = top + (boss.scratchCount + 0.5 + boss.scratchAngle) * span / rows;
-      // Each successive shot leaves the muzzle and angles to its row, so
-      // the rake reads as the boss's turret sweeping top → bottom.
+      final a = _aim(boss, game, boss.scratchCount.toDouble());
+      final dir = Vector2(math.cos(a), math.sin(a));
+      final tip = boss.muzzle + dir * RakeGun.length;
+      game.pools.muzzleFlash(tip);
       game.pools.enemyBullet(
-        spawn: muzzle,
-        velocity: _fanFromMuzzle(muzzle, convergeX, y, speed),
+        spawn: tip,
+        velocity: dir * (boss.def.bulletSpeed + 40),
         damage: 0.25,
         fromBoss: true,
       );
       boss.scratchCount++;
     }
     return boss.scratchCount < rows;
+  }
+}
+
+/// The gun of [TurretSweepAttack]. In the windup it swings up along the path
+/// it is going to take; then it turns down with the shots.
+class RakeGun extends PositionComponent with HasGameReference<CosmoStrikeGame> {
+  RakeGun({
+    required Vector2 at,
+    required this.first,
+    required this.last,
+    required this.windup,
+    required this.sweep,
+  }) : super(position: at, priority: 13);
+
+  final double first, last, windup, sweep;
+  static const double length = 46;
+  static const double _away = 0.25;
+  double _age = 0;
+  static final Paint _barrel = Paint()
+    ..color = CosmoPalette.ink
+    ..strokeWidth = 12;
+  static final Paint _bore = Paint()
+    ..color = const Color(0xFF000000)
+    ..strokeWidth = 4;
+  static final Paint _sight = Paint()
+    ..color = CosmoPalette.pink
+    ..strokeWidth = 4;
+
+  @override
+  void update(double dt) {
+    _age += dt * game.enemyTimeScale;
+    if (_age >= windup + sweep + _away) removeFromParent();
+  }
+
+  @override
+  void render(Canvas canvas) {
+    // Swings up in the first two thirds, then holds on the first row.
+    final up = _smoothstep(_age / (windup * 0.66));
+    final down = ((_age - windup) / sweep).clamp(0.0, 1.0);
+    final a = last + (first - last) * up + (last - first) * down;
+    final out = math.min(1.0, _age / 0.2) *
+        (1 - (_age - windup - sweep) / _away).clamp(0.0, 1.0);
+    final c = math.cos(a), s = math.sin(a);
+    final tip = Offset(c * length * out, s * length * out);
+    canvas.drawLine(Offset.zero, tip, _barrel);
+    canvas.drawLine(tip * 0.45, tip * 0.9, _bore);
+    if (_age > windup + sweep) return;
+    final reach = _age < windup ? 1100.0 : 230.0;
+    for (var d = length + 12; d < reach; d += 28) {
+      canvas.drawLine(Offset(c * d, s * d), Offset(c * (d + 14), s * (d + 14)), _sight);
+    }
+  }
+
+  static double _smoothstep(double t) {
+    final p = t.clamp(0.0, 1.0);
+    return p * p * (3 - 2 * p);
   }
 }
 
@@ -528,18 +661,17 @@ class DashSweepAttack extends BossAttack {
   }
 }
 
-/// Rotating spiral barrage (sustained): a steady stream of [arms] that
-/// sweep a full turn, the gaps between arms rotating each emit. Weave the
-/// gaps — it's dense but readable (slow bullets, even spacing), the
-/// flagship's "bullet-hell but fair" pressure. The boss holds still while it
-/// spins (the sustained-attack freeze keeps the muzzle stable).
+/// Rotating spiral barrage (sustained): [arms] turn like a sprinkler and only
+/// spray the player's side. Follow the turn and slip between two arms.
 class SpiralBarrageAttack extends BossAttack {
   const SpiralBarrageAttack({this.arms = 3, this.duration = 1.6});
 
   final int arms;
   final double duration;
   static const double _emitInterval = 0.08;
-  static const double _spin = 0.42; // radians the arms rotate per emit
+
+  /// Slow enough that each arm can be seen as a curve.
+  static const double _spin = 0.17;
 
   @override
   double get telegraphSeconds => 1.0;
@@ -548,19 +680,25 @@ class SpiralBarrageAttack extends BossAttack {
   bool get sustained => true;
 
   @override
+  void telegraph(Boss boss, CosmoStrikeGame game) {
+    _announce(boss, game, 'SPIRAL');
+    game.add(VolleyMarker(
+        at: boss.muzzle, cue: VolleyCue.spiral, life: telegraphSeconds));
+  }
+
+  @override
   void execute(Boss boss, CosmoStrikeGame game) {
     boss.scratchCount = 0;
-    // scratchAngle carries over between casts so the spiral doesn't reset to
-    // the same orientation every time.
+    boss.scratchAngle = game.rng.nextDouble() * math.pi * 2;
   }
 
   @override
   bool updateExecution(Boss boss, CosmoStrikeGame game, double dt) {
     final due = (boss.execClock / _emitInterval).floor() + 1;
     while (boss.scratchCount < due && boss.execClock < duration) {
-      final base = boss.scratchAngle;
       for (var a = 0; a < arms; a++) {
-        final angle = base + a * (2 * math.pi / arms);
+        final angle = boss.scratchAngle + a * (2 * math.pi / arms);
+        if (math.cos(angle) > -math.cos(_front)) continue;
         game.pools.enemyBullet(
           spawn: boss.muzzle,
           velocity: Vector2(math.cos(angle), math.sin(angle)) *
@@ -678,65 +816,120 @@ class GridBeamsAttack extends BossAttack {
       boss.execClock < duration;
 }
 
-/// Falling shards (sustained): columns drop from above onto marked spots,
-/// then a second volley fills the gaps. Stand between the rings, then move.
+/// Bomb run (sustained): a bomber crosses above the field and lets one go
+/// over every marked line; the next one covers the gaps. Shoot it down and
+/// the rest never falls.
 class ShardRainAttack extends BossAttack {
   const ShardRainAttack({this.columns = 5, this.waves = 2});
 
   final int columns;
   final int waves;
-  static const double _waveGap = 1.0;
-  static const double _fallSpeed = 300;
+  static const double _waveGap = 1.3;
 
+  /// The first bomber is on its way during the windup.
   @override
   double get telegraphSeconds => 1.1;
 
   @override
   bool get sustained => true;
 
-  double _x(Boss boss, CosmoStrikeGame game, int wave, int i) {
-    final span = game.size.x * 0.64;
-    final step = span / columns;
-    return game.size.x * 0.05 +
-        (i + (wave.isEven ? 0.25 : 0.75)) * step +
-        boss.scratchAngle;
+  List<double> _xs(Boss boss, CosmoStrikeGame game, int wave) {
+    final step = game.size.x * 0.64 / columns;
+    return [
+      for (var i = columns - 1; i >= 0; i--)
+        game.size.x * 0.05 +
+            (i + (wave.isEven ? 0.25 : 0.75)) * step +
+            boss.scratchAngle,
+    ];
   }
+
+  void _send(Boss boss, CosmoStrikeGame game, int wave) => game.add(ShardBomber(
+        drops: _xs(boss, game, wave),
+        spawn: Vector2(game.size.x + 40, game.playfieldTop + 24),
+      ));
 
   @override
   void telegraph(Boss boss, CosmoStrikeGame game) {
-    boss.scratchCount = 0;
+    boss.scratchCount = 1;
     boss.scratchAngle = (game.rng.nextDouble() - 0.5) * 30;
-    final fall = (game.playfieldBottom - game.playfieldTop) / _fallSpeed;
-    for (var w = 0; w < waves; w++) {
-      for (var i = 0; i < columns; i++) {
-        game.add(LandingRingMarker(
-          at: Vector2(_x(boss, game, w, i), game.playfieldBottom - 14),
-          life: telegraphSeconds + w * _waveGap + fall,
-        ));
-      }
-    }
+    _announce(boss, game, 'BOMB RUN');
+    _send(boss, game, 0);
   }
 
   @override
-  void execute(Boss boss, CosmoStrikeGame game) => GameAudio.mortar();
+  void execute(Boss boss, CosmoStrikeGame game) {}
 
   @override
   bool updateExecution(Boss boss, CosmoStrikeGame game, double dt) {
     while (boss.scratchCount < waves &&
-        boss.execClock >= boss.scratchCount * _waveGap) {
-      for (var i = 0; i < columns; i++) {
-        game.pools.enemyBullet(
-          spawn: Vector2(
-              _x(boss, game, boss.scratchCount, i), game.playfieldTop + 6),
-          velocity: Vector2(0, _fallSpeed),
-          damage: 0.3,
-          fromBoss: true,
-        );
-      }
+        boss.execClock >= boss.scratchCount * _waveGap - 0.4) {
+      _send(boss, game, boss.scratchCount);
       boss.scratchCount++;
     }
     return boss.scratchCount < waves;
   }
+}
+
+/// The bomber of [ShardRainAttack].
+class ShardBomber extends EnemyShip {
+  ShardBomber({required List<double> drops, required super.spawn})
+      : _drops = [...drops],
+        super(
+          type: EnemyType.chevron, // carries no gun
+          pattern: EnemyPattern.straight,
+          hpScale: 3,
+          speedScale: _speed / 150,
+        );
+
+  static const double _speed = 330;
+  static const double _fallSpeed = 300;
+
+  /// Still to fall, the nearest first.
+  final List<double> _drops;
+  final List<DropLineMarker> _lines = [];
+  late final Sprite _art =
+      Sprite(Flame.images.fromCache(GameAssets.shardBomber));
+
+  @override
+  Future<void> onLoad() async {
+    await super.onLoad();
+    for (final x in _drops) {
+      final line = DropLineMarker(column: x, life: (position.x - x) / _speed + 0.25);
+      _lines.add(line);
+      game.add(line);
+    }
+  }
+
+  /// The attack is over: fly on without bombing.
+  void disarm() {
+    _drops.clear();
+    for (final l in _lines) {
+      l.removeFromParent();
+    }
+  }
+
+  @override
+  void takeDamage(int dmg) {
+    super.takeDamage(dmg);
+    if (hp <= 0) disarm();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    while (_drops.isNotEmpty && position.x <= _drops.first) {
+      GameAudio.mortar();
+      game.pools.enemyBullet(
+        spawn: Vector2(_drops.removeAt(0), position.y + 16),
+        velocity: Vector2(0, _fallSpeed),
+        damage: 0.3,
+        fromBoss: true,
+      );
+    }
+  }
+
+  @override
+  void render(Canvas canvas) => _art.renderDots(canvas, size);
 }
 
 /// Echo rings (sustained): a ring, then a second one turned by half a slot,
@@ -755,17 +948,21 @@ class EchoRingAttack extends BossAttack {
   bool get sustained => true;
 
   @override
+  void telegraph(Boss boss, CosmoStrikeGame game) {
+    _announce(boss, game, 'ECHO');
+    game.add(VolleyMarker(
+        at: boss.muzzle, cue: VolleyCue.echo, life: telegraphSeconds));
+  }
+
+  @override
   void execute(Boss boss, CosmoStrikeGame game) => boss.scratchCount = 0;
 
   @override
   bool updateExecution(Boss boss, CosmoStrikeGame game, double dt) {
     while (boss.scratchCount < rings &&
         boss.execClock >= boss.scratchCount * _ringGap) {
-      for (var i = 0; i < count; i++) {
-        final a = (i + (boss.scratchCount.isOdd ? 0.5 : 0)) /
-            count *
-            math.pi *
-            2;
+      for (final a in _frontArc(math.pi * 2 / count * 0.65,
+          shifted: boss.scratchCount.isOdd)) {
         game.pools.enemyBullet(
           spawn: boss.muzzle,
           velocity: Vector2(math.cos(a), math.sin(a)) *

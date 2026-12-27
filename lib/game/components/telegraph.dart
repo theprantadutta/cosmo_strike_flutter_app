@@ -172,74 +172,280 @@ class AimLineMarker extends PositionComponent
   }
 }
 
-/// Green "be HERE" band — marks the safe gap of an incoming bullet wall.
+/// "Be HERE": a gate at the ship's end of the field, exactly as high as the
+/// safe gap, with arrows from the ship to it while the ship is outside.
 class SafeGapMarker extends PositionComponent
     with HasGameReference<CosmoStrikeGame> {
   SafeGapMarker({
     required this.centerY,
     this.bandHeight = 110,
     this.life = 1.4,
+    this.delay = 0,
   }) : super(priority: 55);
-
-  static const Color _safeColor = CosmoPalette.mint;
 
   final double centerY;
   final double bandHeight;
   final double life;
-  double _age = 0;
+
+  /// Waits this long before it shows (the gap of a second wall).
+  final double delay;
+  late double _age = -delay;
+  final Paint _paint = Paint()
+    ..color = CosmoPalette.mint
+    ..strokeWidth = 4;
 
   @override
   void update(double dt) {
-    _age += dt;
+    _age += dt * game.enemyTimeScale;
     if (_age >= life) removeFromParent();
   }
 
   @override
   void render(Canvas canvas) {
-    final a = _pulse(_age, hz: 5) * _edge(_age, life);
-    final rect = Rect.fromLTWH(
-        0, centerY - bandHeight / 2, game.size.x, bandHeight);
-    canvas.drawRect(
-      rect,
-      Paint()..color = _safeColor.withValues(alpha: a * 0.14),
-    );
-    final edge = Paint()
-      ..color = _safeColor.withValues(alpha: a * 0.8)
-      ..strokeWidth = 1.5;
-    canvas.drawLine(rect.topLeft, rect.topRight, edge);
-    canvas.drawLine(rect.bottomLeft, rect.bottomRight, edge);
+    if (_age < 0) return;
+    // Opens from the middle, like a door.
+    final half = bandHeight / 2 * math.min(1, _age / 0.18);
+    final top = centerY - half, bottom = centerY + half;
+    final right = math.min(game.size.x * 0.44, game.player.position.x + 190);
+    final step = (_age * 8).floor() % 6;
+    for (final (y, inward) in [(top, 1.0), (bottom, -1.0)]) {
+      for (var x = -24.0 + step * 4; x < right - 12; x += 24) {
+        canvas.drawLine(Offset(x, y), Offset(x + 14, y), _paint);
+      }
+      // The gate posts, closing brackets like every good thing wears.
+      canvas.drawLine(Offset(right - 16, y), Offset(right, y), _paint);
+      canvas.drawLine(Offset(right, y - 2 * inward), Offset(right, y + 14 * inward), _paint);
+    }
+    final ship = game.player.position;
+    if (ship.y > top + 8 && ship.y < bottom - 8) return;
+    final down = ship.y < centerY ? 1.0 : -1.0;
+    for (var i = 0; i < 2; i++) {
+      final y = ship.y + down * (30 + i * 14 + (step.isEven ? 4 : 0));
+      if ((centerY - y) * down < -half) continue;
+      canvas.drawLine(Offset(ship.x - 10, y - 8 * down), Offset(ship.x, y), _paint);
+      canvas.drawLine(Offset(ship.x + 10, y - 8 * down), Offset(ship.x, y), _paint);
+    }
   }
 }
 
-/// Contracting impact ring (mortar landings, burrow points): the strike
-/// lands exactly here when the ring closes.
-class LandingRingMarker extends PositionComponent
+/// Where a shell will burst. The ring is exactly as big as the blast; the
+/// inner one closes until it goes off.
+class BlastMarker extends PositionComponent
     with HasGameReference<CosmoStrikeGame> {
-  LandingRingMarker({required Vector2 at, this.life = 1.1})
-      : super(position: at, anchor: Anchor.center, priority: 55);
+  BlastMarker({required Vector2 at, required this.radius, this.life = 1.1})
+      : super(position: at, anchor: Anchor.center, priority: 4);
 
+  final double radius;
   final double life;
   double _age = 0;
+  final Paint _paint = Paint()
+    ..color = _warnColor
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 4;
 
   @override
   void update(double dt) {
-    _age += dt;
+    _age += dt * game.enemyTimeScale;
     if (_age >= life) removeFromParent();
   }
 
   @override
   void render(Canvas canvas) {
     final p = (_age / life).clamp(0.0, 1.0);
-    final radius = 38 - 24 * p;
-    final paint = Paint()
-      ..color = _warnColor.withValues(alpha: _pulse(_age, hz: 9) * _edge(_age, life))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3;
-    canvas.drawCircle(Offset.zero, radius, paint);
-    canvas.drawCircle(
-      Offset.zero,
-      4,
-      Paint()..color = _warnColor.withValues(alpha: 0.8),
-    );
+    final r = radius * math.min(1, _age / 0.15);
+    final ring = Rect.fromCircle(center: Offset.zero, radius: r);
+    final turn = (_age * 6).floor() * 0.13;
+    for (var i = 0; i < 8; i++) {
+      canvas.drawArc(ring, turn + i * math.pi / 4, 0.5, false, _paint);
+    }
+    canvas.drawCircle(Offset.zero, r * (1 - p) + 4, _paint);
+  }
+}
+
+/// The path of a falling bomb, from the bomber's height to the ground.
+class DropLineMarker extends PositionComponent
+    with HasGameReference<CosmoStrikeGame> {
+  DropLineMarker({required this.column, required this.life, this.delay = 0})
+      : super(priority: 4);
+
+  final double column;
+  final double life;
+  final double delay;
+  late double _age = -delay;
+  final Paint _paint = Paint()
+    ..color = _warnColor
+    ..strokeWidth = 4;
+
+  @override
+  void update(double dt) {
+    _age += dt * game.enemyTimeScale;
+    if (_age >= life) removeFromParent();
+  }
+
+  @override
+  void render(Canvas canvas) {
+    if (_age < 0) return;
+    final top = game.playfieldTop + 40, bottom = game.playfieldBottom - 6;
+    final x = column;
+    final reach = top + (bottom - top) * math.min(1, _age / 0.2);
+    for (var y = top + (_age * 10).floor() % 6 * 4.0; y < reach; y += 24) {
+      canvas.drawLine(Offset(x, y), Offset(x, math.min(y + 9, reach)), _paint);
+    }
+    // An arrowhead on the ground.
+    if (reach < bottom) return;
+    canvas.drawLine(Offset(x - 10, bottom - 12), Offset(x, bottom), _paint);
+    canvas.drawLine(Offset(x + 10, bottom - 12), Offset(x, bottom), _paint);
+  }
+}
+
+/// Every path of a scatter shot before it is fired: dots run down each lane,
+/// the outer two are drawn solid. Sit between two lanes, or outside.
+class LaneFanMarker extends PositionComponent
+    with HasGameReference<CosmoStrikeGame> {
+  LaneFanMarker({
+    required Vector2 origin,
+    required this.angles,
+    this.life = 1,
+  })  : _origin = origin.clone(),
+        super(priority: 4);
+
+  final Vector2 _origin;
+  final List<double> angles;
+  final double life;
+  double _age = 0;
+  final Paint _paint = Paint()
+    ..color = _warnColor
+    ..strokeWidth = 4;
+
+  @override
+  void update(double dt) {
+    _age += dt * game.enemyTimeScale;
+    if (_age >= life) removeFromParent();
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final reach = game.size.x * math.min(1, _age / 0.35);
+    final run = (_age * 12).floor() % 6 * 6.0;
+    for (final (i, a) in angles.indexed) {
+      final edge = i == 0 || i == angles.length - 1;
+      final c = math.cos(a), s = math.sin(a);
+      for (var d = 24 + run; d < reach; d += 36) {
+        final len = edge ? 18.0 : 4.0;
+        canvas.drawLine(Offset(_origin.x + c * d, _origin.y + s * d),
+            Offset(_origin.x + c * (d + len), _origin.y + s * (d + len)), _paint);
+      }
+    }
+  }
+}
+
+/// What kind of volley is building up at the boss's mouth.
+enum VolleyCue {
+  /// One wave runs out: one ring.
+  pulse,
+
+  /// Two waves: a second ring follows through the gaps.
+  echo,
+
+  /// Turning arms: a spiral.
+  spiral,
+}
+
+/// Shows the shape of the next volley in front of the boss's mouth.
+class VolleyMarker extends PositionComponent
+    with HasGameReference<CosmoStrikeGame> {
+  VolleyMarker({required Vector2 at, required this.cue, this.life = 1})
+      : super(position: at, priority: 14);
+
+  final VolleyCue cue;
+  final double life;
+  double _age = 0;
+  final Paint _paint = Paint()
+    ..color = _warnColor
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 4;
+
+  @override
+  void update(double dt) {
+    _age += dt * game.enemyTimeScale;
+    if (_age >= life) removeFromParent();
+  }
+
+  void _arc(Canvas canvas, double r) {
+    if (r < 10) return;
+    canvas.drawArc(Rect.fromCircle(center: Offset.zero, radius: r),
+        math.pi - 1.1, 2.2, false, _paint);
+  }
+
+  @override
+  void render(Canvas canvas) {
+    if (cue == VolleyCue.spiral) {
+      final grow = math.min(1, _age / 0.5);
+      for (var arm = 0; arm < 3; arm++) {
+        for (var r = 22.0; r < 22 + 78 * grow; r += 10) {
+          final a = arm * math.pi * 2 / 3 + _age * 4 - r * 0.018;
+          if (math.cos(a) > 0.2) continue;
+          canvas.drawRect(
+              Rect.fromCenter(
+                  center: Offset(math.cos(a) * r, math.sin(a) * r),
+                  width: 7,
+                  height: 7),
+              _paint);
+        }
+      }
+      return;
+    }
+    // Waves run out in steps, three times during the windup.
+    final p = (_age * 3 / life) % 1.0;
+    final r = 20 + (p * 6).floor() * 16.0;
+    _arc(canvas, r);
+    if (cue == VolleyCue.echo) _arc(canvas, r - 22);
+  }
+}
+
+/// The open door in a dense volley: two solid rails from the boss to the
+/// ship's end, arrows running down the middle.
+class DoorMarker extends PositionComponent
+    with HasGameReference<CosmoStrikeGame> {
+  DoorMarker({
+    required Vector2 origin,
+    required this.heading,
+    required this.halfAngle,
+    this.life = 1.4,
+  })  : _origin = origin.clone(),
+        super(priority: 4);
+
+  final Vector2 _origin;
+  final double heading;
+  final double halfAngle;
+  final double life;
+  double _age = 0;
+  final Paint _paint = Paint()
+    ..color = CosmoPalette.mint
+    ..strokeWidth = 4;
+
+  @override
+  void update(double dt) {
+    _age += dt * game.enemyTimeScale;
+    if (_age >= life) removeFromParent();
+  }
+
+  Offset _at(double a, double d) =>
+      Offset(_origin.x + math.cos(a) * d, _origin.y + math.sin(a) * d);
+
+  @override
+  void render(Canvas canvas) {
+    final reach = game.size.x * math.min(1, _age / 0.3);
+    for (final a in [heading - halfAngle, heading + halfAngle]) {
+      for (var d = 60.0; d < reach; d += 26) {
+        canvas.drawLine(_at(a, d), _at(a, d + 16), _paint);
+      }
+    }
+    for (var d = 110.0 + (_age * 10).floor() % 8 * 12; d < reach; d += 96) {
+      final tip = _at(heading, d);
+      final back = halfAngle * 0.28;
+      canvas.drawLine(_at(heading - back, d - 14), tip, _paint);
+      canvas.drawLine(_at(heading + back, d - 14), tip, _paint);
+    }
   }
 }

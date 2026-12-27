@@ -293,6 +293,15 @@ downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
   that row), never from empty space, and hurts only while it is wide.
   `RowBandMarker` rails close in and arrows run the way the attack comes. The
   attack's name pops over the boss.
+- **A boss attack must make sense** (owner, Dec 2026: "some just look weird"):
+  it comes out of something you can see, flies at the player, and its warning
+  has the shape of the attack. Fan = every lane shown (`LaneFanMarker`); wall = a
+  gate at the ship's end (`SafeGapMarker`); door volley = `DoorMarker`; rings and
+  spiral = `VolleyMarker`, front half only; mortar = shells that burst in the air
+  inside their `BlastMarker`; shard rain = `ShardBomber`, shoot it down to stop it;
+  rake = `RakeGun` turning with its shots. Only one "go here" sign at a time
+  (`Boss._signUp`). New markers must be added to `Boss._clearAttackFx`.
+  `test/boss_attacks_test.dart`.
 - **Nothing pops in or out** (owner, Dec 2026): a lost ship explodes, stays gone
   `shipDownSeconds`, then the next one flies in (`PlayerShip.goDown/flyIn`);
   hits show on the ship (flash, jolt, ring, hull bar), at the screen edge and in
