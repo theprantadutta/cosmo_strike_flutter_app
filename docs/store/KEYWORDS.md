@@ -37,3 +37,28 @@ type it, not how many.
 - No other game's or phone maker's name, no word lists, no claim that isn't true.
 - Measure: compare store impressions and visitors for the 4 weeks after the listing
   goes live with the 4 weeks before (Play Console → Grow users → Store performance).
+
+## How to do it again, step by step
+1. Write 5-10 starting words per market, the way a player there would say it: the kind of
+   game, "old phone", "offline", "retro". Ask what they'd type, don't translate.
+2. Put each into AppTweak with that country, language and store. Write down the suggestions
+   that fit this game; put good ones back in as new starting words, two rounds are enough.
+3. Look the best ones up in AppBrain (Google Play only): are the top apps the same kind of
+   game? If not, the word means something else there. Prefer words with small rivals.
+4. Sort: strongest word in the name, next in the second line, the rest in the text.
+5. Read it out loud. It must be a sentence a player enjoys, not a word list.
+6. Add new findings to the table above, with the date.
+
+## App Store: what is different
+The words above come from **Google Play only**. Before entering the drafts in
+`app_store_listing.json`, check them again for the App Store:
+- In AppTweak choose the App Store and the country. Or type the word into the App Store's
+  own search on a device set to that country and read its suggestions.
+- Apple has a hidden keyword field: 100 characters per language, commas, no spaces after
+  them. Name 30, subtitle 30.
+- Don't repeat a word that is already in the name or subtitle, and use no other app's name.
+- Unlike on Google Play, the description is not where to place keywords. Write it for people.
+- Every language has its own name, subtitle and keywords. Hindi, Arabic and Vietnamese
+  letters count too: check the counter in the form.
+- Measure in App Store Connect, Analytics: impressions and product page views from App Store
+  search, 4 weeks before against 4 weeks after.

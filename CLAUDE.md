@@ -454,6 +454,8 @@ Check App Store Connect for what is already done before repeating a step.
   confirm look right.
 
 ## Workflow
+- **Autopilot, screenshot tour, test-account seeding, keyword research:**
+  `docs/TOOLBOX.md` (all defines and commands, Mac and Windows).
 - **Debug build on live data:** add
   `--dart-define=COSMO_API_URL=https://cosmostrike.pranta.dev` to `flutter run`
   (`lib/utils/backend_url.dart`). Store pictures: `docs/store/SCREENSHOTS.md`.

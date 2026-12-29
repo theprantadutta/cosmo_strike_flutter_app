@@ -1,7 +1,8 @@
 # Mac handoff: Space Shooter Classic 4.0.0 on iOS
 
 Written on Windows, 2026-12-29. Work from top to bottom. The game was **Cosmo
-Strike** until 4.0.0. Read `CLAUDE.md` first; the parts used here are linked.
+Strike** until 4.0.0. Read `CLAUDE.md` first; the parts used here are linked. How the
+autopilot, screenshot tour, seeding and keyword search work: `docs/TOOLBOX.md`.
 
 **Your jobs**
 1. Get 4.0.0 running on the iPhone and iPad simulators and check it (sections 2-3).
@@ -225,6 +226,7 @@ App ID 6824382793. Texts are drafted, **show them to the owner first**:
 2. **App name:** must be unique on the App Store. If "Space Shooter Classic: Retro" is
    taken, ask the owner. Add the languages that are missing.
 3. **Keywords:** the drafts come from Google Play research (`docs/store/KEYWORDS.md`).
+   Its last two parts say how to repeat it and what is different on the App Store.
    Apple also searches name and subtitle, so don't repeat those words. Check them in
    AppTweak with the App Store selected.
 4. **Screenshots** from section 4 per language, iPhone 6.9" and iPad 13", in order.
