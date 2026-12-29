@@ -609,7 +609,7 @@ class _TierStrip extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: labelH + gap),
-            SizedBox(height: tileH, child: Align(alignment: Alignment.centerLeft, child: CsLabel('Free', size: 10))),
+            SizedBox(height: tileH, child: Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: CsLabel('Free', size: 10)))),
             SizedBox(height: gap),
             SizedBox(
               height: tileH,

@@ -1254,6 +1254,7 @@ class _PolicyNotice extends StatelessWidget {
                 style: t.micro.copyWith(color: CsColors.ink70, decoration: TextDecoration.underline),
               ),
             ]),
+            textDirection: Tr.sentenceDirection,
           ),
         ),
       ),

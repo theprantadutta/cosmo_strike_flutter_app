@@ -301,12 +301,19 @@ class CsLayout {
 /// The type scale, pre-scaled for the current device. Get it with
 /// `context.type` (or `context.cs.type`).
 class CsType {
-  const CsType(this.s);
+  const CsType(this.s) : _latin = false;
+
+  /// For text that is English in every language (the logo).
+  const CsType.latin(this.s) : _latin = true;
+
   final double s;
+  final bool _latin;
+
+  bool get _joined => !_latin && Tr.joinedScript;
 
   /// Hindi and Arabic letters reach above and below the Latin line.
-  static double? _lineHeight(double? h) =>
-      Tr.joinedScript && h != null && h < 1.25 ? 1.25 : h;
+  double? _lineHeight(double? h) =>
+      _joined && h != null && h < 1.25 ? 1.25 : h;
 
   TextStyle display(
     double size, {
@@ -319,7 +326,7 @@ class CsType {
         fontFamily: CsFonts.display,
         fontSize: size * s,
         fontWeight: weight,
-        letterSpacing: Tr.joinedScript ? 0 : size * s * em,
+        letterSpacing: _joined ? 0 : size * s * em,
         height: _lineHeight(height),
         color: color,
       );
@@ -333,9 +340,9 @@ class CsType {
   }) =>
       TextStyle(
         fontFamily: CsFonts.mono,
-        fontSize: size * s,
+        fontSize: size * s * (_joined && size < 12 ? 1.15 : 1), // small Hindi and Arabic is hard to read
         fontWeight: weight,
-        letterSpacing: Tr.joinedScript ? 0 : size * s * em,
+        letterSpacing: _joined ? 0 : size * s * em,
         color: color,
         height: _lineHeight(height),
       );
@@ -353,7 +360,7 @@ class CsType {
         fontFamily: CsFonts.mono,
         fontSize: size * s,
         fontWeight: weight,
-        letterSpacing: Tr.joinedScript ? 0 : size * s * em,
+        letterSpacing: _joined ? 0 : size * s * em,
         height: height,
         color: color,
         fontFeatures: const [FontFeature.tabularFigures()],

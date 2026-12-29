@@ -24,7 +24,8 @@ class CsHeroWordmark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    final big = cs.type.display(size, em: -.06, height: .98);
+    final type = CsType.latin(cs.s);
+    final big = type.display(size, em: -.06, height: .98);
     return Semantics(
       label: kGameName,
       header: true,
@@ -39,7 +40,7 @@ class CsHeroWordmark extends StatelessWidget {
             Row(mainAxisSize: MainAxisSize.min, children: [
               Text('CLASSIC',
                   maxLines: 1,
-                  style: cs.type.display(size * .32,
+                  style: type.display(size * .32,
                       weight: FontWeight.w700, em: .28, height: 1)),
               SizedBox(width: cs(size * .16)),
               for (var i = 0; i < 3; i++)
@@ -70,7 +71,7 @@ class CsWordmark extends StatelessWidget {
         child: Text(kGameName.toUpperCase(),
             maxLines: 1,
             softWrap: false,
-            style: context.type.display(size, em: spacing, height: 1)),
+            style: CsType.latin(context.cs.s).display(size, em: spacing, height: 1)),
       );
 }
 

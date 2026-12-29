@@ -35,6 +35,25 @@ void main() {
     expect('Sign in'.caps, 'SIGN IN');
   });
 
+  test('Arabic keeps signs, prices and progress in reading order', () async {
+    await Tr.load('ar');
+    expect('+{n} CR'.trf({'n': 8}), '+8 CR', reason: 'nothing Arabic in it, nothing to mark');
+    final withArabic = Tr.of('{n} runs left');
+    expect(withArabic.startsWith('\u2067') && withArabic.contains('\u2066{n}\u2069'), isTrue);
+    await Tr.load('en');
+  });
+
+  test('all-capitals labels stay in capitals', () {
+    for (final code in ['de', 'es', 'pt', 'id', 'tr', 'vi', 'ru']) {
+      for (final e in _read(code).entries) {
+        final key = e.key.replaceAll(_holes, '');
+        if (RegExp('[A-Za-z]').allMatches(key).length < 3 || key != key.toUpperCase()) continue;
+        final value = e.value.replaceAll(_holes, '');
+        expect(value, value.toUpperCase(), reason: '$code: ${e.key}');
+      }
+    }
+  });
+
   test('falls back to English, fills holes, follows the device', () async {
     expect('No such text'.tr, 'No such text');
     expect('Tier {n} of {m}'.trf({'n': 3}), 'Tier 3 of {m}');

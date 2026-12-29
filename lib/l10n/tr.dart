@@ -1,6 +1,6 @@
 import '../debug/demo_mode.dart';
 import 'dart:convert';
-import 'dart:ui' show Locale, PlatformDispatcher;
+import 'dart:ui' show Locale, PlatformDispatcher, TextDirection;
 
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -101,10 +101,28 @@ class Tr {
     final texts = (jsonDecode(raw) as Map<String, dynamic>).cast<String, String>();
     // The layout stays left to right, so each Arabic text is marked as its own
     // right-to-left piece; otherwise its full stop lands on the wrong side.
-    _texts = code == 'ar' ? texts.map((k, v) => MapEntry(k, '\u2067$v\u2069')) : texts;
+    _texts = code == 'ar' ? texts.map((k, v) => MapEntry(k, _markArabic(v))) : texts;
     if (DemoMode.shotTour) _english = texts.keys.toSet();
     _language = code;
   }
+
+  static final _arabic = RegExp('[\u0600-\u06FF]');
+
+  /// "+8", "-6%", "$4.99" and "3 / 10" read left to right inside Arabic too;
+  /// unmarked, the sign jumps to the other end.
+  static final _signed = RegExp(r'[+\-×$]*(?:\{\w+\}|\d[\d.,:]*)(?:\s?/\s?(?:\{\w+\}|\d[\d.,:]*))*[%×]?');
+
+  static String _markArabic(String text) {
+    if (!_arabic.hasMatch(text)) return text;
+    final marked = text.replaceAllMapped(_signed, (m) => _ltr(m[0]!));
+    return '\u2067$marked\u2069';
+  }
+
+  static String _ltr(String text) => '\u2066$text\u2069';
+
+  /// For a sentence built from several styled pieces: the pieces have to
+  /// follow each other from the right in Arabic.
+  static TextDirection get sentenceDirection => _language == 'ar' ? TextDirection.rtl : TextDirection.ltr;
 
   static String of(String text) {
     if (DemoMode.shotTour) return _tourOf(text);

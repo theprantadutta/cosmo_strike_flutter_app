@@ -27,3 +27,4 @@ short, warm, informal (du / tú / você / kamu / sen / bạn / ты / तुम 
 - Text pieces that form one headline (keys ending in a space or `\n`) keep that ending.
 - No em dash. No quotes around names. Keep `\n`, `·`, `×`, `→` and digits (Western digits).
 - Capitals: normal sentence case; the app upper-cases labels itself.
+- An English text in ALL CAPITALS stays in all capitals (Russian forgot 191 of them).

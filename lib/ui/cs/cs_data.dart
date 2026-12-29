@@ -949,7 +949,8 @@ class CsHeadline extends StatelessWidget {
             TextSpan(text: parts[i].tr, style: st),
       ]),
       maxLines: maxLines,
-      textAlign: textAlign,
+      textDirection: Tr.sentenceDirection,
+      textAlign: textAlign ?? TextAlign.left,
       overflow: TextOverflow.ellipsis,
     );
   }
