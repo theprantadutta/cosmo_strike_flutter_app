@@ -1,0 +1,90 @@
+<en-US>
+Cosmo Strike is now Space Shooter Classic!
+• A whole new look: big pixels on an old phone screen, with nine backlights
+• New ways to fly: keypad (2, 4, 6, 8), D-pad, joystick or drag
+• Much gentler first levels, and it's clearer what to grab and what to dodge
+• Fairer bosses that show every attack first
+• The game now speaks 10 languages
+Your progress and purchases are all still here.
+</en-US>
+<de-DE>
+Cosmo Strike heißt jetzt Space Shooter Classic!
+• Ganz neuer Look: dicke Pixel auf altem Handydisplay, mit neun Displaylichtern
+• Neue Steuerung: Tastenfeld (2, 4, 6, 8), D-Pad, Joystick oder Ziehen
+• Viel leichtere erste Level, und klarer, was du einsammelst und was du meidest
+• Fairere Bosse, die jeden Angriff ankündigen
+• Das Spiel gibt es jetzt in 10 Sprachen
+Dein Fortschritt und deine Käufe bleiben erhalten.
+</de-DE>
+<es-419>
+¡Cosmo Strike ahora es Space Shooter Classic!
+• Aspecto totalmente nuevo: píxeles grandes en una pantalla de celular antiguo, con nueve luces
+• Nuevos controles: teclado (2, 4, 6, 8), cruceta, joystick o arrastre
+• Primeros niveles mucho más fáciles, y más claro qué recoger y qué esquivar
+• Jefes más justos que avisan cada ataque
+• El juego ahora está en 10 idiomas
+Tu progreso y tus compras siguen aquí.
+</es-419>
+<pt-BR>
+Cosmo Strike agora é Space Shooter Classic!
+• Visual totalmente novo: pixels grandes em uma tela de celular antigo, com nove luzes
+• Novos controles: teclado (2, 4, 6, 8), direcional, joystick ou arraste
+• Primeiras fases bem mais fáceis, e mais claro o que pegar e do que desviar
+• Chefes mais justos, que avisam cada ataque
+• O jogo agora está em 10 idiomas
+Seu progresso e suas compras continuam aqui.
+</pt-BR>
+<id>
+Cosmo Strike sekarang jadi Space Shooter Classic!
+• Tampilan baru total: piksel besar di layar HP jadul, dengan sembilan lampu latar
+• Kontrol baru: keypad (2, 4, 6, 8), D-pad, joystick, atau geser
+• Level awal jauh lebih mudah, dan lebih jelas mana yang diambil dan mana yang dihindari
+• Bos lebih adil dan selalu memberi tanda sebelum menyerang
+• Game kini tersedia dalam 10 bahasa
+Progres dan pembelianmu tetap aman.
+</id>
+<tr-TR>
+Cosmo Strike artık Space Shooter Classic!
+• Yepyeni görünüm: eski telefon ekranında iri pikseller ve dokuz ekran ışığı
+• Yeni kontroller: tuş takımı (2, 4, 6, 8), D-pad, joystick veya sürükleme
+• İlk bölümler çok daha kolay, neyi alıp neden kaçacağın daha belli
+• Her saldırıyı önceden gösteren daha adil bosslar
+• Oyun artık 10 dilde
+İlerlemen ve satın aldıkların yerinde duruyor.
+</tr-TR>
+<vi>
+Cosmo Strike nay là Space Shooter Classic!
+• Diện mạo mới hoàn toàn: điểm ảnh to trên màn hình điện thoại xưa, với chín màu đèn nền
+• Cách điều khiển mới: phím số (2, 4, 6, 8), D-pad, joystick hoặc kéo
+• Những màn đầu dễ hơn nhiều, dễ nhận ra thứ nên nhặt và thứ nên tránh
+• Trùm công bằng hơn, luôn báo trước mỗi đòn đánh
+• Game nay có 10 ngôn ngữ
+Tiến trình và các món đã mua của bạn vẫn còn nguyên.
+</vi>
+<ru-RU>
+Cosmo Strike теперь Space Shooter Classic!
+• Совсем новый вид: крупные пиксели на экране старого телефона и девять подсветок
+• Новое управление: клавиши (2, 4, 6, 8), крестовина, джойстик или касание
+• Первые уровни стали намного легче, и сразу видно, что брать, а от чего уклоняться
+• Боссы стали честнее и показывают каждую атаку заранее
+• Игра теперь на 10 языках
+Твой прогресс и покупки на месте.
+</ru-RU>
+<hi-IN>
+Cosmo Strike अब Space Shooter Classic है!
+• बिल्कुल नया लुक: पुराने फ़ोन की स्क्रीन पर बड़े पिक्सेल, नौ बैकलाइट के साथ
+• उड़ाने के नए तरीके: कीपैड (2, 4, 6, 8), D-pad, जॉयस्टिक या ड्रैग
+• शुरुआती लेवल काफ़ी आसान, और साफ़ दिखता है क्या लेना है और किससे बचना है
+• बॉस अब हर हमले से पहले इशारा देते हैं
+• गेम अब 10 भाषाओं में है
+तुम्हारी प्रोग्रेस और खरीदारी सुरक्षित है।
+</hi-IN>
+<ar>
+أصبحت Cosmo Strike الآن Space Shooter Classic!
+• مظهر جديد بالكامل: بكسلات كبيرة على شاشة هاتف قديم مع تسع إضاءات
+• طرق تحكم جديدة: لوحة أرقام (2 و4 و6 و8) أو أسهم أو عصا أو سحب
+• مستويات أولى أسهل بكثير، وأوضح ما تلتقطه وما تتجنبه
+• زعماء أكثر عدلًا ينبهونك قبل كل هجوم
+• اللعبة متاحة الآن بـ10 لغات
+تقدمك ومشترياتك كما هي.
+</ar>
