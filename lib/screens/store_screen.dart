@@ -394,7 +394,11 @@ class _StoreScreenState extends State<StoreScreen>
       );
     } else if (isOwned) {
       footer = _footerRow(
-        CsLabel(ownedLabel, color: CsColors.mint, size: 10),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: CsLabel(ownedLabel, color: CsColors.mint, size: 10),
+        ),
         CsButton.secondary(label: equipLabel, size: CsButtonSize.small, onPressed: onEquip),
       );
     } else {
