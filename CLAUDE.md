@@ -422,9 +422,6 @@ except the splash, but **none of it has been run on an iPhone or iPad yet**.
    - In the API repo's `wwwroot/marketing.html`, delete the "On iPhone the
      campaign currently has the first 12 levels" line and change "20+ levels on
      Android" to "20+ levels". The owner redeploys the API.
-   - Change the "4 sectors · 12 levels" slide in
-     `tools/marketing/render_marketing.py` to "20+ levels" and re-render
-     (do this before uploading the new screenshots).
    - Update this section.
 
 **Owner's rules that aren't in the code:** never create git tags; commit or push
@@ -488,42 +485,29 @@ Check App Store Connect for what is already done before repeating a step.
 iPhone and an iPad that the ship doesn't jump when Flutter takes over from the
 storyboard, that it clears onto Home, and that Reduce Motion skips the movement.
 
-### macOS: App Store listing + screenshots refresh (to do, from Nov 2026)
-Google Play got a refreshed listing on 2026-11-23 (in review then). The App
-Store still shows the Nov 13 iOS shots: old 10-item text nav on Home, old HUD,
-no Directives / level-clear shots. Mirror Play on the Mac:
-1. **Build + install 3.7.3 (32)+** on the iOS simulators (iPhone 6.9" and
-   iPad 13"). Use an account with progress (Best/credits/levels) for the menu
-   screens, not a fresh guest.
-2. **Capture raws** into `iphone_screenshots/` and `ipad_screenshots/` using the
-   SLIDES names in `tools/marketing/render_marketing.py` (01_home,
-   02_gameplay_formation, 03_gameplay_graze, 04_gameplay_boss, 05_level_clear,
-   06_directives, 07_hangar, 08_armory_liveries, 09_campaign, 10_sector_cups,
-   11_frontline). For busy action shots build the autopilot:
-   `flutter build ios --release --dart-define=COSMO_AUTOPILOT=true
-   --dart-define=COSMO_AUTOPILOT_LEVEL=4 --dart-define=COSMO_AUTOPILOT_CLEAR_HOLD=8`
-   and grab frames (`xcrun simctl io booted screenshot`) during formations /
-   grazes / bosses / a settled level clear. Never ship the autopilot build.
-3. **Render:** `python3 tools/marketing/render_marketing.py app-store`
-   → `app-store-screenshots/` (iPhone, 10) and `app-store-ipad-screenshots/`
-   (iPad, 10). The Android raws/outputs are already done; leave them.
-4. **App Store Connect (Claude in Chrome):** upload both sets (replace all),
-   then mirror `docs/store/PLAY_LISTING.md`: name/subtitle ("Cosmo Strike" +
-   subtitle "Arcade Space Shooter", 30 chars), promotional text, description
-   and keywords (space shooter, shoot em up, arcade, shmup, offline, boss,
-   bullet, galaxy, spaceship — no competitor names). Keep Marketing/Support/
-   Privacy URLs as in "Releasing a new version" above.
-5. **App icon + translations (Dec 2026):** the iOS icon set was regenerated
-   with the ship-and-sun icon (ships with the next iOS build). Play's listing is
-   now in 8 more languages (`docs/store/play_listing_translations.json`);
-   add the same localizations on App Store Connect (name/subtitle/
-   description/keywords).
-6. **iOS-only items:** the house-ad creative for iOS is in
-   `marketing/house-ads/` (App Store link); the "More games" card spec is
-   `marketing/cross-promo/MORE_GAMES_SPEC.md`.
-7. Commit raws + renders. Never git tags.
+### macOS: new screenshots and listing for Space Shooter Classic (to do)
+Android's are done (Dec 2026). `iphone_screenshots/`, `ipad_screenshots/`,
+`app-store-screenshots/` and `app-store-ipad-screenshots/` **still show the old
+Cosmo Strike design: retake all of them, reuse nothing.**
+1. Follow **`docs/store/SCREENSHOTS.md`** step by step on an iPhone 6.9" and an
+   iPad 13" simulator, with the test account `theprantadutta@gmail.com` (grant
+   premium + seed, then sign in; the owner types the password if Google asks).
+2. Delete the old files in the two raw folders first: the names changed.
+3. `python3 tools/marketing/render_marketing.py app-store` (10 iPhone, 10 iPad),
+   delete the old files in the two output folders, look at every image.
+   The App Store header and search pictures are already new
+   (`app-store-creative-assets/`, from `render_banners.py`).
+4. **Run the seed script's `delete` straight after the captures**: the made-up
+   pilots are on the live leaderboards.
+5. App Store Connect: ask the owner before uploading or submitting. The new name,
+   subtitle, description and keywords also need the owner's OK first (no
+   competitor names). Translations: `docs/store/play_listing_translations.json`.
+6. Commit raws + renders. Never git tags.
 
 ## Workflow
+- **Debug build on live data:** add
+  `--dart-define=COSMO_API_URL=https://cosmostrike.pranta.dev` to `flutter run`
+  (`lib/utils/backend_url.dart`). Store pictures: `docs/store/SCREENSHOTS.md`.
 - **While working on the look:** `flutter run -d <device>` with hot reload /
   restart, not release builds (owner, Dec 2026). Debug is signed with the release
   key so it installs over the store build without losing progress. Only one

@@ -13,14 +13,14 @@
 
 ## What is it
 
-Cosmo Strike is a horizontal shmup: pilot a starfighter through a **24-level
+Space Shooter Classic is a horizontal shmup that looks like an old phone screen: pilot a starfighter through a **24-level
 choreographed campaign** across eight alien biomes, chaining combos, grazing
 bullets to charge **Overdrive**, drafting upgrades between levels and downing
-multi-phase bosses. Game modes (Classic, Zen, Time Attack, Survival, Onslaught,
+multi-phase bosses. Eight flight modes (Sortie, Cruise, Blitz, Holdout, Knife Edge
 and more) layer on top as modifiers. It ships with a full live-service layer:
-leaderboards, a seeded **Daily Run**, daily challenges, weekly quests, events,
-a battle pass, achievements, a coin economy with permanent **Hangar**
-upgrades, ads, and a Pro subscription, all backed by the companion
+Standings, a seeded **Daily Run**, Daily Directives, Weekly Ops, Sector Cups,
+the Frontline season, Commendations, credits with permanent **Hangar**
+upgrades, ads, and the All Access subscription, all backed by the companion
 `cosmo-strike-dotnet-api` (.NET 10) service in its own repository.
 
 The gameplay runs on Flame's component system; **every other part of the app**
@@ -41,32 +41,33 @@ Bloc/Provider/Riverpod stack. Flame is scoped to the single gameplay screen.
 | <img src="screenshots/3_boss_fight.png" width="420" alt="Boss fight" /> | <img src="screenshots/4_level_select.png" width="420" alt="Campaign level select" /> |
 | **Hangar** | **Pause** |
 | <img src="screenshots/5_hangar.png" width="420" alt="Hangar" /> | <img src="screenshots/6_pause_menu.png" width="420" alt="Pause menu" /> |
-| **Game Over** | **Daily Challenges** |
-| <img src="screenshots/7_game_over.png" width="420" alt="Game over" /> | <img src="screenshots/8_daily_challenges.png" width="420" alt="Daily challenges" /> |
-| **Battle Pass** | **Leaderboard** |
-| <img src="screenshots/9_battle_pass.png" width="420" alt="Battle pass" /> | <img src="screenshots/10_leaderboard.png" width="420" alt="Leaderboard" /> |
-| **Events** | **Store** |
-| <img src="screenshots/11_events.png" width="420" alt="Events" /> | <img src="screenshots/12_store.png" width="420" alt="Store" /> |
+| **Game Over** | **Daily Directives** |
+| <img src="screenshots/7_game_over.png" width="420" alt="Game over" /> | <img src="screenshots/8_daily_challenges.png" width="420" alt="Daily Directives" /> |
+| **Frontline Season** | **Standings** |
+| <img src="screenshots/9_battle_pass.png" width="420" alt="Frontline season" /> | <img src="screenshots/10_leaderboard.png" width="420" alt="Standings" /> |
+| **Sector Cups** | **Armory** |
+| <img src="screenshots/11_events.png" width="420" alt="Sector Cups" /> | <img src="screenshots/12_store.png" width="420" alt="Armory" /> |
 
 ### Tablet
 
 | Home | Gameplay | Boss Fight |
 |:---:|:---:|:---:|
 | <img src="tab_screenshots/1_home_screen.png" width="280" alt="Home (tablet)" /> | <img src="tab_screenshots/2_gameplay.png" width="280" alt="Gameplay (tablet)" /> | <img src="tab_screenshots/3_boss_fight.png" width="280" alt="Boss fight (tablet)" /> |
-| **Campaign** | **Hangar** | **Battle Pass** |
-| <img src="tab_screenshots/4_level_select.png" width="280" alt="Campaign (tablet)" /> | <img src="tab_screenshots/5_hangar.png" width="280" alt="Hangar (tablet)" /> | <img src="tab_screenshots/9_battle_pass.png" width="280" alt="Battle pass (tablet)" /> |
+| **Campaign** | **Hangar** | **Frontline Season** |
+| <img src="tab_screenshots/4_level_select.png" width="280" alt="Campaign (tablet)" /> | <img src="tab_screenshots/5_hangar.png" width="280" alt="Hangar (tablet)" /> | <img src="tab_screenshots/9_battle_pass.png" width="280" alt="Frontline season (tablet)" /> |
 
 All 12 tablet captures are in [`tab_screenshots/`](tab_screenshots).
 
 ### Store listing assets
 
-- Raw captures: [`screenshots/`](screenshots) (phone, 2340×1080) and
-  [`tab_screenshots/`](tab_screenshots) (tablet, 1340×800).
-- Google Play listing images: [`play_store_screenshots/`](play_store_screenshots)
-  (phone, 2560×1440), [`play_store_screenshots_tablet_7in/`](play_store_screenshots_tablet_7in)
-  (1920×1080) and [`play_store_screenshots_tablet_10in/`](play_store_screenshots_tablet_10in)
-  (2560×1440).
-- Feature graphic and logos: [`docs/store/`](docs/store).
+How to take and render all of them: [`docs/store/SCREENSHOTS.md`](docs/store/SCREENSHOTS.md).
+
+- Raw captures: [`android_phone_screenshots/`](android_phone_screenshots) and
+  [`android_tablet_screenshots/`](android_tablet_screenshots).
+- Google Play images: [`play-store-screenshots/`](play-store-screenshots)
+  (phone, 7-inch and 10-inch tablet, feature graphic).
+- Feature graphic and logos: [`docs/store/`](docs/store) and
+  [`docs/retro/logo/`](docs/retro/logo).
 
 ## Gameplay (Flame engine)
 

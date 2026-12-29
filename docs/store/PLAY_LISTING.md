@@ -54,10 +54,10 @@ pack does not mean editing nine languages. Raise it to the next round number
 (40, 60...) once that many are live.
 
 ## Screenshots
-Rendered by `tools/marketing/render_marketing.py` from raw captures in
-`android_phone_screenshots/` and `android_tablet_screenshots/` (order and
-headlines in its SLIDES table). Upload `play-store-screenshots/phone`,
-`tablet-7in` and `tablet-10in` (8 each, in file order).
+New design since 2026-12-27, not uploaded yet. How to take and render them:
+`docs/store/SCREENSHOTS.md`. Upload `play-store-screenshots/phone`, `tablet-7in`
+and `tablet-10in` (8 each, in file order) and
+`play-store-screenshots/feature-graphic-1024x500.png`, together with the new name.
 
 ## Translations
 Live since 2026-12-11 (sent for review that day): ar, hi-IN, id, pt-BR,

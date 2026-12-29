@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Render AdMob house-ad creatives for Cosmo Strike (Prism Noir style).
+"""RETIRED (Dec 2026): old Cosmo Strike look, does not run with the new
+render_marketing.py. Kept for reference only.
+
+Render AdMob house-ad creatives for Cosmo Strike (Prism Noir style).
 
 House ads promote Cosmo Strike inside the owner's other apps (Snake Classic,
 ...). They are static images, so the same file works on Android and iOS; only

@@ -1,4 +1,7 @@
-"""Render candidate app icons (1024 px masters + a small-size preview sheet).
+"""RETIRED (Dec 2026): old Cosmo Strike look, does not run with the new
+render_marketing.py. Kept for reference only.
+
+Render candidate app icons (1024 px masters + a small-size preview sheet).
 
 The current icon (a small rocket on near-black) disappears at search-result
 size; these concepts are brighter and show the game: the player's ship,

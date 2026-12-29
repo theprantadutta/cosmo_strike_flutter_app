@@ -1,45 +1,32 @@
 #!/usr/bin/env python3
-"""Render a Google Play store-listing experiment variant (screenshots).
+"""Screenshots for a Google Play listing experiment: combat before Home.
 
-Variant "gameplay-first": same frames as the live listing, reordered so the
-first screenshots are combat (boss, graze, formations) instead of Home. The
-first 2-3 screenshots are what search results and the listing fold show.
-
-Usage (from tools/marketing):
-    python render_experiment.py
+    python tools/marketing/render_experiment.py
 Outputs: play-store-screenshots/experiment-gameplay-first/{phone,tablet-7in,tablet-10in}/
 """
+from concurrent.futures import ThreadPoolExecutor
+
 import render_marketing as rm
 
-ROOT = rm.ROOT
-OUT = ROOT / "play-store-screenshots" / "experiment-gameplay-first"
-BY_KEY = {s[4]: s for s in rm.SLIDES}
-ORDER = [
-    "04_gameplay_boss",
-    "03_gameplay_graze",
-    "02_gameplay_formation",
-    "05_level_clear",
-    "01_home",
-    "06_directives",
-    "07_hangar",
-    "08_armory_liveries",
-]
+OUT = rm.ROOT / "play-store-screenshots" / "experiment-gameplay-first"
+ORDER = ["03_boss", "02_formation", "04_close_call", "01_home",
+         "05_backlights", "08_level_clear", "07_hangar", "06_controls"]
 
 
 def main():
+    slides = {s[0]: s for s in rm.SLIDES}
+    jobs = []
     for i, key in enumerate(ORDER, 1):
-        s = BY_KEY[key]
-        phone = ROOT / "android_phone_screenshots" / f"{key}.png"
-        tablet = ROOT / "android_tablet_screenshots" / f"{key}.png"
-        jobs = [
-            (phone, 2560, 1440, "phone", OUT / "phone" / f"{i:02d}-{key}-2560x1440.jpg"),
-            (tablet, 1920, 1080, "tablet", OUT / "tablet-7in" / f"{i:02d}-{key}-1920x1080.jpg"),
-            (tablet, 2560, 1440, "tablet", OUT / "tablet-10in" / f"{i:02d}-{key}-2560x1440.jpg"),
-        ]
-        for shot, w, h, kind, out in jobs:
-            out.parent.mkdir(parents=True, exist_ok=True)
-            rm.render(i, s[0], s[1], s[2], s[3], shot, w, h, kind, out)
-            print(out.relative_to(ROOT))
+        for raws, w, h, kind, folder in (
+            ("android_phone_screenshots", 2560, 1440, "phone", "phone"),
+            ("android_tablet_screenshots", 1920, 1080, "tablet", "tablet-7in"),
+            ("android_tablet_screenshots", 2560, 1440, "tablet", "tablet-10in"),
+        ):
+            jobs.append((i, slides[key], rm.ROOT / raws, w, h, kind,
+                         OUT / folder / f"{i:02d}-{key[3:]}-{w}x{h}.jpg"))
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(lambda job: rm.render(*job), jobs))
+    print(f"{len(jobs)} images in {OUT.relative_to(rm.ROOT)}")
 
 
 if __name__ == "__main__":
