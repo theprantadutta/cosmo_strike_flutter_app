@@ -481,8 +481,8 @@ class StorageService {
 
   // ==================== Battle Pass ====================
 
-  Future<String?> getBattlePassData() async {
-    return await _storeDao?.getBattlePassData();
+  Future<String?> getBattlePassData({String? seasonId}) async {
+    return await _storeDao?.getBattlePassData(seasonId: seasonId);
   }
 
   Future<void> setBattlePassData(String? data) async {

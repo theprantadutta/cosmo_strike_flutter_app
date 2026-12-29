@@ -441,32 +441,12 @@ class _ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (photoUrl == null) {
-      return CsAvatarRing(name: name, size: size, rotate: true);
-    }
-    final cs = context.cs;
-    final d = cs(size);
-    return SizedBox.square(
-      dimension: d,
-      child: CsPrismRing(
-        circle: true,
-        rotate: true,
-        fill: CsColors.raised,
-        child: ClipOval(
-          child: Image.network(
-            photoUrl!,
-            fit: BoxFit.cover,
-            width: d,
-            height: d,
-            errorBuilder: (_, _, _) => Center(
-              child: Text(
-                CsAvatarRing.initialsOf(name),
-                style: cs.type.display(size * 0.32, weight: FontWeight.w700, em: 0.02, height: 1),
-              ),
-            ),
-          ),
-        ),
-      ),
+    final url = photoUrl;
+    return CsAvatarRing(
+      name: name,
+      size: size,
+      rotate: true,
+      image: url == null || url.isEmpty ? null : NetworkImage(url),
     );
   }
 }

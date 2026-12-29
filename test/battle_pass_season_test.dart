@@ -3,8 +3,13 @@
 // hardcoded linear formula), and the free/premium claim split round-trips
 // through the Drift encode/decode used by both sync directions.
 
+import 'dart:convert';
+
 import 'package:cosmo_strike_flutter_app/data/daos/store_dao.dart';
+import 'package:cosmo_strike_flutter_app/data/database/app_database.dart';
 import 'package:cosmo_strike_flutter_app/models/battle_pass.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -62,5 +67,22 @@ void main() {
       expect(StoreDao.decodeClaimedRewards('')['free'], isEmpty);
       expect(StoreDao.decodeClaimedRewards('not json')['premium'], isEmpty);
     });
+  });
+
+  test('a restored old season never stands in for the current one', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    // The guest already had a row for this season; the restore updates it and
+    // then adds last season's, which becomes the newest row.
+    for (final (season, tier) in [('s4', 0), ('s4', 8), ('s3', 2)]) {
+      await db.storeDao.saveBattlePass(
+        BattlePassesCompanion(seasonId: Value(season), currentTier: Value(tier)),
+        enqueueSync: false,
+      );
+    }
+    Future<Map<String, dynamic>> read(String? id) async =>
+        jsonDecode((await db.storeDao.getBattlePassData(seasonId: id))!) as Map<String, dynamic>;
+    expect((await read('s4'))['current_tier'], 8);
+    expect((await read('unknown'))['season_id'], 's3');
   });
 }

@@ -567,7 +567,10 @@ class StoreDao extends DatabaseAccessor<AppDatabase> with _$StoreDaoMixin {
 
   /// Get battle pass
   Future<BattlePassesData?> getBattlePass(String seasonId) =>
-      (select(battlePasses)..where((t) => t.seasonId.equals(seasonId)))
+      (select(battlePasses)
+            ..where((t) => t.seasonId.equals(seasonId))
+            ..orderBy([(t) => OrderingTerm.desc(t.id)])
+            ..limit(1))
           .getSingleOrNull();
 
   /// Batch fetch — used by SyncEngine drain so multiple season ids
@@ -682,8 +685,13 @@ class StoreDao extends DatabaseAccessor<AppDatabase> with _$StoreDaoMixin {
 
   /// Read battle pass as a snake_case JSON blob matching the keys
   /// BattlePassCubit writes/reads. Returns null when no row exists.
-  Future<String?> getBattlePassData() async {
-    final pass = await getCurrentBattlePass();
+  ///
+  /// [seasonId] picks that season's row. A restore brings back old seasons
+  /// too, so the newest row can belong to a finished one; it is only the
+  /// fallback when this season has no row.
+  Future<String?> getBattlePassData({String? seasonId}) async {
+    final pass = (seasonId == null ? null : await getBattlePass(seasonId)) ??
+        await getCurrentBattlePass();
     if (pass == null) return null;
 
     final split = decodeClaimedRewards(pass.claimedRewards);

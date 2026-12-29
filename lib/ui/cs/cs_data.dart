@@ -210,7 +210,7 @@ class _DashedRRectPainter extends CustomPainter {
 
 enum CsRingKind { prism, silver, bronze, none }
 
-/// Circular avatar with initials (or image) inside a 1.5px ring.
+/// A pilot's picture in a round frame, or their initials in a square one.
 class CsAvatarRing extends StatelessWidget {
   const CsAvatarRing({
     super.key,
@@ -239,17 +239,25 @@ class CsAvatarRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     final d = cs(size);
-    final content = ClipRRect(
-      borderRadius: BorderRadius.circular(CsRadius.tile),
-      child: image != null
-          ? Image(image: image!, fit: BoxFit.cover, width: d, height: d)
-          : Center(
-              child: Text(
-                initialsOf(name),
-                style: cs.type.display(size * 0.32, weight: FontWeight.w700, em: 0.02, height: 1),
-              ),
-            ),
+    final initials = Center(
+      child: Text(
+        initialsOf(name),
+        style: cs.type.display(size * 0.32, weight: FontWeight.w700, em: 0.02, height: 1),
+      ),
     );
+    final photo = image;
+    // A photo fills a round frame edge to edge; initials sit in a square key.
+    final content = photo == null
+        ? initials
+        : ClipOval(
+            child: Image(
+              image: photo,
+              fit: BoxFit.cover,
+              width: d,
+              height: d,
+              errorBuilder: (_, _, _) => initials,
+            ),
+          );
     final colors = switch (ring) {
       CsRingKind.prism => null,
       CsRingKind.silver => const [CsColors.rank2],
@@ -258,7 +266,14 @@ class CsAvatarRing extends StatelessWidget {
     };
     return SizedBox.square(
       dimension: d,
-      child: CsPrismRing(fill: CsColors.raised, width: 2, colors: colors, rotate: rotate, child: content),
+      child: CsPrismRing(
+        circle: photo != null,
+        fill: CsColors.raised,
+        width: 2,
+        colors: colors,
+        rotate: rotate,
+        child: content,
+      ),
     );
   }
 }

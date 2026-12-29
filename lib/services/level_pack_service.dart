@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:crypto/crypto.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
@@ -16,6 +15,7 @@ import '../game/levels/level_catalog.dart';
 import '../game/levels/level_pack.dart';
 import '../utils/campaign_catalog.dart';
 import '../utils/logger.dart';
+import '../utils/backend_url.dart';
 
 /// Levels 13+ from the API, one area (3 levels) per file.
 ///
@@ -46,10 +46,7 @@ class LevelPackService {
 
   static String get _baseUrl {
     if (_urlOverride.isNotEmpty) return _urlOverride;
-    final host = (kDebugMode ? dotenv.env['DEV_API_BACKEND_URL'] : null) ??
-        dotenv.env['PROD_API_BACKEND_URL'] ??
-        'https://cosmostrike.pranta.dev';
-    return '$host/public/level-packs';
+    return '${BackendUrl.value}/public/level-packs';
   }
 
   /// Installed packs, in campaign order.

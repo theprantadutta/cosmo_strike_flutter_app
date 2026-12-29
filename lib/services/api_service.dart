@@ -1,10 +1,10 @@
 import 'dart:convert';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/logger.dart';
+import '../utils/backend_url.dart';
 
 /// Outcome of a `/sync/*` POST. The SyncEngine uses this to route
 /// outbox rows correctly: `success` evicts them, `transient` leaves
@@ -54,20 +54,7 @@ class ApiService {
 
   VoidCallback? onUnauthorized;
 
-  static const String _prodFallbackUrl = 'https://cosmostrike.pranta.dev';
-
-  static String get baseUrl {
-    final String backendUrl;
-    if (kDebugMode) {
-      if (dotenv.env['DEV_API_BACKEND_URL'] == null) {
-        throw Exception('DEV_API_BACKEND_URL not set in .env');
-      }
-      backendUrl = dotenv.env['DEV_API_BACKEND_URL']!;
-    } else {
-      backendUrl = dotenv.env['PROD_API_BACKEND_URL'] ?? _prodFallbackUrl;
-    }
-    return '$backendUrl/api/v1';
-  }
+  static String get baseUrl => '${BackendUrl.value}/api/v1';
 
   static const Duration _timeout = Duration(seconds: 15);
 

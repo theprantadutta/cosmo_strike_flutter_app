@@ -172,7 +172,9 @@ class BattlePassCubit extends Cubit<BattlePassState> {
     // Fallback to sample season if no cached season
     season ??= BattlePassSeason.createSampleSeason();
 
-    final battlePassData = await _storageService.getBattlePassData();
+    final battlePassData = await _storageService.getBattlePassData(
+      seasonId: season.id,
+    );
 
     if (battlePassData != null) {
       final data = json.decode(battlePassData);
