@@ -38,8 +38,8 @@ void main() {
   test('Arabic keeps signs, prices and progress in reading order', () async {
     await Tr.load('ar');
     expect('+{n} CR'.trf({'n': 8}), '+8 CR', reason: 'nothing Arabic in it, nothing to mark');
-    final withArabic = Tr.of('{n} runs left');
-    expect(withArabic.startsWith('\u2067') && withArabic.contains('\u2066{n}\u2069'), isTrue);
+    final withArabic = Tr.of('Level {level}');
+    expect(withArabic.startsWith('\u2067') && withArabic.contains('\u2066{level}\u2069'), isTrue);
     await Tr.load('en');
   });
 
