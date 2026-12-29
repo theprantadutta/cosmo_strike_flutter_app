@@ -117,9 +117,9 @@ class _UpgradeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Text(def.category.tr.toUpperCase(), style: t.mono(9, color: CsColors.ink45)),
+            Text(def.category.tr.caps, style: t.mono(9, color: CsColors.ink45)),
             const Spacer(),
-            Text(def.rarity.name.tr.toUpperCase(), style: t.mono(9, color: rc)),
+            Text(def.rarity.name.tr.caps, style: t.mono(9, color: rc)),
           ]),
           const Spacer(),
           Icon(upgradeIcon(def.id), size: cs(34), color: def.rarity == UpgradeRarity.common ? CsColors.ink : rc),

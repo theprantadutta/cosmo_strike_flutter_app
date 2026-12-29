@@ -470,7 +470,7 @@ class _BrandSignInButton extends StatelessWidget {
             SizedBox(width: cs(10)),
             Flexible(
               child: Text(
-                label.tr.toUpperCase(),
+                label.tr.caps,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: cs.type.button.copyWith(color: CsColors.onLight),

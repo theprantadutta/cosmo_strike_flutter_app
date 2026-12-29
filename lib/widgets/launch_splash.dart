@@ -237,7 +237,7 @@ class _LaunchSplashState extends State<LaunchSplash> with SingleTickerProviderSt
                               Row(children: [
                                 Expanded(
                                   child: Text(
-                                    bar.message.tr.toUpperCase(),
+                                    bar.message.tr.caps,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: cs.type.mono(14, em: .06, color: CsColors.ink),

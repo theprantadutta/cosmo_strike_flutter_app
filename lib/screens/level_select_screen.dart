@@ -320,7 +320,7 @@ class _SectorList extends StatelessWidget {
     final name = titleCaseName(CampaignCatalog.biomeName(CampaignCatalog.biomeIds[b])).tr;
     return CsPressable(
       onTap: () => onSelect(b),
-      semanticLabel: name.toUpperCase(),
+      semanticLabel: name.caps,
       child: Container(
         height: height,
         padding: EdgeInsets.symmetric(horizontal: cs(16)),

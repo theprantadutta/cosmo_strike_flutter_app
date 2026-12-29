@@ -244,7 +244,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 SizedBox(height: cs(14)),
                 Text(
                   [
-                    if (a.unlockedAt != null) 'EARNED {time}'.trf({'time': _formatDate(a.unlockedAt!).toUpperCase()}) else 'EARNED'.tr,
+                    if (a.unlockedAt != null) 'EARNED {time}'.trf({'time': _formatDate(a.unlockedAt!).caps}) else 'EARNED'.tr,
                     (a.rewardClaimed ? 'REWARD CLAIMED' : 'REWARD PENDING').tr,
                   ].join(' · '),
                   style: t.mono(11, color: a.rewardClaimed ? CsColors.mint : CsColors.gold),
@@ -314,7 +314,7 @@ class _AwardTile extends StatelessWidget {
           Flexible(
             flex: 4,
             child: Text(
-              a.rarityName.tr.toUpperCase(),
+              a.rarityName.tr.caps,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.right,

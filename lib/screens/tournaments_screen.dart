@@ -143,7 +143,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
         SizedBox(height: cs(6)),
         _Ticking(
           builder: (_) => Text(
-            next.timeRemainingFormatted.toUpperCase(),
+            next.timeRemainingFormatted.caps,
             maxLines: 1,
             style: t.number(24, em: -0.01, height: 1.1, color: CsColors.cyan),
           ),
@@ -301,7 +301,7 @@ class _EventRow extends StatelessWidget {
           children: [
             Icon(icon, size: cs(13), color: color),
             SizedBox(width: cs(4)),
-            Text(text.tr.toUpperCase(), maxLines: 1, style: meta.copyWith(color: color)),
+            Text(text.tr.caps, maxLines: 1, style: meta.copyWith(color: color)),
           ],
         );
 
@@ -336,7 +336,7 @@ class _EventRow extends StatelessWidget {
               ]),
               if (showType) ...[
                 SizedBox(height: cs(2)),
-                Text(tm.type.displayName.tr.toUpperCase(), maxLines: 1, style: t.mono(9, color: CsColors.ink45)),
+                Text(tm.type.displayName.tr.caps, maxLines: 1, style: t.mono(9, color: CsColors.ink45)),
               ],
               if (tm.description.isNotEmpty) ...[
                 SizedBox(height: cs(6)),

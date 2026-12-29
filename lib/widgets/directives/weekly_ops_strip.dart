@@ -66,7 +66,7 @@ class _StripFrame extends StatelessWidget {
               Icon(icon, size: cs(18), color: iconColor),
               SizedBox(width: cs(10)),
               Text(
-                label.tr.toUpperCase(),
+                label.tr.caps,
                 maxLines: 1,
                 style: t.mono(10, weight: FontWeight.w600, color: CsColors.ink, em: 0.14),
               ),

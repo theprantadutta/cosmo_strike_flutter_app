@@ -264,7 +264,7 @@ class SyncStatusText extends StatelessWidget {
         }
 
         return Text(
-          text.toUpperCase(),
+          text.caps,
           style: style ?? context.type.micro,
         );
       },

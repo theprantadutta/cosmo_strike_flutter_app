@@ -1024,7 +1024,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 SizedBox(height: cs(12)),
                 Text(
-                  'This cannot be undone.'.tr.toUpperCase(),
+                  'This cannot be undone.'.tr.caps,
                   style: t.mono(11, color: CsColors.pink, weight: FontWeight.w600),
                 ),
                 SizedBox(height: cs(8)),
@@ -1446,7 +1446,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SizedBox(height: cs(6)),
                   Text(
                     '3-20 characters · Must start with a letter · '
-                    'Letters, numbers, and underscores only'.tr.toUpperCase(),
+                    'Letters, numbers, and underscores only'.tr.caps,
                     style: t.micro.copyWith(height: 1.5),
                   ),
                 ],
@@ -1563,7 +1563,7 @@ extension _SettingsPremium on _SettingsScreenState {
                   if (pro && premiumState.renewalLabel != null) ...[
                     SizedBox(height: cs(3)),
                     Text(
-                      premiumState.renewalLabel!.tr.toUpperCase(),
+                      premiumState.renewalLabel!.tr.caps,
                       style: t.mono(10, color: CsColors.gold),
                     ),
                   ],

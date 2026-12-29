@@ -1847,7 +1847,7 @@ class _BossBar extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      game.level.boss.name.tr.toUpperCase(),
+                      game.level.boss.name.tr.caps,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: style,
@@ -2092,7 +2092,7 @@ class _BossWarning extends StatelessWidget {
             SizedBox(height: cs(12)),
             Text('WARNING'.tr, style: t.display(44, em: 0.12, height: 1, color: CsColors.pink)),
             SizedBox(height: cs(8)),
-            Text(name.tr.toUpperCase(), style: t.mono(13, em: 0.3, color: CsColors.ink)),
+            Text(name.tr.caps, style: t.mono(13, em: 0.3, color: CsColors.ink)),
             SizedBox(height: cs(12)),
             _hazardRule(cs),
           ],
@@ -2236,7 +2236,7 @@ class _LevelIntroBannerState extends State<_LevelIntroBanner>
       builder: (_, name, _) => FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
-          titleCaseName(name).tr.toUpperCase(),
+          titleCaseName(name).tr.caps,
           maxLines: 1,
           style: t.display(48, em: -0.04, height: 1),
         ),
@@ -2486,7 +2486,7 @@ class _Callout extends StatelessWidget {
             Container(width: cs(28), height: 2, color: CsColors.pink),
             SizedBox(height: cs(10)),
             Text(
-              text.tr.toUpperCase(),
+              text.tr.caps,
               maxLines: 1,
               style: cs.type.display(24, em: 0.08, height: 1),
             ),
@@ -2829,7 +2829,7 @@ class _TutorialBanner extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              prompt.title.tr.toUpperCase(),
+                              prompt.title.tr.caps,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: t.display(

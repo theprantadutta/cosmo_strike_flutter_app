@@ -234,8 +234,8 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
   }) {
     final cs = context.cs;
     return InputDecoration(
-      labelText: label.toUpperCase(),
-      helperText: helperText?.toUpperCase(),
+      labelText: label.caps,
+      helperText: helperText?.caps,
       prefixIcon: Padding(
         padding: EdgeInsets.only(right: cs(10)),
         child: Icon(icon, size: cs(18), color: CsColors.ink45),

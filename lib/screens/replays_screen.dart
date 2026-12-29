@@ -192,7 +192,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
     }
 
     final meta = [
-      _formatDate(replay.createdAt).toUpperCase(),
+      _formatDate(replay.createdAt).caps,
       '{m}m {s}s'.trf({'m': replay.gameTimeSeconds ~/ 60, 's': replay.gameTimeSeconds % 60}),
       '{n} KILLS'.trf({'n': replay.kills}),
       '{n} PICKUPS'.trf({'n': replay.pickups}),

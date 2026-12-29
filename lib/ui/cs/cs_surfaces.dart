@@ -91,7 +91,7 @@ class CsTopBar extends StatelessWidget {
             child: title == null
                 ? const SizedBox.shrink()
                 : Text(
-                    title!.tr.toUpperCase(),
+                    title!.tr.caps,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t.mono(18, color: CsColors.ink, weight: FontWeight.w700, em: .05),
@@ -120,7 +120,7 @@ class CsMeta extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     final label = Text(
-      text.tr.toUpperCase(),
+      text.tr.caps,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: cs.type.mono(size, color: color),
@@ -144,7 +144,7 @@ class CsLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text.tr.toUpperCase(),
+        text.tr.caps,
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
         style: context.type.mono(size, color: color, em: 0.16),

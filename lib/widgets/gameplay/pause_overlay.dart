@@ -317,7 +317,7 @@ class _StateToggle extends StatelessWidget {
               Icon(value ? icon : offIcon, size: cs(18), color: c),
               SizedBox(width: cs(8)),
               Text(
-                (value ? label.tr : '{label} off'.trf({'label': label.tr})).toUpperCase(),
+                (value ? label.tr : '{label} off'.trf({'label': label.tr})).caps,
                 style: cs.type.mono(11, color: c, em: 0.1),
               ),
             ],

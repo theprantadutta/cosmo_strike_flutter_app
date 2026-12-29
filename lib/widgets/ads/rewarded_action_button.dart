@@ -122,7 +122,7 @@ class _RewardedActionButtonState extends State<RewardedActionButton> {
                       ),
                       SizedBox(height: cs(2)),
                       Text(
-                        subtitle.tr.toUpperCase(),
+                        subtitle.tr.caps,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.mono(9.5, color: CsColors.ink45),

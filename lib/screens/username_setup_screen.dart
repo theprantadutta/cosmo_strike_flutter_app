@@ -153,7 +153,7 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
                 Container(width: cs(10), height: 1, color: CsColors.ink30),
                 SizedBox(width: cs(8)),
                 Expanded(
-                  child: Text(rule.toUpperCase(), style: t.micro),
+                  child: Text(rule.caps, style: t.micro),
                 ),
               ],
             ),
@@ -168,7 +168,7 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
         ),
         SizedBox(height: cs(12)),
         Text(
-          'Editable later in Settings'.tr.toUpperCase(),
+          'Editable later in Settings'.tr.caps,
           textAlign: TextAlign.center,
           style: t.micro,
         ),

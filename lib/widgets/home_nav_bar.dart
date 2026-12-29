@@ -82,7 +82,7 @@ class HomeNavItem extends StatelessWidget {
                     ),
                     SizedBox(width: cs(6)),
                   ],
-                  Text(label.tr.toUpperCase(),
+                  Text(label.tr.caps,
                       maxLines: 1, style: t.mono(13, weight: FontWeight.w700, em: .05, color: CsColors.ink)),
                   if (badge != null) ...[
                     SizedBox(width: cs(6)),

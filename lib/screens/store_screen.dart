@@ -910,7 +910,7 @@ class _StoreScreenState extends State<StoreScreen>
                 Text('Backlight Collection'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
                 SizedBox(height: cs(3)),
                 Text(
-                  _sectorAtlasSubtitle().toUpperCase(),
+                  _sectorAtlasSubtitle().caps,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.mono(10, em: 0.06, color: CsColors.ink55),
@@ -1292,7 +1292,7 @@ class _StoreScreenState extends State<StoreScreen>
           powerUps.grantFreePowerUp();
           RewardToast.show(
             icon: Symbols.bolt_rounded,
-            amount: '+1 {name}'.trf({'name': name.toUpperCase()}),
+            amount: '+1 {name}'.trf({'name': name.caps}),
           );
         },
       );
@@ -1448,10 +1448,10 @@ class _StoreScreenState extends State<StoreScreen>
             style: t.display(14, weight: FontWeight.w700, em: 0, height: 1.2),
           ),
           SizedBox(height: cs(2)),
-          Text(offer.grants.tr.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(10, em: 0.04, color: CsColors.ink45)),
+          Text(offer.grants.tr.caps, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(10, em: 0.04, color: CsColors.ink45)),
           SizedBox(height: cs(2)),
           Text(
-            owned.isEmpty ? 'NONE HELD'.tr : 'HELD: {items}'.trf({'items': owned.toUpperCase()}),
+            owned.isEmpty ? 'NONE HELD'.tr : 'HELD: {items}'.trf({'items': owned.caps}),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: t.mono(9, em: 0.06, color: owned.isEmpty ? CsColors.ink30 : CsColors.mint),

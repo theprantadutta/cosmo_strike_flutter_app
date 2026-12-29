@@ -76,7 +76,7 @@ class CsDialog extends StatelessWidget {
                             SizedBox(height: cs(12)),
                           ],
                           if (eyebrow != null) ...[
-                            Text(eyebrow!.tr.toUpperCase(), style: t.mono(11, em: .16)),
+                            Text(eyebrow!.tr.caps, style: t.mono(11, em: .16)),
                             SizedBox(height: cs(6)),
                           ],
                           if (titleWidget != null)
@@ -425,7 +425,7 @@ class CsLoadingState extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         const CsLoadingLine(),
         SizedBox(height: cs(14)),
-        Text(label.tr.toUpperCase(), style: cs.type.mono(10, em: .2, color: CsColors.ink45)),
+        Text(label.tr.caps, style: cs.type.mono(10, em: .2, color: CsColors.ink45)),
       ]),
     );
   }

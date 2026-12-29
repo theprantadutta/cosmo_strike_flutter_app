@@ -322,8 +322,8 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
   }
 
   String _timeLabel(Tournament t) => switch (t.status) {
-        TournamentStatus.active => 'CLOSES IN {time}'.trf({'time': t.timeRemainingFormatted.toUpperCase()}),
-        TournamentStatus.upcoming => 'OPENS IN {time}'.trf({'time': t.timeRemainingFormatted.toUpperCase()}),
+        TournamentStatus.active => 'CLOSES IN {time}'.trf({'time': t.timeRemainingFormatted.caps}),
+        TournamentStatus.upcoming => 'OPENS IN {time}'.trf({'time': t.timeRemainingFormatted.caps}),
         TournamentStatus.ended => 'ENDED {date}'.trf({'date': t.formattedDateRange}),
       };
 
@@ -640,7 +640,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
           message: 'This Cup takes a {tier} Cup Pass.'.trf({'tier': tierName}),
           content: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(
-              '{tier} PASSES ON HAND: {n}'.trf({'tier': tierName, 'n': entryCount}).toUpperCase(),
+              '{tier} PASSES ON HAND: {n}'.trf({'tier': tierName, 'n': entryCount}).caps,
               style: t.mono(11, color: entryCount > 0 ? CsColors.mint : CsColors.pink),
             ),
             SizedBox(height: cs(10)),

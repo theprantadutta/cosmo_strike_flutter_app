@@ -288,7 +288,7 @@ class RunStatGrid extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                slice[j].label.tr.toUpperCase(),
+                                slice[j].label.tr.caps,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: t.mono(labelSize, color: CsColors.ink60),

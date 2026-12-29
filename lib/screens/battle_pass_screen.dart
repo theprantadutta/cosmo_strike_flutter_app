@@ -77,7 +77,7 @@ class _BattlePassScreenState extends State<BattlePassScreen> {
         RewardToast.show(
           icon: Symbols.military_tech_rounded,
           title: 'TIER {n} CLAIMED'.trf({'n': tier}),
-          amount: serverText(reward.name).toUpperCase(),
+          amount: serverText(reward.name).caps,
         );
       }
     } finally {
@@ -541,7 +541,7 @@ class _AdXpButtonState extends State<_AdXpButton> {
       size: CsButtonSize.small,
       onPressed: enabled ? _watch : null,
       trailing: Text(
-        note.toUpperCase(),
+        note.caps,
         maxLines: 1,
         style: cs.type.mono(9, color: enabled ? CsColors.violet : CsColors.ink45),
       ),
@@ -622,7 +622,7 @@ class _TierStrip extends StatelessWidget {
                         // One word per line.
                         for (final word in 'All Access'.tr.split(' '))
                           Text(
-                            word.toUpperCase(),
+                            word.caps,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: t.mono(10, color: CsColors.gold, em: 0.16),

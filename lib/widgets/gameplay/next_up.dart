@@ -227,7 +227,7 @@ class _InfoLine extends StatelessWidget {
         SizedBox(width: cs(8)),
         Expanded(
           child: Text(
-            text.toUpperCase(),
+            text.caps,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: cs.type.mono(10, em: 0.1, color: color),

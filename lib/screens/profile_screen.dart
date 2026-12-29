@@ -166,7 +166,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Text(
               guest
                   ? 'GUEST PILOT'.tr
-                  : '{provider} · VERIFIED PILOT'.trf({'provider': _accountType(authState).tr.toUpperCase()}),
+                  : '{provider} · VERIFIED PILOT'.trf({'provider': _accountType(authState).tr.caps}),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.mono(11, color: guest ? CsColors.gold : CsColors.mint),

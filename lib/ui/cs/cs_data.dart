@@ -61,7 +61,7 @@ class CsStatGrid extends StatelessWidget {
               Expanded(
                 child: j < slice.length
                     ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                        Text(slice[j].label.tr.toUpperCase(),
+                        Text(slice[j].label.tr.caps,
                             maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(labelSize, color: CsColors.ink60)),
                         SizedBox(height: cs(4)),
                         // Stretch gives the FittedBox the cell width, so long
@@ -302,7 +302,7 @@ class CsChip extends StatelessWidget {
     };
     final text = Row(mainAxisSize: MainAxisSize.min, children: [
       if (icon != null) ...[Icon(icon, size: cs(size + 3), color: fg), SizedBox(width: cs(4))],
-      Text(label.tr.toUpperCase(), maxLines: 1, style: cs.type.mono(size, color: fg, em: 0.14, height: 1.1)),
+      Text(label.tr.caps, maxLines: 1, style: cs.type.mono(size, color: fg, em: 0.14, height: 1.1)),
     ]);
     final pad = EdgeInsets.symmetric(horizontal: cs(7), vertical: cs(3.5));
     if (kind == CsChipKind.prism) {
@@ -367,7 +367,7 @@ class CsToggleChip extends StatelessWidget {
               Icon(value ? icon : (offIcon ?? icon), size: cs(18), color: c),
               SizedBox(width: cs(8)),
               Text(
-                (value ? label.tr : (offLabel?.tr ?? '{label} off'.trf({'label': label.tr}))).toUpperCase(),
+                (value ? label.tr : (offLabel?.tr ?? '{label} off'.trf({'label': label.tr}))).caps,
                 style: cs.type.mono(11, color: c ?? CsColors.ink45, em: 0.1),
               ),
             ],
@@ -611,7 +611,7 @@ class _CsSegmentedState<T> extends State<CsSegmented<T>> with SingleTickerProvid
               duration: reduce ? CsMotion.instant : CsMotion.base,
               curve: reduce ? Curves.linear : CsMotion.standard,
               style: base.copyWith(color: on ? CsColors.onLight : CsColors.ink60),
-              child: Text(e.value.tr.toUpperCase(), maxLines: 1),
+              child: Text(e.value.tr.caps, maxLines: 1),
             ),
           ),
         ),

@@ -254,7 +254,7 @@ class ChallengeSummary extends StatelessWidget {
                     ),
                     SizedBox(height: cs(4)),
                     Text(
-                      ringLabel.tr.toUpperCase(),
+                      ringLabel.tr.caps,
                       maxLines: 1,
                       style: t.mono(9, color: CsColors.ink45, em: 0.2),
                     ),

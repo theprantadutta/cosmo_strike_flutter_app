@@ -89,7 +89,7 @@ class _CreditsBody extends StatelessWidget {
         ),
         SizedBox(height: cs(14)),
         Text(
-          '© {year} Pranta Dutta · All rights reserved'.trf({'year': year}).toUpperCase(),
+          '© {year} Pranta Dutta · All rights reserved'.trf({'year': year}).caps,
           style: t.micro,
         ),
       ],

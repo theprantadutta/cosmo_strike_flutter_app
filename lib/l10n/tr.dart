@@ -129,6 +129,16 @@ extension TrText on String {
   /// This English text in the player's language.
   String get tr => Tr.of(this);
 
+  /// Capitals in the player's language, for text that is translated already.
+  /// Turkish has its own: i -> İ. English names in it keep the plain I.
+  String get caps {
+    if (Tr.language != 'tr') return toUpperCase();
+    return replaceAllMapped(_turkishI, (m) => m[1] != null ? m[0]! : 'İ').toUpperCase();
+  }
+
+  static final RegExp _turkishI = RegExp(
+      '(Space Shooter Classic|Daily Run|Overdrive|Frontline|Sortie|Cruise|Blitz|Knife Edge)|i');
+
   /// Same, with values: `'Tier {n}'.trf({'n': 3})`. Values are not translated.
   String trf(Map<String, Object?> values) {
     final out = Tr.of(this).replaceAllMapped(_hole, (m) {

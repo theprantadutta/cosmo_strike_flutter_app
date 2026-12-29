@@ -456,7 +456,7 @@ class _PowerUpGrid extends StatelessWidget {
                       child: Text(name.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle.copyWith(fontSize: cs(14))),
                     ),
                     SizedBox(width: cs(8)),
-                    Text(effect.tr.toUpperCase(), maxLines: 1, style: t.mono(9, color: CsColors.ink45)),
+                    Text(effect.tr.caps, maxLines: 1, style: t.mono(9, color: CsColors.ink45)),
                   ],
                 ),
               ),

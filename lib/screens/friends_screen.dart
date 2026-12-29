@@ -311,7 +311,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
             CsListRow(
               leading: _Avatar(name: request.fromUserName, photoUrl: request.fromUserPhotoUrl),
               title: request.fromUserName,
-              below: _mono('SENT {time}'.trf({'time': request.formattedDate}).toUpperCase()),
+              below: _mono('SENT {time}'.trf({'time': request.formattedDate}).caps),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 CsButton.text(
                   label: 'Decline',
@@ -335,7 +335,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
             CsListRow(
               leading: _Avatar(name: request.toUserName),
               title: request.toUserName,
-              below: _mono('SENT {time}'.trf({'time': request.formattedDate}).toUpperCase()),
+              below: _mono('SENT {time}'.trf({'time': request.formattedDate}).caps),
               trailing: const CsChip('Pending', icon: Symbols.schedule_rounded),
             ),
         ],
@@ -401,7 +401,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
       leading: _Avatar(name: user.publicLabel, photoUrl: user.photoUrl),
       title: user.publicLabel,
       titleTrailing: Text(
-        user.status.displayName.tr.toUpperCase(),
+        user.status.displayName.tr.caps,
         maxLines: 1,
         style: t.mono(9, color: statusColor),
       ),

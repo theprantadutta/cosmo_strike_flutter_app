@@ -294,7 +294,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
                 Row(children: [
                   Expanded(
                     child: Text(
-                      status.toUpperCase(),
+                      status.caps,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.mono(11, em: 0.16, color: CsColors.ink),

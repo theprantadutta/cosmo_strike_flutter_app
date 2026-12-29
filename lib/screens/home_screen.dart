@@ -616,7 +616,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
         builder: (context, snap) {
           final level = _nextLevel(snap.data ?? const []);
           return Text(
-            '${level.toString().padLeft(2, '0')}  /  ${titleCaseName(CampaignCatalog.biomeNameFor(level)).tr}'.toUpperCase(),
+            '${level.toString().padLeft(2, '0')}  /  ${titleCaseName(CampaignCatalog.biomeNameFor(level)).tr}'.caps,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: context.type.mono(12, color: CsColors.ink, weight: FontWeight.w700, em: .08),
@@ -936,7 +936,7 @@ class _HomeKey extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(
-                loading ? 'LOADING'.tr : label.tr.toUpperCase(),
+                loading ? 'LOADING'.tr : label.tr.caps,
                 maxLines: 1,
                 style: cs.type.display(primary ? 20 : 16,
                     weight: FontWeight.w700, em: .05, height: 1, color: fg),
@@ -1145,7 +1145,7 @@ class _GameModeFirstLaunchSheetState extends State<_GameModeFirstLaunchSheet> {
         Icon(CsIcons.mode(mode), size: cs(20), color: on ? CsColors.onLight : CsColors.ink),
         SizedBox(height: cs(6)),
         Text(
-          mode.name.tr.toUpperCase(),
+          mode.name.tr.caps,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: cs.type.mono(11, color: on ? CsColors.onLight : CsColors.ink, weight: FontWeight.w600),

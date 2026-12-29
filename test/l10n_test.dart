@@ -28,6 +28,13 @@ void main() {
     });
   }
 
+  test('Turkish capitals', () async {
+    await Tr.load('tr');
+    expect('Giriş yap, Daily Run'.caps, 'GİRİŞ YAP, DAILY RUN');
+    await Tr.load('en');
+    expect('Sign in'.caps, 'SIGN IN');
+  });
+
   test('falls back to English, fills holes, follows the device', () async {
     expect('No such text'.tr, 'No such text');
     expect('Tier {n} of {m}'.trf({'n': 3}), 'Tier 3 of {m}');

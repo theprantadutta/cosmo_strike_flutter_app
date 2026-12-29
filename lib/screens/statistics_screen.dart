@@ -234,7 +234,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Container(width: cs(12), height: 2, color: color),
       SizedBox(width: cs(6)),
-      Text(label.tr.toUpperCase(), style: cs.type.micro),
+      Text(label.tr.caps, style: cs.type.micro),
     ]);
   }
 
@@ -302,7 +302,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 SizedBox(height: cs(6)),
                 SizedBox(
                   height: labelH,
-                  child: Text(entry.key.tr.toUpperCase(), maxLines: 1, style: cs.type.micro),
+                  child: Text(entry.key.tr.caps, maxLines: 1, style: cs.type.micro),
                 ),
               ],
             ),
@@ -525,7 +525,7 @@ class _DangerTextAction extends StatelessWidget {
           Icon(Symbols.delete_forever_rounded, size: cs(16), color: CsColors.pink),
           SizedBox(width: cs(8)),
           Text(
-            label.tr.toUpperCase(),
+            label.tr.caps,
             maxLines: 1,
             style: cs.type.mono(11, color: CsColors.pink, weight: FontWeight.w600, em: 0.1),
           ),
@@ -555,7 +555,7 @@ class _DangerButton extends StatelessWidget {
           color: CsColors.pink.withValues(alpha: .12),
           shape: const CsBox(side: BorderSide(color: CsColors.pink)),
         ),
-        child: Text(label.tr.toUpperCase(), maxLines: 1, style: cs.type.button.copyWith(color: CsColors.pink)),
+        child: Text(label.tr.caps, maxLines: 1, style: cs.type.button.copyWith(color: CsColors.pink)),
       ),
     );
   }

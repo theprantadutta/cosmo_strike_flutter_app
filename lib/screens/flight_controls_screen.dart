@@ -283,7 +283,7 @@ class _SchemeCard extends StatelessWidget {
                 ),
                 SizedBox(height: cs(12)),
                 FittedBox(
-                  child: Text(scheme.label.tr.toUpperCase(),
+                  child: Text(scheme.label.tr.caps,
                       style: cs.type.mono(19, em: .04, color: color, weight: FontWeight.w800)),
                 ),
               ],

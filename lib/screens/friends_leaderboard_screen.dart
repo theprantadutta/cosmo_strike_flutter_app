@@ -285,7 +285,7 @@ class _RankRow extends StatelessWidget {
               TextSpan(children: [
                 TextSpan(text: games),
                 const TextSpan(text: '  ·  '),
-                TextSpan(text: status.displayName.tr.toUpperCase(), style: TextStyle(color: statusColor)),
+                TextSpan(text: status.displayName.tr.caps, style: TextStyle(color: statusColor)),
               ]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

@@ -282,7 +282,7 @@ class CsButton extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              label.tr.toUpperCase(),
+              label.tr.caps,
               style: textStyle,
               maxLines: 1,
             ),
