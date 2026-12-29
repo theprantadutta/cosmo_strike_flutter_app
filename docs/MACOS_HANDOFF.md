@@ -15,11 +15,11 @@ Strike** until 4.0.0. Read `CLAUDE.md` first; the parts used here are linked.
 |---|---|
 | Google Play | 4.0.0 (33) and the new listing in 10 languages were sent for review together. Ask the owner, or look in Play Console, whether they are live |
 | Play products | All 33 products and both subscriptions have their new names and descriptions, live |
-| App Store | Still **Cosmo Strike 3.7.0**, old look. Nothing of 4.0.0 was ever built or run on iOS |
+| App Store | **Cosmo Strike 3.7.3**, live since 2026-12-26, old look. Nothing of 4.0.0 was ever built or run on iOS |
 | Legal pages | Text updated in the `privacy-project` repo (section 7) |
 | Marketing + support pages | **Still say Cosmo Strike. Yours to do** |
 
-New in the app since 3.7.0, all shared Dart code unless noted:
+New in the app since 3.7.3, all shared Dart code unless noted:
 - Retro phone-LCD look on every screen; nine Backlights recolour the whole app.
 - New name, "Twin Engine" logo and icon, new launch splash (iOS storyboard and
   `SceneDelegate.swift` changed, **never built**).
@@ -46,10 +46,8 @@ API contracts, the domain `cosmostrike.pranta.dev`, class names.
 
 ## 2. Set up
 
-1. The work is on branch **`redesign/space-shooter-classic`** of the app repo and on
-   `master` of `cosmo-strike-dotnet-api`. If the branch is not on origin, ask the
-   owner to have it pushed from the Windows PC. Don't start from `master`: that is
-   the old game.
+1. Everything is on **`master`** in both repos (merged 2026-12-29, together with the
+   Mac's 3.7.3 assets and the Apple subscription fix in the API). Pull both.
 2. Git-ignored files, copy them over if missing: `.env`, `lib/firebase_options.dart`,
    `ios/Runner/GoogleService-Info.plist`; in the API repo `.env` (for the seed scripts).
 3. Generated Dart files are git-ignored too:
@@ -189,6 +187,8 @@ on each page. Then:
   and Frontline lane); sold colour "Sector(s)" → **Backlight(s)**; campaign "sectors"
   → areas; "neon terrain" and other old-look words. "Sector Cups", Frontline, Armory,
   Squadron, Commendations and the eight mode names stay.
+- marketing: delete "On iPhone the campaign currently has the first 12 levels" and change
+  "20+ levels on Android" to "20+ levels": iOS has had them since 3.7.3.
 - marketing: add what is new: nine Backlights, keypad / D-pad / joystick / drag, ten
   languages, gentle first levels.
 - support: the controls answer only knows drag and D-pad; there are four ways to fly
@@ -213,6 +213,8 @@ App ID 6824382793. Texts are drafted, **show them to the owner first**:
 - `docs/store/play_listing.json`: descriptions. Change the "Google Play" sentence at the
   end; Apple rejects mentions of other stores.
 - What's New: `docs/store/release_notes_4.0.0.txt`.
+- `docs/store/app_store_listing_3.7.3.json`: the Mac's previous listing. Outdated names,
+  but its Apple subscription wording is ready to reuse in every language except German.
 
 1. **Version 4.0.0**, build 33 (`pubspec.yaml`), or a higher build if 33 is taken:
 
@@ -226,7 +228,8 @@ App ID 6824382793. Texts are drafted, **show them to the owner first**:
    Apple also searches name and subtitle, so don't repeat those words. Check them in
    AppTweak with the App Store selected.
 4. **Screenshots** from section 4 per language, iPhone 6.9" and iPad 13", in order.
-   Remove any old video or picture of the previous game. After uploading, count them:
+   Remove every old picture and both preview videos: `app-store-previews/*.mp4` show the
+   old game too. Make new videos only if the owner wants them. After uploading, count them:
    Play Console silently dropped pictures when they came too fast.
 5. **In-app purchases and subscriptions:** new display names and descriptions from
    `docs/retro/PRODUCTS.md` and `create-play-products.cs` in the API repo. Check Apple's
@@ -240,8 +243,7 @@ App ID 6824382793. Texts are drafted, **show them to the owner first**:
    and that no account is needed. This helps against another 4.3(a) rejection.
 9. Ask the owner, then submit version, texts and purchases together.
 
-**After it is live:** remove "On iPhone the campaign currently has the first 12 levels"
-and "20+ levels on Android" from the marketing page; retry the Liftoff store link
+**After it is live:** retry the Liftoff store link
 (App ID 6af9ac699c293d5e925b297e); check app-ads.txt in AdMob; update this file and
 the "Releasing" part of `CLAUDE.md`.
 

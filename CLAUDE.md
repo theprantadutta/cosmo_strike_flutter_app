@@ -1,7 +1,7 @@
 # Space Shooter Classic — Flutter App (formerly Cosmo Strike)
 
 Players see **Space Shooter Classic**, a retro phone-LCD shooter; the owner's
-selling point is nostalgia (Dec 2026, branch `redesign/space-shooter-classic`).
+selling point is nostalgia (Dec 2026).
 Package/bundle IDs, product IDs, saved IDs, API contracts, domains and class
 names keep the old name on purpose: never rename them in bulk.
 
@@ -396,7 +396,7 @@ changes to go live.
 ### macOS: START HERE (updated 2026-12-29)
 **Read `docs/MACOS_HANDOFF.md` and follow it from top to bottom**: iOS check of 4.0.0,
 screenshots on the iPhone and iPad simulators in ten languages, the marketing and
-support pages, App Store Connect. The App Store still has 3.7.0; nothing of 4.0.0 was
+support pages, App Store Connect. The App Store has 3.7.3 (old look); nothing of 4.0.0 was
 ever run on iOS.
 
 **Owner's rules that aren't in the code:** never create git tags; commit or push
