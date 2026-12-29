@@ -1,4 +1,3 @@
-import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'dart:convert';
 import 'dart:ui' show Locale, PlatformDispatcher;
 
