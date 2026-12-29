@@ -81,7 +81,7 @@ class DirectiveCard extends StatefulWidget {
     final cs = context.cs;
     final s = cs.s;
     // padding + title row + reward line + bar + gaps, OR the Fly/Claim pill.
-    final middle = (19.2 + 12.6) * s + 2 * cs(6) + _barHeight(cs);
+    final middle = (19.2 * s).ceilToDouble() + _rewardHeight(cs) + 2 * cs(6) + _barHeight(cs);
     final pill = _pillHeight(cs);
     return 2 * cs(5) + 2 + (middle > pill ? middle : pill);
   }
@@ -94,6 +94,13 @@ class DirectiveCard extends StatefulWidget {
   }
 
   static double _barHeight(CsLayout cs) => cs(4).clamp(3.0, 6.0);
+  /// The reward line, from its real style: small text is larger in Hindi and
+  /// Arabic, so a fixed number overflows the card there.
+  static double _rewardHeight(CsLayout cs) {
+    final style = cs.type.mono(10.5, em: 0.06, height: 1.2);
+    return (style.fontSize! * 1.2).ceilToDouble();
+  }
+
   static double _pillHeight(CsLayout cs) => cs(34).clamp(34.0, 44.0);
 
   @override
@@ -193,8 +200,8 @@ class _CardBody extends StatelessWidget {
     final barH = DirectiveCard._barHeight(cs);
     final pillH = DirectiveCard._pillHeight(cs);
     final titleSize = roomy ? 20.0 : 16.0;
-    final titleH = titleSize * 1.2 * s;
-    final rewardH = 12.6 * s;
+    final titleH = (titleSize * 1.2 * s).ceilToDouble();
+    final rewardH = DirectiveCard._rewardHeight(cs);
     // From the real style: a line that is a hair taller overflows the card.
     final descLineH = (t.body.fontSize! * (t.body.height ?? 1.35)).ceilToDouble();
     final gapS = cs(4);
@@ -302,7 +309,7 @@ class _CardBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // The difficulty tag must not make the row taller than the title.
-        SizedBox(height: titleH.ceilToDouble(), child: titleRow),
+        SizedBox(height: titleH, child: titleRow),
         if (descLines > 0) ...[
           SizedBox(height: gapS),
           Text(
@@ -325,7 +332,10 @@ class _CardBody extends StatelessWidget {
           trackColor: CsColors.lineSubtle,
         ),
         SizedBox(height: gapM),
-        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: reward),
+        SizedBox(
+          height: rewardH,
+          child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: reward),
+        ),
       ],
     );
 
@@ -345,7 +355,7 @@ class _CardBody extends StatelessWidget {
             semanticsLabel: (timed ? '{n} of {total} s' : '{n} of {total}').trf({'n': current, 'total': c.targetValue}),
           ),
           Text(
-            ' / ${(timed ? '{n} s' : '{n}').trf({'n': formatDirectiveCount(c.targetValue)})}',
+            ' / ${timed ? '{n}s'.trf({'n': formatDirectiveCount(c.targetValue)}) : formatDirectiveCount(c.targetValue)}',
             maxLines: 1,
             style: t.number(numberSize * 0.5, height: 1, color: CsColors.ink45),
           ),

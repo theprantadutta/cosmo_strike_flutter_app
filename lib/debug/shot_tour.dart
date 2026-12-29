@@ -29,6 +29,11 @@ abstract final class ShotTour {
   static List<String> get _languages =>
       _only.isEmpty ? Tr.languages.keys.toList() : _only.split(',');
 
+  /// Comma-separated menu picture names to retake; all by default.
+  static const String _onlyScreens = String.fromEnvironment('COSMO_SHOT_SCREENS');
+  static bool _wanted(String name) =>
+      _onlyScreens.isEmpty || _onlyScreens.split(',').contains(name);
+
   /// Overrides the player's backlight while the tour runs.
   static LcdPalette? palette;
 
@@ -82,11 +87,13 @@ abstract final class ShotTour {
     await Future<void>.delayed(const Duration(seconds: 6));
     for (final language in _languages) {
       for (final light in _backlights.keys) {
+        if (!_wanted('home_$light')) continue;
         await _show(language, light);
         await Future<void>.delayed(const Duration(milliseconds: 900));
         await _shoot('home_$light');
       }
       for (final MapEntry(key: name, value: (light, route)) in _screens.entries) {
+        if (!_wanted(name)) continue;
         await _show(language, light);
         if (!home.mounted) return;
         // The future ends when the screen closes, so it is not awaited.

@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/models/daily_challenge.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/widgets/directives/directive_card.dart';
@@ -87,6 +88,26 @@ Future<void> _pumpBoard(
 }
 
 void main() {
+  // Hindi and Arabic print small text larger; the reward line once overflowed.
+  for (final language in ['hi', 'ar', 'ru', 'de']) {
+    testWidgets('fits at every height in $language, seconds translated', (tester) async {
+      await tester.runAsync(() => Tr.load(language));
+      addTearDown(() => Tr.load('en'));
+      final timed = [
+        for (final id in ['a', 'b', 'c'])
+          _directive(id, type: ChallengeType.survival, progress: 0, target: 180),
+      ];
+      for (final width in [640.0, 780.0, 960.0, 1340.0]) {
+        for (var height = 340.0; height <= 460; height += 4) {
+          await _pumpBoard(tester, Size(width, height), challenges: timed);
+          expect(tester.takeException(), isNull, reason: '$width x $height');
+        }
+      }
+      final unit = '{n}s'.trf({'n': 180});
+      expect(find.text(' / $unit'), findsNWidgets(3));
+    });
+  }
+
   group('DirectiveCard states', () {
     testWidgets('in progress offers Fly', (tester) async {
       var flown = 0;

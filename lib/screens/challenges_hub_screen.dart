@@ -145,7 +145,7 @@ class _ResetCountdownState extends State<_ResetCountdown> {
     String two(int n) => n.toString().padLeft(2, '0');
     final days = d.inDays;
     final hms = '${two(d.inHours % 24)}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}';
-    return days > 0 ? '{n}D {time}'.trf({'n': days, 'time': hms}) : hms;
+    return days > 0 ? '${'{n}d'.trf({'n': days}).caps} $hms' : hms;
   }
 
   @override
@@ -155,7 +155,7 @@ class _ResetCountdownState extends State<_ResetCountdown> {
     final time = _format(left);
     // Reserve the width of the longest label (the weekly "0D hh:mm:ss"
     // form) so switching tabs never shifts the segmented control beside it.
-    final zero = '{n}D {time}'.trf({'n': 0, 'time': '00:00:00'});
+    final zero = '${'{n}d'.trf({'n': 0}).caps} 00:00:00';
     final widest = widget.compact
         ? CsMeta(zero, icon: Symbols.schedule_rounded)
         : CsMeta('Resets in {time}'.trf({'time': zero}));
