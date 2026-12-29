@@ -92,6 +92,10 @@ store images are committed. The A24 draws its side-panel handle into every captu
 needs premium until the last capture, or ads show up on the tablet.
 Headlines per language: `tools/marketing/slides_l10n.json`. **Never ship a tour build.**
 
+**iOS simulators:** the same tour, with `flutter run` piped into the script
+(`capture_tour.py ios:<udid> <folder>`). Exact commands: `docs/MACOS_HANDOFF.md`,
+section 4. Tested with a fake simulator only, so try one language first.
+
 ## 4. Store images
 Needs Python with Pillow, and Google Chrome.
 

@@ -72,3 +72,6 @@ play-store-screenshots/_upload/
 # Translated captures (260 MB): kept on this PC, the store images made from them are saved.
 android_phone_screenshots/*/
 android_tablet_screenshots/*/
+
+iphone_screenshots/*/
+ipad_screenshots/*/

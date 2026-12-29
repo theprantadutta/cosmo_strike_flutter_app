@@ -8,13 +8,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// review and accept the updated policy again. Acceptance counts as current
 /// only when the stored version exactly matches [currentPrivacyPolicyVersion].
 ///
-/// Keep this in lockstep with the `**Policy Version:**` / `**Document Version:**`
-/// fields in `PRIVACY.md` — bump both together when the policy changes.
+/// Keep this in lockstep with the `**Policy Version:**` field in `PRIVACY.md`,
+/// and keep that file identical to `Projects/cosmo_strike/privacy.md` in the
+/// `privacy-project` repo (the public page): change all three together.
 class PrivacyPolicy {
   PrivacyPolicy._();
 
   /// Current policy version. Bump on every material change to PRIVACY.md.
-  static const String currentPrivacyPolicyVersion = '2.1';
+  static const String currentPrivacyPolicyVersion = '2.2';
 
   /// New key: stores the policy version the user last accepted.
   static const String _versionKey = 'privacy_policy_accepted_version';

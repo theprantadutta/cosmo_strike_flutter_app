@@ -1,366 +1,159 @@
 # Privacy Policy for Space Shooter Classic
 
-**Policy Version: 2.1**  
-**Effective Date: May 29, 2026**  
-**Last Updated: May 29, 2026**
+**Policy Version: 2.2**  
+**Effective Date: December 29, 2026**  
+**Last Updated: December 29, 2026**
 
-> **What changed in version 2.0 (May 29, 2026):** Space Shooter Classic now shows
-> advertising in the free version of the app (banner, interstitial, and opt-in
-> rewarded ads) through Google AdMob. This update explains what that means for
-> your data and your choices. Pro subscribers see no ads. Because this is a
-> material change, you'll be asked to review and accept this updated policy.
+> **What changed in version 2.2 (December 29, 2026):** Cosmo Strike is now called Space Shooter Classic. It is the same app from the same developer, with the same accounts and purchases. We also rewrote this policy so it describes exactly what the app does today: every way to sign in, the statistics we keep per installation, our ad partners, and what happens to your data when you delete your account.
 
 ## Introduction
 
-Space Shooter Classic (formerly Cosmo Strike) ("we," "our," or "us") respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application Space Shooter Classic (the "App") available on Google Play Store.
+Space Shooter Classic (formerly Cosmo Strike) is a mobile game made by Pranta Dutta ("we," "our," or "us"). This Privacy Policy explains what information the game (the "App") collects on Google Play and the Apple App Store, why, who receives it, and what you can do about it. Until your version is updated, you may still see the old name in the App or the store.
 
-By downloading and using our App, you agree to the collection and use of information in accordance with this Privacy Policy.
+You can play without an account. Your progress is then saved on your device.
 
 ## Information We Collect
 
-### 1. Personal Information
+### 1. Account Information
 
-**Authentication Data:**
-- Google Sign-In: Email address, name, profile picture, and Google ID when you sign in with Google
-- Firebase Authentication: Unique user ID, authentication tokens
-- Username: Custom username you create or we auto-generate for you
+You only have an account if you sign in or buy something.
 
-**Profile Information:**
-- Display name and username
-- Profile visibility settings (public/private)
-- Account type (Guest or Authenticated)
-- Account creation date and last activity timestamp
+- **Google Sign-In:** your name, email address, profile picture and an account ID.
+- **Sign in with Apple (on iOS):** your name and email address, if you share them, and an account ID. You can choose to hide your email address.
+- **Email and password:** your email address. The password is handled by Firebase Authentication; we never see it.
+- **Guest purchases:** if you buy something without signing in, we create an anonymous account with no name or email so the purchase can be checked and restored.
+- **Profile:** your username, display name, profile picture, when you joined and when you were last active.
 
 ### 2. Game Data
 
-**Gameplay Statistics:**
-- High scores and game completion data
-- Total games played, total score, and player level
-- Game performance metrics (survival time, collision analysis, consistency ratings)
-- Achievement progress and unlocked achievements
-- Power-up usage statistics and preferences
-- Board size preferences and crash feedback settings
+This is saved on your device. If you have an account, it is also copied to our server as a backup and for the leaderboards.
 
-**Game Replays:**
-- Complete game recordings with frame-by-frame movement data
-- Game state information for replay functionality
-- Crash analysis data for performance improvement
+- Scores and run results (such as score, level, mode, difficulty, kills and flight time)
+- Campaign progress, statistics, player level and experience
+- Credits, gear, Hangar upgrades, unlocked items and season progress
+- Commendations, daily and weekly goals, and Sector Cup entries
+- Friends and friend requests
+- Game settings
 
-**Tournament & Competition Data:**
-- Tournament participation and results
-- Leaderboard positions and rankings
-- Battle Pass progression and XP earned
-- Tournament entry history and preferences
+**Replays stay on your device.** We do not upload them.
 
-### 3. Social Features Data
+### 3. Purchases
 
-**Friends & Social Interactions:**
-- Friend requests sent and received
-- Friends list and online status
-- Social profile information shared with other users
-- Private leaderboard participation
+Google Play or the Apple App Store takes the payment. We never receive your card or bank details. We receive and keep the product, the order or transaction ID, the store's receipt or purchase token, dates, renewal and refund status.
 
-**User Search:**
-- Search queries for finding other users
-- Public profile visibility preferences
+### 4. Usage Statistics
 
-### 4. Purchase & Premium Data
+- **Our own statistics:** a random installation ID, first and last use, and for each day the number of sessions, runs started and finished, seconds played and the highest level reached. With it we receive the app version, platform, phone or tablet, language, country setting and time zone. If you are signed in, your account ID is included. Guests are counted too.
+- **Firebase Analytics:** screens opened and events in the App, such as starting a run, clearing a level, using an item, watching an ad or opening the store, together with device information. If you are signed in, your account ID is included.
+- **Firebase Performance Monitoring:** how fast the App starts and loads.
 
-**In-App Purchases:**
-- Purchase history and transaction records
-- Premium subscription status and billing information (processed by Google Play)
-- Coins balance and spending history
-- Premium content unlocks (themes, skins, trails, power-ups)
+### 5. Crash Reports
 
-**Battle Pass & Rewards:**
-- Battle Pass tier progression and rewards claimed
-- Premium track access status
-- Seasonal content participation
+Firebase Crashlytics sends us a report when something goes wrong: the error, your device model, operating system and app version, and your account ID if you are signed in.
 
-### 5. Device & Technical Information
+### 6. Notifications
 
-**Device Data:**
-- Device model, operating system version, and platform
-- App version and installation ID
-- Screen size and resolution for responsive design
-- Device language and regional settings
+If you allow notifications, we store a notification token, your platform, the topics you receive and your time zone, so that reminders arrive at a sensible hour.
 
-**App Usage Data:**
-- Session duration and frequency
-- Feature usage patterns and preferences
-- Navigation paths within the app
-- Performance metrics and crash reports
+### 7. Messages You Send Us
 
-**Network Information:**
-- Internet connectivity status for online features
-- Network type (WiFi, cellular) for data optimization
+If you email us, we receive your email address and what you write.
 
-### 6. Audio & Visual Settings
+### What We Do Not Collect
 
-**User Preferences:**
-- Sound effects and background music preferences
-- Theme selections and visual customizations
-- Haptic feedback settings
-- Notification preferences by category
-
-### 7. Location Information
-
-**Regional Data:**
-- Country/region for localized pricing and content
-- Time zone for tournament scheduling and notifications
-- Language preferences for localization
-
-*Note: We do not collect precise location data or GPS coordinates.*
-
-### 8. Communications Data
-
-**Push Notifications:**
-- Firebase Cloud Messaging (FCM) tokens for notifications
-- Notification preferences and subscription topics
-- Delivery status and engagement metrics
-
-**Support Communications:**
-- Messages sent through in-app support or email
-- Bug reports and feedback submitted by users
+The App does not ask for your precise location, contacts, camera, microphone, photos or files.
 
 ## How We Use Your Information
 
-### 1. Core App Functionality
-- Provide and maintain the Space Shooter Classic game experience
-- Save your game progress, scores, and achievements
-- Sync your data across multiple devices
-- Enable offline gameplay with local data storage
+- Run the game, save your progress and restore it on a new device
+- Show leaderboards, Sector Cups and friends
+- Check, deliver and restore purchases, and help with refunds
+- Send the notifications you allowed
+- Show ads in the free version
+- Find crashes, see which parts of the game work and improve them
+- Reject cheated scores and prevent abuse
+- Answer your messages and meet legal duties
 
-### 2. Authentication & Account Management
-- Create and manage your user account
-- Authenticate your identity for secure access
-- Enable seamless transition from guest to authenticated account
-- Provide username uniqueness and validation
+Where the GDPR applies, we rely on: performing our agreement with you (accounts, progress, purchases), our legitimate interest in a working, fair and improving game (statistics, crash reports, abuse prevention), your consent (personalized ads, notifications), and legal obligations (purchase records).
 
-### 3. Social & Multiplayer Features
-- Connect you with friends and other players
-- Enable multiplayer gameplay and real-time synchronization
-- Manage friend requests and social interactions
-- Display leaderboards and competitive rankings
+## Who Receives Information
 
-### 4. Personalization & Customization
-- Remember your theme and visual preferences
-- Customize game settings and audio preferences
-- Provide personalized game recommendations
-- Track achievement progress and milestones
+We do not sell your personal information for money.
 
-### 5. Premium Services & Monetization
-- Process in-app purchases through Google Play Billing
-- Manage premium subscriptions and battle pass access
-- Provide exclusive content to premium users
-- Track purchase history for support and refunds
+### 1. Service Providers
 
-### 6. Communication & Notifications
-- Send push notifications about tournaments, achievements, and updates
-- Provide important service announcements
-- Deliver social notifications (friend requests, challenges)
-- Send optional daily reminders and special event notifications
+- **Google Firebase:** sign-in, notifications, analytics, crash and performance reports, remote settings. https://policies.google.com/privacy
+- **Google Play and Google Sign-In:** purchases and sign-in. https://policies.google.com/privacy
+- **Apple:** purchases and Sign in with Apple on iOS. https://www.apple.com/legal/privacy/
 
-### 7. Analytics & Improvement
-- Analyze app usage patterns to improve functionality
-- Monitor app performance and identify technical issues
-- Understand player behavior to enhance game design
-- Generate anonymized analytics reports
+### 2. Other Players
 
-### 8. Legal & Security
-- Comply with legal obligations and regulatory requirements
-- Protect against fraud, abuse, and security threats
-- Enforce our Terms of Service and community guidelines
-- Respond to legal requests and law enforcement inquiries
+Leaderboards show your username, display name, profile picture, score and level, and anyone can view them. Signed-in players can find you by your username or display name and see your profile, including your credits, when you joined and when you were last active. **Your email address is never shown to other players.** There is no private-profile setting, so pick a username that does not give away who you are.
 
-## Information Sharing and Disclosure
+### 3. Advertising (Google AdMob)
 
-### 1. Third-Party Service Providers
+The free version shows ads through **Google AdMob** and its partners, including **Unity Ads** and **Liftoff**. All Access subscribers see **no ads**.
 
-**Firebase (Google):**
-- Authentication, cloud database, and analytics
-- Push notifications and cloud messaging
-- Crash reporting and performance monitoring
-- **Privacy Policy:** https://policies.google.com/privacy
+- **What they may collect:** your advertising ID, IP address, device information and how you interact with ads, to choose, show and measure ads and prevent fraud.
+- **Formats:** banners on some menu screens, full-screen ads between runs or after a level, and videos you choose to watch for a reward.
+- **Consent:** where the law requires it (for example the EEA and the UK), we ask before showing personalized ads. On iOS we also ask through **App Tracking Transparency**. If you say no, you see ads that are not personalized, or no ads.
+- **Your control:** where a consent choice applies, you can change it in **Settings > Help > Privacy & Ad Choices**. You can also reset or delete your advertising ID in your device settings.
+- **More information:** Google https://policies.google.com/technologies/ads, Unity https://unity.com/legal/privacy-policy, Liftoff https://liftoff.io/privacy-policy/
 
-**Google Play Services:**
-- In-app purchase processing and subscription management
-- Play Games Services for achievements and leaderboards
-- **Privacy Policy:** https://policies.google.com/privacy
+Under some laws, such as California's, sharing an advertising ID for personalized ads can count as "sharing" or "selling" personal information. You can opt out with the choices above or by contacting us.
 
-**Google Sign-In:**
-- Authentication and profile information
-- Used only with your explicit consent
-- **Privacy Policy:** https://policies.google.com/privacy
+### 4. Legal Reasons and Transfers
 
-### 2. Public Information
-- Usernames and public profile information are visible to other users
-- Leaderboard positions and scores are publicly displayed
-- Tournament participation and rankings are visible to participants
-- Public profiles can be found through user search functionality
+We may disclose information if the law requires it, or to protect our rights or someone's safety. If the App is ever transferred to someone else, your information may move with it under the same protections.
 
-### 3. Legal Requirements
-We may disclose your information if required by law, regulation, legal process, or governmental request, including:
-- Court orders or subpoenas
-- Law enforcement investigations
-- National security or public safety requirements
-- Protection of our rights, property, or safety
+## Storage and Security
 
-### 4. Business Transfers
-In the event of a merger, acquisition, or sale of assets, your information may be transferred to the new entity, subject to the same privacy protections.
+- Data on your device stays there until you delete the App or its data.
+- Data sent to our server and our providers is encrypted in transit.
+- No system is perfectly secure, so we cannot promise absolute security.
+- Our server and providers may process information in countries other than yours, including the United States.
 
-### 5. Advertising (Google AdMob)
-We show ads to support the free version of the app using **Google AdMob**. Pro subscribers see **no ads at all**.
+## How Long We Keep Information
 
-- **Ad partners:** Google AdMob and its mediation partners may collect device identifiers, approximate usage data, and an advertising ID to serve and measure ads (including banner, full-screen interstitial, and opt-in rewarded ads).
-- **Consent:** In regions where it's required (e.g. the EEA/UK), we present Google's UMP consent form before serving personalized ads. On iOS we also request **App Tracking Transparency** permission. If you decline, you'll see **non-personalized** ads (or no ads) instead.
-- **Your control:** You can review or change your ad/privacy choices any time from **Settings → Privacy & ad choices**, and reset your advertising ID in your device settings.
-- **Rewarded ads are optional:** rewarded ads (for coins, a revive, bonuses, etc.) are only shown when you choose to watch them.
-- More on how Google uses data: https://policies.google.com/technologies/ads
+- **Account and game data:** until you delete your account. Anonymous accounts without scores or purchases are removed after about 90 days without use.
+- **Notification tokens:** removed after about 90 days without use.
+- **Purchase records:** kept after account deletion for refunds, tax and legal reasons.
+- **Usage statistics per installation:** we have not set a fixed end date. You can ask us to delete yours.
+- **Analytics, crash and ad data:** kept by Google and the ad partners for the periods they set.
 
-## Data Storage and Security
+## Deleting Your Account
 
-### 1. Data Storage Locations
-- **Local Device:** Game preferences, scores, and cached data stored locally
-- **Firebase Cloud:** User profiles, achievements, and social data stored in Google's global infrastructure
-- **Regional Compliance:** Data stored in compliance with regional regulations (GDPR, CCPA)
+In the App: **Settings > Pilot > Delete Account**, then type DELETE. No access to the App? Email us from the address you signed in with and ask for deletion.
 
-### 2. Security Measures
-- Encryption in transit using TLS/SSL protocols
-- Firebase security rules to protect user data access
-- Regular security audits and vulnerability assessments
-- Secure authentication using industry-standard OAuth 2.0
+- **Deleted right away:** your sign-in, name, email, profile picture, scores, progress, credits, items, friends and notification tokens.
+- **If you bought something:** an empty account record without your name or email stays, together with the purchase records described above, including the store's transaction ID and receipt.
+- **Usage statistics:** the daily counts for your installation, with the ID of the deleted account, are not removed automatically. Ask us by email if you want them deleted too.
 
-### 3. Data Retention
-- **Active Accounts:** Data retained while your account is active
-- **Inactive Accounts:** Data may be deleted after 24 months of inactivity
-- **Legal Requirements:** Some data retained longer if required by law
-- **User Deletion:** Account deletion removes your personal data immediately.
-  Purchase and subscription transaction records may be retained in
-  anonymized form (with all personal identifiers removed) where required
-  for refund handling, tax, and legal compliance
+Deleting your account does not cancel a subscription. Cancel it in your store account.
 
-## Your Privacy Rights
+## Your Rights
 
-### 1. Access and Control
-- **Profile Settings:** Update your username, display name, and visibility preferences
-- **Account Deletion:** Permanently delete your account and associated data
-  directly in the app — Settings → Profile → Delete Account — or request
-  deletion through our account deletion request form (linked on the app's
-  store listing)
-- **Data Access:** Request a copy of your personal data by contacting us
-  (see Contact section below)
-- **Communication Preferences:** Manage push notification categories and preferences
+Depending on where you live (for example under the GDPR or the CCPA), you can ask to see, receive a copy of, correct or delete your personal information, object to or restrict its use, and withdraw consent. Email us and we will answer. We will not treat you differently for using your rights. You can also complain to your local data protection authority.
 
-### 2. Regional Rights (GDPR, CCPA, etc.)
+- **Username:** Settings > Pilot > Change Username
+- **Notifications:** Settings > Notifications, or your device settings
+- **Ads:** see "Advertising" above
 
-**European Union (GDPR):**
-- Right to access, rectify, or erase your personal data
-- Right to data portability and restriction of processing
-- Right to object to data processing for legitimate interests
-- Right to withdraw consent for data processing
+## Children
 
-**California (CCPA):**
-- Right to know what personal information is collected and how it's used
-- Right to delete personal information (with certain exceptions)
-- Right to opt-out of the sale of personal information (we don't sell data)
-- Right to non-discrimination for exercising your privacy rights
+The App is not directed at children under 13, and we do not knowingly collect personal information from them. If you believe a child has given us personal information, email us and we will delete it. If you are under the age of digital consent in your country, ask a parent or guardian before signing in or buying anything.
 
-**Other Regions:**
-- We comply with applicable privacy laws in all jurisdictions where our app is available
-- Contact us for information about your specific regional rights
+## Changes to This Policy
 
-### 3. Parental Rights (Children Under 13)
-- Space Shooter Classic is not directed at children under 13
-- We don't knowingly collect personal information from children under 13
-- Parents can contact us to review, delete, or stop collection of their child's information
-- If we discover we've collected information from a child under 13, we'll delete it immediately
+If we change this policy, we update the version and date above. For important changes, the App asks you to review the new version.
 
-## Children's Privacy
+## Contact
 
-Space Shooter Classic is designed for players aged 13 and older. We do not knowingly collect personal information from children under 13 years of age. If you are a parent or guardian and believe your child has provided us with personal information, please contact us immediately, and we will take steps to remove such information from our systems.
-
-## International Data Transfers
-
-Your information may be transferred to and processed in countries other than your own, including the United States where our service providers operate. We ensure appropriate safeguards are in place for international transfers:
-- Standard Contractual Clauses (SCCs) for GDPR compliance
-- Adequacy decisions by regulatory authorities
-- Other legally approved transfer mechanisms
-
-## Cookies and Tracking
-
-### 1. Local Storage
-- **SharedPreferences (Android):** Game settings and preferences stored locally
-- **Secure Storage:** Sensitive data encrypted using platform security features
-- **Cache Data:** Temporary game assets and data for offline functionality
-
-### 2. Analytics and Tracking
-- **Firebase Analytics:** App usage patterns and performance metrics
-- **Crash Reporting:** Automatic crash reports for debugging (anonymized)
-- **Custom Events:** Game progression tracking for feature improvement
-
-### 3. Advertising
-- Space Shooter Classic displays third-party advertising in the free version of the app through **Google AdMob** (see *Information Sharing and Disclosure → Advertising (Google AdMob)* for full details)
-- Ads may use an advertising ID and device identifiers to serve and measure ads; in the EEA/UK we request consent first, and on iOS we request App Tracking Transparency permission
-- **Rewarded ads are entirely optional** — they only appear when you choose to watch them in exchange for in-game rewards
-- A **Pro subscription removes all ads**
-
-## Changes to This Privacy Policy
-
-We may update this Privacy Policy periodically to reflect changes in our practices, technology, legal requirements, or other factors. When we make changes:
-
-1. **Notification:** We'll notify you through the app or other communication methods
-2. **Effective Date:** Updated policy will show the new effective date
-3. **Material Changes:** Significant changes will require your acceptance
-4. **Continued Use:** Using the app after changes constitutes acceptance
-
-## Contact Information
-
-If you have questions, concerns, or requests regarding this Privacy Policy or our privacy practices:
-
-**Primary Contact:**
-- **Email:** prantadutta1997@gmail.com
-- **In-App:** Use the "Contact Support" feature in Settings
-
-**Data Protection Officer (for GDPR inquiries):**
-- **Email:** prantadutta1997@gmail.com
-
-**Mailing Address:**
-[Company Address]
-[City, State, ZIP Code]
-[Country]
-
-## Additional Information
-
-### 1. Open Source Components
-Space Shooter Classic uses open-source software components. Third-party licenses and privacy policies can be found in the app's "About" section.
-
-### 2. Age Verification
-- Users must be 13 or older to create an account
-- Premium purchases require age verification through app stores
-- Parental consent may be required for users under 18 in certain jurisdictions
-
-### 3. Accessibility
-This privacy policy is available in multiple languages and formats to ensure accessibility for all users.
-
-### 4. Dispute Resolution
-Privacy-related disputes are subject to the dispute resolution procedures outlined in our Terms of Service.
-
----
-
-**By using Space Shooter Classic, you acknowledge that you have read, understood, and agree to this Privacy Policy.**
-
-*This Privacy Policy is designed to comply with Google Play Store policies and international privacy regulations including GDPR, CCPA, and other applicable laws.*
-
-**Document Version:** 2.1  
-**Compliance:** Google Play Store, GDPR, CCPA, COPPA  
-**Language:** English (additional translations available in-app)
+**Developer:** Pranta Dutta  
+**Email:** prantadutta1997@gmail.com
 
 ### Version History
-- **2.1 — July 10, 2026:** Added in-app account deletion (Settings → Profile →
-  Delete Account) and the account deletion request form; clarified that
-  anonymized purchase records may be retained for legal compliance; replaced
-  the in-app "Data Download" option with data access requests via our contact
-  channel; removed references to the discontinued free trial.
-- **2.0 — May 29, 2026:** Disclosed in-app advertising via Google AdMob (banner, interstitial, and opt-in rewarded ads), UMP/GDPR consent and iOS App Tracking Transparency, and the ad-free Pro experience. Aligned the "Cookies and Tracking → Advertising" section with the new ad integration. Introduced policy versioning so material changes prompt renewed acceptance.
-- **1.0 — January 17, 2025:** Initial privacy policy.
+- **2.2, December 29, 2026:** New name, Space Shooter Classic. Added Sign in with Apple, email sign-in, installation statistics and ad partners by name. Corrected what is kept after account deletion and how long data is kept. Removed features the App does not have.
+- **2.1, July 10, 2026:** Added account deletion in the App.
+- **2.0, May 29, 2026:** Ads through Google AdMob, consent choices and App Tracking Transparency.
+- **1.0, January 17, 2025:** First version.

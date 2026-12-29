@@ -1,0 +1,13 @@
+{
+  "_note": "DRAFT for App Store Connect, written on Windows 2026-12-29; the owner must OK it before it is entered. Keys are App Store Connect languages. Description = the full text of the matching language in play_listing.json with 'Google Play' changed to 'your App Store account settings' in that language. Keywords come from Google Play research (KEYWORDS.md); Apple's search was not checked. Limits: name 30, subtitle 30, keywords 100, promo 170.",
+  "en-US": {"play": "en-US", "name": "Space Shooter Classic: Retro", "subtitle": "Old phone pixel arcade game", "keywords": "offline,galaxy,alien,ship,boss,8bit,lcd,keypad,nostalgia,shmup,bullet,laser,spaceship,no wifi,90s"},
+  "pt-BR": {"play": "pt-BR", "name": "Space Shooter Classic: Nave", "subtitle": "Jogo antigo de nave em pixel", "keywords": "navinha,retro,espacial,sem internet,offline,celular antigo,arcade,tiro,espaço,nostalgia,alien,chefe"},
+  "es-MX": {"play": "es-419", "name": "Space Shooter Classic: Naves", "subtitle": "Juego retro como en tu celular", "keywords": "espaciales,sin internet,antiguos,arcade,90,pixel,offline,disparos,espacio,nostalgia,alien,jefes"},
+  "id": {"play": "id", "name": "Space Shooter Classic: Pesawat", "subtitle": "Game jadul tembak luar angkasa", "keywords": "offline,retro,nostalgia,piksel,hp lama,arcade,tembakan,alien,bos,tanpa internet,antariksa,laser"},
+  "hi": {"play": "hi-IN", "name": "Space Shooter Classic: Retro", "subtitle": "पुराने फ़ोन वाला पिक्सेल गेम", "keywords": "offline,old,keypad,phone,games,पुराना,स्पेस,शूटर,जहाज़,बिना इंटरनेट,arcade,pixel,alien,boss"},
+  "tr": {"play": "tr-TR", "name": "Space Shooter Classic: Uzay", "subtitle": "Eski telefondaki gemi oyunu", "keywords": "savaşı,gemisi,internetsiz,retro,piksel,tuşlu,nostalji,uzaylı,arcade,offline,lazer,oyunları"},
+  "vi": {"play": "vi", "name": "Space Shooter Classic: Retro", "subtitle": "Bắn máy bay như điện thoại cũ", "keywords": "offline,không gian,cổ điển,pixel,vũ trụ,tàu bay,trùm,không cần mạng,tuổi thơ,arcade,game xưa"},
+  "ru": {"play": "ru-RU", "name": "Space Shooter Classic: Космос", "subtitle": "Ретро-шутер как на кнопочном", "keywords": "космический,без интернета,стрелялки,корабль,пиксель,старый телефон,аркада,ностальгия,офлайн,босс"},
+  "ar-SA": {"play": "ar", "name": "Space Shooter Classic: فضاء", "subtitle": "لعبة قديمة مثل هاتفك القديم", "keywords": "بدون نت,العاب,طائرات,سفينة,كلاسيكية,بكسل,اطلاق نار,ريترو,زمان,اوفلاين,كائنات,زعيم,ليزر"},
+  "de-DE": {"play": "de-DE", "name": "Space Shooter Classic: Retro", "subtitle": "Pixel-Weltraumspiel wie früher", "keywords": "weltraum,spiele,offline,ohne internet,arcade,raumschiff,ballern,handy,alt,nostalgie,alien,boss,laser"}
+}

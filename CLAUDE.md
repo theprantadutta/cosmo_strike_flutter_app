@@ -393,52 +393,17 @@ labels or screenshots, update those pages too: they only make claims the
 app really backs. The backend must be redeployed on the VPS for page
 changes to go live.
 
-### macOS: START HERE for the next iOS release (updated 2026-12-25)
-Android is live on 3.7.3 (32). The App Store version is still 3.7.0, so iOS
-players are missing 3.7.1-3.7.3: the ship-and-sun icon, animated splash, faster
-startup, levels 13-24 with a sky per level, rebuilt boss lasers and rams, hit
-feedback and the fly-in after losing a ship. All of it is shared Dart code
-except the splash, but **none of it has been run on an iPhone or iPad yet**.
-
-1. **Pull both repos** (this one and `cosmo-strike-dotnet-api`). These files are
-   git-ignored, so copy them from another machine if missing: `.env`,
-   `lib/firebase_options.dart`, `ios/Runner/GoogleService-Info.plist`
-   (see `IOS_FIREBASE_SETUP.md`).
-2. **Dependencies:** iOS uses Swift Package Manager; there is no Podfile, so no
-   `pod install`. Run `flutter pub get`, and commit `Package.resolved` if the
-   build changes it.
-3. **Check:** `flutter analyze` ("No issues found!") and `flutter test`.
-4. **Launch first**: see "check the launch" below.
-5. **Test on an iPhone and an iPad:**
-   - Levels 13+ download from `https://cosmostrike.pranta.dev/public/level-packs/`
-     once the player is within 7 levels of them (so from level 6). Check they
-     appear on the campaign screen, still play in airplane mode afterwards,
-     and that levels 1-12 are fine with no network at all.
-   - Boss lasers, rams, the hit flash, losing a ship and the next one flying in.
-   - Smoothness, with the autopilot build (see "Profiling / demo mode").
-     Never ship that build.
-   - Mark each device as a test device (version chip x7) so it stays out of
-     the player numbers.
-6. **Version:** `pubspec.yaml` is shared with Android. Reuse 3.7.3+32 if that
-   build number is unused on App Store Connect, otherwise bump the build.
-7. **Build:** `flutter build ipa --release
-   --export-options-plist=ios/ExportOptions.plist` (manual signing: needs the
-   "Apple Distribution" certificate and the "Cosmo Strike" profile). The owner
-   uploads, or OKs the upload.
-8. **App Store Connect:** URLs as above, then the listing + screenshots section
-   below. What's New = the 3.7.3 changes listed above. Ask the owner before
-   submitting for review.
-9. **When iOS is live:**
-   - In the API repo's `wwwroot/marketing.html`, delete the "On iPhone the
-     campaign currently has the first 12 levels" line and change "20+ levels on
-     Android" to "20+ levels". The owner redeploys the API.
-   - Update this section.
+### macOS: START HERE (updated 2026-12-29)
+**Read `docs/MACOS_HANDOFF.md` and follow it from top to bottom**: iOS check of 4.0.0,
+screenshots on the iPhone and iPad simulators in ten languages, the marketing and
+support pages, App Store Connect. The App Store still has 3.7.0; nothing of 4.0.0 was
+ever run on iOS.
 
 **Owner's rules that aren't in the code:** never create git tags; commit or push
 only when asked; never link AdMob to Google Ads; ask before sending anything for
-review; in store text say "over 20 levels", never the exact count; no level
-packs past 24 unless real players pass level 20 (see "Are players running out of
-levels?").
+review; store consoles by hand in Chrome, no scripts; in store text say "over 20
+levels", never the exact count; no level packs past 24 unless real players pass level
+20 (see "Are players running out of levels?").
 
 ### macOS: iOS notes from 3.4.0-3.7.0 (Nov 2026)
 Check App Store Connect for what is already done before repeating a step.
@@ -487,32 +452,6 @@ Check App Store Connect for what is already done before repeating a step.
   Command, Armory → Command) show the same plans, trial and price line; the
   Supply Drop shows once per launch and stays closed; the HUD/pause/quit
   confirm look right.
-
-### macOS: check the launch (new, Dec 2026)
-`LaunchScreen.storyboard` is now only the ship in the middle, and
-`SceneDelegate.swift` is empty again: the splash itself is Flutter
-(`lib/widgets/launch_splash.dart`). Edited on Windows, never built. Check on an
-iPhone and an iPad that the ship doesn't jump when Flutter takes over from the
-storyboard, that it clears onto Home, and that Reduce Motion skips the movement.
-
-### macOS: new screenshots and listing for Space Shooter Classic (to do)
-Android's are done (Dec 2026). `iphone_screenshots/`, `ipad_screenshots/`,
-`app-store-screenshots/` and `app-store-ipad-screenshots/` **still show the old
-Cosmo Strike design: retake all of them, reuse nothing.**
-1. Follow **`docs/store/SCREENSHOTS.md`** step by step on an iPhone 6.9" and an
-   iPad 13" simulator, with the test account `theprantadutta@gmail.com` (grant
-   premium + seed, then sign in; the owner types the password if Google asks).
-2. Delete the old files in the two raw folders first: the names changed.
-3. `python3 tools/marketing/render_marketing.py app-store` (10 iPhone, 10 iPad),
-   delete the old files in the two output folders, look at every image.
-   The App Store header and search pictures are already new
-   (`app-store-creative-assets/`, from `render_banners.py`).
-4. **Run the seed script's `delete` straight after the captures**: the made-up
-   pilots are on the live leaderboards.
-5. App Store Connect: ask the owner before uploading or submitting. The new name,
-   subtitle, description and keywords also need the owner's OK first (no
-   competitor names). Translations: `docs/store/play_listing.json`.
-6. Commit raws + renders. Never git tags.
 
 ## Workflow
 - **Debug build on live data:** add
