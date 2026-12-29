@@ -9,8 +9,8 @@ render scratch files are gitignored; record new ones into this folder.
 
 - Device: the Galaxy A24 (`RR8W901JDRL`, landscape 2340x1080). It's shared
   with other sessions: ask before using it, and never restart adb/tcpip.
-- Install the demo build from the `demo/autopilot` branch (local only, never
-  merge): `flutter build apk --release --dart-define=DEMO_AUTOPILOT=true`,
+- Install the self-flying build from `master` (never ship it):
+  `flutter build apk --release --dart-define=COSMO_AUTOPILOT=true`,
   then `adb install -r` (same signing key, keeps the signed-in data). The
   ship is invulnerable, steers itself onto targets, weaves through fire to
   graze, fires Overdrive when full and missiles at bosses, and **runs are
