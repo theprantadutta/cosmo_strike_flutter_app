@@ -58,8 +58,8 @@ Handset and Afterburn are backlights: Armory, Backlights.
 |---|---|---|
 | `01_home` | Handset | Home |
 | `02_formation` | Afterburn | self-flying: a wave of enemies and shots |
-| `03_boss` | Handset | self-flying: twin lasers firing, boss between them |
-| `04_close_call` | Afterburn | self-flying: a boss attack around the ship |
+| `03_boss` | Afterburn | self-flying: twin lasers firing, boss between them |
+| `04_close_call` | Handset | self-flying: shots right past the ship, "CLOSE +15" showing |
 | `06_controls` | Handset | Settings, Flight controls |
 | `07_hangar` | Afterburn | Hangar |
 | `08_level_clear` | Handset | Level clear with three stars |
@@ -85,6 +85,11 @@ shows it in every language, so pick one good moment and use it for all of them.
 `check_*` pictures are only for looking at: is any text cut off? Run it as a debug
 build, so the log also names every overflow. Copy the chosen ones to
 `<raw folder>/<Play code>/` (`de-DE`, `hi-IN`, `es-419`, ...) under the names above.
+`COSMO_SHOT_SCREENS=09_liveries,11_directives` retakes only those menu pictures.
+Translated captures stay on the PC (git-ignored); only English ones and the finished
+store images are committed. The A24 draws its side-panel handle into every capture:
+`tools/marketing/remove_edge_handle.py` works it out and removes it. The test account
+needs premium until the last capture, or ads show up on the tablet.
 Headlines per language: `tools/marketing/slides_l10n.json`. **Never ship a tour build.**
 
 ## 4. Store images

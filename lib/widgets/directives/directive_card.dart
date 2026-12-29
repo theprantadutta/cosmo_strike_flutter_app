@@ -304,6 +304,13 @@ class _CardBody extends StatelessWidget {
       ],
     );
 
+    final description = Text(
+      serverText(c.displayDescription),
+      maxLines: descLines == 0 ? 1 : descLines,
+      overflow: TextOverflow.ellipsis,
+      style: t.body.copyWith(color: claimed ? CsColors.ink30 : CsColors.ink60),
+    );
+
     final middle = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -312,11 +319,13 @@ class _CardBody extends StatelessWidget {
         SizedBox(height: titleH, child: titleRow),
         if (descLines > 0) ...[
           SizedBox(height: gapS),
-          Text(
-            serverText(c.displayDescription),
-            maxLines: descLines,
-            overflow: TextOverflow.ellipsis,
-            style: t.body.copyWith(color: claimed ? CsColors.ink30 : CsColors.ink60),
+          // A fixed height: on a device a line can come out a pixel taller
+          // than its style says (Hindi, Arabic), which overflowed the card.
+          SizedBox(
+            height: descLines * descLineH,
+            child: descLines == 1
+                ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: description)
+                : OverflowBox(alignment: Alignment.topLeft, maxHeight: double.infinity, child: description),
           ),
         ],
         SizedBox(height: gapM),

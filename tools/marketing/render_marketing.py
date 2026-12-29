@@ -49,8 +49,8 @@ CHROME = next(
 SLIDES = [
     ("01_home", "handset", "Retro arcade shooter", "Old-school screen. All-new fight.", "handheld"),
     ("02_formation", "afterburn", "Kill chains", "Blast through the swarm.", "frame"),
-    ("03_boss", "handset", "Multi-phase bosses", "Big pixels. Bigger bosses.", "frame"),
-    ("04_close_call", "afterburn", "Close calls pay", "Fly close. Score big.", "frame"),
+    ("03_boss", "afterburn", "Multi-phase bosses", "Big pixels. Bigger bosses.", "frame"),
+    ("04_close_call", "handset", "Close calls pay", "Fly close. Score big.", "frame"),
     ("05_backlights", "graphite", "Nine backlights", "Pick your glow.", "wall"),
     ("06_controls", "handset", "Drag, D-pad, joystick or keypad", "Play it like you used to.", "frame"),
     ("07_hangar", "afterburn", "Ships and upgrades", "Build your ship.", "frame"),
@@ -198,8 +198,8 @@ h1{{font-weight:800;font-size:{size:.0f}px;line-height:{1.25 if joined else 1};l
  background:linear-gradient(#4a543f,#2b3225);box-shadow:inset 0 2px 0 #ffffff2e,0 {u * .16:.0f}px 0 #000}}
 .off{{visibility:hidden}}
 </style><body><div class="grid"></div>{scenery(w, h, dot, p, n)}
-<div class="head" dir="{'rtl' if code == 'ar' else 'ltr'}"><div class="row"><div class="brand">{ship(p['ink'])}Space Shooter Classic</div>
-<div class="eyebrow">{html.escape(eyebrow)}</div></div><h1>{html.escape(headline)}</h1></div>
+<div class="head" lang="{code[:2]}" dir="{'rtl' if code == 'ar' else 'ltr'}"><div class="row"><div class="brand" lang="en">{ship(p['ink'])}Space Shooter Classic</div>
+<div class="eyebrow">{html.escape(eyebrow)}</div></div><h1 lang="{code[:2]}">{html.escape(headline)}</h1></div>
 <div class="stage">{stage}</div><script>
 const h=document.querySelector('h1');let s=parseFloat(getComputedStyle(h).fontSize);
 while(h.scrollWidth>h.clientWidth&&s>10)h.style.fontSize=(s-=2)+'px';</script>"""
