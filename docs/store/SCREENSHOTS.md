@@ -72,6 +72,21 @@ Handset and Afterburn are backlights: Armory, Backlights.
 Copies of the best ones, plus pause and game over, are the README pictures in
 `screenshots/` and `tab_screenshots/` (Android only).
 
+## 3b. All languages at once: the screenshot tour
+The game walks itself through every picture in ten languages while a script saves
+them. Account and test-device steps as above.
+
+    python tools/marketing/capture_tour.py <serial> <folder>     # start first (Android)
+    flutter run -d <serial> --dart-define=COSMO_API_URL=https://cosmostrike.pranta.dev --dart-define=COSMO_SHOT_TOUR=menus
+    ... --dart-define=COSMO_SHOT_TOUR=flight --dart-define=COSMO_AUTOPILOT=true --dart-define=COSMO_AUTOPILOT_LEVEL=5 --dart-define=COSMO_AUTOPILOT_CLEAR_HOLD=8
+
+`COSMO_SHOT_LANGUAGES=de,hi` limits it. The flight tour stops the same moment and
+shows it in every language, so pick one good moment and use it for all of them.
+`check_*` pictures are only for looking at: is any text cut off? Run it as a debug
+build, so the log also names every overflow. Copy the chosen ones to
+`<raw folder>/<Play code>/` (`de-DE`, `hi-IN`, `es-419`, ...) under the names above.
+Headlines per language: `tools/marketing/slides_l10n.json`. **Never ship a tour build.**
+
 ## 4. Store images
 Needs Python with Pillow, and Google Chrome.
 

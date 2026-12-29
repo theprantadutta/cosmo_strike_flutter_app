@@ -1,7 +1,7 @@
 # Google Play listing
 
 **The text lives in `play_listing.json`** (name, short and full description in
-English + 8 languages). Edit it there, then from `../cosmo-strike-dotnet-api`:
+English + 9 languages). Edit it there, then from `../cosmo-strike-dotnet-api`:
 
 ```
 dotnet run update-play-listing.cs               # show live vs ours, sends nothing
@@ -22,14 +22,14 @@ Shooter Classic build. Before that, the store would show a game people don't get
 - Say "over 20 levels", never the exact number, so a new level pack does not mean
   editing nine languages. Raise it to the next round number (40, 60...) once that
   many are live.
-- Change every language together. Hand-translated; game names (modes, Overdrive,
-  Hangar, All Access) stay English like the app, and each translation ends with a
-  "the game is in English" note.
+- Change every language together. Hand-translated. The game speaks these languages
+  too (`docs/L10N.md`), so call things what the game calls them in that language.
 
 ## Graphics
-`docs/store/SCREENSHOTS.md` says how to take and render them. English only; the
-other languages fall back to them. AI asset declaration: "Don't label assets"
-(owner's choice, 2026-12-11).
+`docs/store/SCREENSHOTS.md` says how to take and render them. **Every language has
+its own screenshots, with the game itself in that language** (owner, Dec 2026):
+never a translated headline over an English screen. Icon and feature graphic are
+shared. AI asset declaration: "Don't label assets" (owner's choice, 2026-12-11).
 
 Promo video: none. The script removes the old one (youtube NKdrEPGd8HQ), which
 shows the pre-redesign game. Put a new one in `play_listing.json` as `"_video"`.

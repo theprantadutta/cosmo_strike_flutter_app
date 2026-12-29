@@ -13,11 +13,15 @@ Raw captures, same file names in every folder (see SLIDES and
 docs/store/SCREENSHOTS.md for how to take them; a missing one is skipped):
     android_phone_screenshots/  android_tablet_screenshots/   -> Google Play
     iphone_screenshots/         ipad_screenshots/             -> App Store
+Other languages (Google Play code, e.g. `de-DE`): raws in <folder>/<code>/, taken
+with the screenshot tour, headlines in slides_l10n.json, output in
+play-store-screenshots/<code>/. `python .../render_marketing.py play-store-screenshots/de-DE`
 Outputs:
     play-store-screenshots/{phone,tablet-7in,tablet-10in}/  (first 8 slides)
     app-store-screenshots/  app-store-ipad-screenshots/     (first 10 slides)
 """
 import html
+import json
 import os
 import random
 import re
@@ -121,8 +125,9 @@ def keys(p, cells, size, gap):
     return (f'<div class="keys" style="--k:{size:.0f}px;--g:{gap:.0f}px">{"".join(rows)}</div>')
 
 
-def render(n, slide, raw_dir, w, h, kind, out):
+def render(n, slide, raw_dir, w, h, kind, out, code):
     name, light, eyebrow, headline, layout = slide
+    joined = code in ("hi-IN", "ar")  # letters that must not be spaced apart
     p = PAL[light]
     dark = int(p["paper"][1:3], 16) < 0x60
     u = w / 100
@@ -175,12 +180,12 @@ body{{width:{w}px;height:{h}px;overflow:hidden;font-family:LCD;color:{p['ink']};
  repeating-linear-gradient(90deg,{p['line']} 0 1px,transparent 1px {dot}px)}}
 .head{{position:absolute;left:{4 * u:.0f}px;right:{4 * u:.0f}px;top:{(3.4 if tall else 2.3) * u:.0f}px}}
 .row{{display:flex;justify-content:space-between;align-items:center;font-weight:600;
- font-size:{(1.35 if tall else 1.12) * u:.1f}px;letter-spacing:.14em;text-transform:uppercase;
+ font-size:{(1.35 if tall else 1.12) * u:.1f}px;letter-spacing:{0 if joined else '.14em'};text-transform:uppercase;
  border-bottom:{max(2, u * .1):.0f}px solid {p['line']};padding-bottom:{.75 * u:.0f}px}}
 .brand{{display:flex;align-items:center;gap:{.8 * u:.0f}px;font-weight:800}}
 .brand svg{{height:{(2.5 if tall else 2.1) * u:.0f}px;width:auto}}
 .eyebrow{{color:{p['dim']}}}
-h1{{font-weight:800;font-size:{size:.0f}px;line-height:1;letter-spacing:-.045em;text-transform:uppercase;
+h1{{font-weight:800;font-size:{size:.0f}px;line-height:{1.25 if joined else 1};letter-spacing:{0 if joined else '-.045em'};text-transform:uppercase;
  white-space:nowrap;margin-top:{(1.7 if tall else 1.2) * u:.0f}px}}
 .stage{{position:absolute;left:0;right:0;top:{head_h:.0f}px;height:{room_h:.0f}px;display:flex;align-items:center;justify-content:center}}
 .body{{display:flex;align-items:center;background:linear-gradient(160deg,#2c3327,{body} 45%,#070906);
@@ -193,9 +198,11 @@ h1{{font-weight:800;font-size:{size:.0f}px;line-height:1;letter-spacing:-.045em;
  background:linear-gradient(#4a543f,#2b3225);box-shadow:inset 0 2px 0 #ffffff2e,0 {u * .16:.0f}px 0 #000}}
 .off{{visibility:hidden}}
 </style><body><div class="grid"></div>{scenery(w, h, dot, p, n)}
-<div class="head"><div class="row"><div class="brand">{ship(p['ink'])}Space Shooter Classic</div>
+<div class="head" dir="{'rtl' if code == 'ar' else 'ltr'}"><div class="row"><div class="brand">{ship(p['ink'])}Space Shooter Classic</div>
 <div class="eyebrow">{html.escape(eyebrow)}</div></div><h1>{html.escape(headline)}</h1></div>
-<div class="stage">{stage}</div>"""
+<div class="stage">{stage}</div><script>
+const h=document.querySelector('h1');let s=parseFloat(getComputedStyle(h).fontSize);
+while(h.scrollWidth>h.clientWidth&&s>10)h.style.fontSize=(s-=2)+'px';</script>"""
     shoot(doc, w, h, out)
 
 
@@ -215,6 +222,12 @@ def shoot(doc, w, h, out):
         im.save(out, quality=94) if out.suffix == ".jpg" else im.save(out)
 
 
+def _local(dest, code):
+    """play-store-screenshots/phone -> play-store-screenshots/de-DE/phone."""
+    top = ROOT / dest.relative_to(ROOT).parts[0]
+    return top / code / dest.relative_to(top)
+
+
 def main():
     targets = [  # raw folder, kind, slides, size, output folder, type
         ("android_phone_screenshots", "phone", 8, (2560, 1440), "play-store-screenshots/phone", "jpg"),
@@ -223,23 +236,30 @@ def main():
         ("iphone_screenshots", "phone", 10, (2868, 1320), "app-store-screenshots", "png"),
         ("ipad_screenshots", "tablet", 10, (2752, 2064), "app-store-ipad-screenshots", "jpg"),
     ]
+    texts = json.loads((Path(__file__).parent / "slides_l10n.json").read_text(encoding="utf8"))
     jobs = []
-    for folder, kind, count, (w, h), dest, ext in targets:
-        raw_dir = ROOT / folder
-        for n, slide in enumerate(SLIDES[:count], 1):
-            need = [f"home_{x}" for x in WALL] if slide[4] == "wall" else [slide[0]]
-            out = ROOT / dest / f"{slide[0]}-{w}x{h}.{ext}"
-            if sys.argv[1:] and not any(a in out.relative_to(ROOT).as_posix() for a in sys.argv[1:]):
-                continue
-            missing = [x for x in need if not (raw_dir / f"{x}.png").exists()]
-            if missing:
-                print(f"SKIP {out.relative_to(ROOT)}: no {folder}/{missing[0]}.png")
-                continue
-            jobs.append((n, slide, raw_dir, w, h, kind, out))
+    for code in ["en-US", *texts]:
+        for folder, kind, count, (w, h), dest, ext in targets:
+            raw_dir, dest = ROOT / folder, ROOT / dest
+            if code != "en-US":
+                raw_dir, dest = raw_dir / code, _local(dest, code)
+                if not raw_dir.exists():
+                    continue
+            for n, slide in enumerate(SLIDES[:count], 1):
+                slide = (slide[0], slide[1], *(texts[code][slide[0]] if code != "en-US" else slide[2:4]), slide[4])
+                need = [f"home_{x}" for x in WALL] if slide[4] == "wall" else [slide[0]]
+                out = dest / f"{slide[0]}-{w}x{h}.{ext}"
+                if sys.argv[1:] and not any(a in out.relative_to(ROOT).as_posix() for a in sys.argv[1:]):
+                    continue
+                missing = [x for x in need if not (raw_dir / f"{x}.png").exists()]
+                if missing:
+                    print(f"SKIP {out.relative_to(ROOT)}: no {raw_dir.name}/{missing[0]}.png")
+                    continue
+                jobs.append((n, slide, raw_dir, w, h, kind, out, code))
 
     def run(job):
         render(*job)
-        print(job[-1].relative_to(ROOT))
+        print(job[-2].relative_to(ROOT))
 
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(run, jobs))
