@@ -511,7 +511,7 @@ Cosmo Strike design: retake all of them, reuse nothing.**
    pilots are on the live leaderboards.
 5. App Store Connect: ask the owner before uploading or submitting. The new name,
    subtitle, description and keywords also need the owner's OK first (no
-   competitor names). Translations: `docs/store/play_listing_translations.json`.
+   competitor names). Translations: `docs/store/play_listing.json`.
 6. Commit raws + renders. Never git tags.
 
 ## Workflow
