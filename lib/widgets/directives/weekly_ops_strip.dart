@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/widgets/account_upgrade_sheet.dart';
 
@@ -12,10 +13,10 @@ String formatResetsIn(Duration d) {
   if (d.isNegative) d = Duration.zero;
   if (d.inDays >= 1) {
     final h = d.inHours % 24;
-    return h == 0 ? '${d.inDays}d' : '${d.inDays}d ${h}h';
+    return h == 0 ? '{n}d'.trf({'n': d.inDays}) : '{n}d {n2}h'.trf({'n': d.inDays, 'n2': h});
   }
-  if (d.inHours >= 1) return '${d.inHours}h';
-  return '${d.inMinutes.clamp(1, 59)}m';
+  if (d.inHours >= 1) return '{n}h'.trf({'n': d.inHours});
+  return '{n}m'.trf({'n': d.inMinutes.clamp(1, 59)});
 }
 
 /// Time until the next Weekly Ops set (local Monday 00:00), matching the
@@ -65,7 +66,7 @@ class _StripFrame extends StatelessWidget {
               Icon(icon, size: cs(18), color: iconColor),
               SizedBox(width: cs(10)),
               Text(
-                label.toUpperCase(),
+                label.tr.toUpperCase(),
                 maxLines: 1,
                 style: t.mono(10, weight: FontWeight.w600, color: CsColors.ink, em: 0.14),
               ),
@@ -140,7 +141,7 @@ class WeeklyOpsStrip extends StatelessWidget {
           ),
         ),
         child: Text(
-          'Sign in for Weekly Ops',
+          'Sign in for Weekly Ops'.tr,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: t.body,
@@ -150,8 +151,8 @@ class WeeklyOpsStrip extends StatelessWidget {
 
     final reset = formatResetsIn(resetsIn ?? weeklyOpsResetsIn());
     final String status = total == 0
-        ? 'Not posted yet · resets in $reset'
-        : '$completed of $total · resets in $reset';
+        ? 'Not posted yet · resets in {time}'.trf({'time': reset})
+        : '{n} of {total} · resets in {time}'.trf({'n': completed, 'total': total, 'time': reset});
     final progress = total > 0 ? completed / total : 0.0;
 
     return _StripFrame(
@@ -159,7 +160,7 @@ class WeeklyOpsStrip extends StatelessWidget {
       iconColor: claimable > 0 ? CsColors.mint : CsColors.ink60,
       label: 'Weekly Ops',
       onTap: onOpen,
-      semanticLabel: 'Weekly Ops, $status',
+      semanticLabel: '${'Weekly Ops'.tr}, $status',
       trailing: onOpen == null
           ? null
           : Icon(Symbols.chevron_right_rounded, size: cs(22), color: CsColors.ink60),
@@ -167,7 +168,7 @@ class WeeklyOpsStrip extends StatelessWidget {
         children: [
           Flexible(
             child: Text(
-              claimable > 0 ? '$status · $claimable to claim' : status,
+              claimable > 0 ? '$status · ${'{n} to claim'.trf({'n': claimable})}' : status,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.mono(10, color: claimable > 0 ? CsColors.mint : CsColors.ink55, em: 0.08),
@@ -213,7 +214,7 @@ class DirectivesBonusStrip extends StatelessWidget {
           ? const CsChip('Claimed', kind: CsChipKind.mint, icon: Symbols.check_rounded)
           : CsCoins(bonusCoins, prefix: '+', size: 11),
       child: Text(
-        claimed ? 'Bonus reward claimed' : 'Bonus pending. Claim a directive.',
+        (claimed ? 'Bonus reward claimed' : 'Bonus pending. Claim a directive.').tr,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: t.body,

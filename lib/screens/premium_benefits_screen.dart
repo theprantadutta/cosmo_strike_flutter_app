@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -157,7 +158,7 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen> {
                 ),
               ]),
               SizedBox(height: cs(8)),
-              Text(strikeCommandTagline, style: t.mono(11, em: 0.06, color: CsColors.ink55, height: 1.4)),
+              Text(strikeCommandTagline.tr, style: t.mono(11, em: 0.06, color: CsColors.ink55, height: 1.4)),
               SizedBox(height: cs(16)),
               StrikeCommandOffer(
                 busyPlan: _subscribing ? (_isYearly ? StrikeCommandPlan.annual : StrikeCommandPlan.monthly) : null,
@@ -357,7 +358,7 @@ class _PremiumActiveBlock extends StatelessWidget {
         ),
         SizedBox(height: cs(14)),
         Text(
-          'All Access is active. Every perk on the right applies to this account.',
+          'All Access is active. Every perk on the right applies to this account.'.tr,
           style: t.body.copyWith(fontSize: cs(14)),
         ),
         SizedBox(height: cs(18)),

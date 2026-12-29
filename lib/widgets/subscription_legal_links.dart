@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/router/routes.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 
@@ -47,7 +48,7 @@ class SubscriptionLegalLinks extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         ...leading,
-        if (!compact) Text('All Access auto-renews until cancelled', style: quiet),
+        if (!compact) Text('All Access auto-renews until cancelled'.tr, style: quiet),
         _Link(
           label: compact ? 'Terms' : 'Terms of Use',
           style: link,
@@ -76,10 +77,10 @@ class _Link extends StatelessWidget {
   Widget build(BuildContext context) {
     return CsPressable(
       onTap: onTap,
-      semanticLabel: label,
+      semanticLabel: label.tr,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
-        child: Center(widthFactor: 1, child: Text(label, style: style)),
+        child: Center(widthFactor: 1, child: Text(label.tr, style: style)),
       ),
     );
   }

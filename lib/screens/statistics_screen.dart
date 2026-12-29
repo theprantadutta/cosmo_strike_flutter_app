@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cosmo_strike_flutter_app/core/di/injection.dart';
+import 'package:cosmo_strike_flutter_app/l10n/server_text.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/router/routes.dart';
 import 'package:cosmo_strike_flutter_app/services/app_data_cache.dart';
 import 'package:cosmo_strike_flutter_app/services/statistics_service.dart';
@@ -58,7 +60,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         trailing: [
           CsIconButton(
             icon: Symbols.refresh_rounded,
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             size: 36,
             onPressed: _refreshStatistics,
           ),
@@ -132,13 +134,13 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         const _Section('Service summary'),
         CsStatGrid(columns: cols, valueSize: 22, stats: [
           CsStat(_num('totalGames'), 'Runs flown'),
-          CsStat('${_displayStats['totalPlayTime'] ?? '0s'}', 'Flight time'),
+          CsStat(serverText('${_displayStats['totalPlayTime'] ?? '0s'}'), 'Flight time'),
           CsStat(_num('averageScore'), 'Avg score'),
           CsStat(_num('winStreak'), 'Win streak'),
         ]),
         const _Section('Flight log'),
         CsStatGrid(columns: cols, valueSize: 22, stats: [
-          CsStat('${_displayStats['longestSurvival'] ?? '0s'}', 'Longest run'),
+          CsStat(serverText('${_displayStats['longestSurvival'] ?? '0s'}'), 'Longest run'),
           CsStat(_num('highestStage'), 'Deepest stage'),
           CsStat(_num('highestWave'), 'Furthest wave'),
           CsStat(_num('longestStreak'), 'Best streak'),
@@ -156,7 +158,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         // The trend chip in the header carries the direction; every value
         // below has its own label and reads "—" until there are runs.
         _Section(
-          recentScores.isEmpty ? 'Form' : 'Form · last ${recentScores.length} runs',
+          recentScores.isEmpty ? 'Form' : 'Form · last {n} runs'.trf({'n': recentScores.length}),
           trailing: recentScores.isEmpty ? null : _trendChip(trend),
         ),
         CsStatGrid(columns: 3, valueSize: 22, stats: [
@@ -168,16 +170,16 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             recentScores.isEmpty ? '—' : formatThousands(_performanceTrends['bestRecentScore'] as int? ?? 0),
             'Recent best score',
           ),
-          CsStat(_calculateConsistencyRating(recentScores), 'Consistency'),
+          CsStat(_calculateConsistencyRating(recentScores).tr, 'Consistency'),
         ]),
         if (recentScores.isEmpty) ...[
           SizedBox(height: cs(10)),
-          Text('Fly a few runs to read your form.', style: cs.type.body),
+          Text('Fly a few runs to read your form.'.tr, style: cs.type.body),
         ],
         if (recentScores.isNotEmpty) ...[
           SizedBox(height: cs(16)),
           Row(children: [
-            Expanded(child: CsLabel('Last ${recentScores.length} runs', size: 10)),
+            Expanded(child: CsLabel('Last {n} runs'.trf({'n': recentScores.length}), size: 10)),
             _legend(context, 'Scores', CsColors.ink25),
             SizedBox(width: cs(14)),
             _legend(context, 'Trend', CsColors.cyan),
@@ -193,7 +195,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         const _Section('Duty roster · last 7 days'),
         CsStatGrid(columns: 2, valueSize: 22, stats: [
           CsStat(_formatPlayTime(_playPatterns['totalWeeklyTime'] ?? 0), 'Week total'),
-          CsStat('${_playPatterns['mostActiveDay'] ?? 'None'}', 'Busiest day'),
+          CsStat('${_playPatterns['mostActiveDay'] ?? 'None'}'.tr, 'Busiest day'),
         ]),
         if (dailyPlayTime.isNotEmpty) ...[
           SizedBox(height: cs(16)),
@@ -232,7 +234,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Container(width: cs(12), height: 2, color: color),
       SizedBox(width: cs(6)),
-      Text(label.toUpperCase(), style: cs.type.micro),
+      Text(label.tr.toUpperCase(), style: cs.type.micro),
     ]);
   }
 
@@ -260,9 +262,9 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         SizedBox(width: cs(16)),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Commendations earned', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
+            Text('Commendations earned'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
             SizedBox(height: cs(4)),
-            Text('${_displayStats['achievementProgress'] ?? '0%'} COMPLETE', style: t.label),
+            Text('{n}% COMPLETE'.trf({'n': '${_displayStats['achievementProgress'] ?? '0%'}'.replaceAll('%', '')}), style: t.label),
           ]),
         ),
         CsButton.text(
@@ -300,7 +302,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 SizedBox(height: cs(6)),
                 SizedBox(
                   height: labelH,
-                  child: Text(entry.key.toUpperCase(), maxLines: 1, style: cs.type.micro),
+                  child: Text(entry.key.tr.toUpperCase(), maxLines: 1, style: cs.type.micro),
                 ),
               ],
             ),
@@ -312,11 +314,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
 
   String _formatPlayTime(int seconds) {
     if (seconds < 60) {
-      return '${seconds}s';
+      return '{n}s'.trf({'n': seconds});
     } else if (seconds < 3600) {
-      return '${(seconds / 60).round()}m';
+      return '{n}m'.trf({'n': (seconds / 60).round()});
     } else {
-      return '${(seconds / 3600).round()}h';
+      return '{n}h'.trf({'n': (seconds / 3600).round()});
     }
   }
 
@@ -339,7 +341,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                   child: Icon(Symbols.remove_rounded, size: cs(14), color: CsColors.pink),
                 ),
                 SizedBox(width: cs(8)),
-                Expanded(child: Text(text, style: t.body)),
+                Expanded(child: Text(text.tr, style: t.body)),
               ]),
             );
         return CsDialog(
@@ -352,7 +354,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Deletes for good, on this device and the server:', style: t.body),
+              Text('Deletes for good, on this device and the server:'.tr, style: t.body),
               SizedBox(height: cs(10)),
               bullet('Every logged stat: runs, kills, bosses, stages, combos '
                   'and streaks'),
@@ -361,7 +363,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
               bullet('Commendation progress and awards'),
               bullet('Daily Directive progress'),
               SizedBox(height: cs(10)),
-              Text('THIS CANNOT BE UNDONE.', style: t.mono(11, color: CsColors.pink, weight: FontWeight.w600)),
+              Text('THIS CANNOT BE UNDONE.'.tr, style: t.mono(11, color: CsColors.pink, weight: FontWeight.w600)),
             ],
           ),
           actions: [
@@ -441,7 +443,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                 padding: EdgeInsets.only(top: cs(7), right: cs(10)),
                 child: Container(width: cs(4), height: 1, color: CsColors.ink45),
               ),
-              Expanded(child: Text(insight, style: cs.type.body)),
+              Expanded(child: Text(insight.tr, style: cs.type.body)),
             ]),
           ),
       ],
@@ -516,14 +518,14 @@ class _DangerTextAction extends StatelessWidget {
     final cs = context.cs;
     return CsPressable(
       onTap: onPressed,
-      semanticLabel: label,
+      semanticLabel: label.tr,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Symbols.delete_forever_rounded, size: cs(16), color: CsColors.pink),
           SizedBox(width: cs(8)),
           Text(
-            label.toUpperCase(),
+            label.tr.toUpperCase(),
             maxLines: 1,
             style: cs.type.mono(11, color: CsColors.pink, weight: FontWeight.w600, em: 0.1),
           ),
@@ -544,7 +546,7 @@ class _DangerButton extends StatelessWidget {
     final cs = context.cs;
     return CsPressable(
       onTap: onPressed,
-      semanticLabel: label,
+      semanticLabel: label.tr,
       child: Container(
         constraints: BoxConstraints(minHeight: cs(48).clamp(44.0, 64.0)),
         padding: EdgeInsets.symmetric(horizontal: cs(24)),
@@ -553,7 +555,7 @@ class _DangerButton extends StatelessWidget {
           color: CsColors.pink.withValues(alpha: .12),
           shape: const CsBox(side: BorderSide(color: CsColors.pink)),
         ),
-        child: Text(label.toUpperCase(), maxLines: 1, style: cs.type.button.copyWith(color: CsColors.pink)),
+        child: Text(label.tr.toUpperCase(), maxLines: 1, style: cs.type.button.copyWith(color: CsColors.pink)),
       ),
     );
   }

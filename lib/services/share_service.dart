@@ -1,5 +1,6 @@
 import 'package:share_plus/share_plus.dart';
 
+import '../l10n/tr.dart';
 import '../utils/logger.dart';
 
 /// Opens the native OS share sheet so players can invite friends to
@@ -16,9 +17,10 @@ class ShareService {
 
   /// Pre-filled share message. Kept short so it reads well in messaging apps
   /// and tweets; the link carries the rest.
-  static const String _shareMessage =
+  static String get _shareMessage =>
       'Space Shooter Classic: a space shooter campaign. Graze the fire, '
-      'break the formations, drop the bosses. Beat my score. $playStoreUrl';
+              'break the formations, drop the bosses. Beat my score. {link}'
+          .trf({'link': playStoreUrl});
 
   /// Show the native share sheet. Fire-and-forget safe — swallows the
   /// platform "share dismissed" path and any errors so callers never crash.

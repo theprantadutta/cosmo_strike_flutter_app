@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/providers/daily_challenges_provider.dart';
 import 'package:cosmo_strike_flutter_app/screens/daily_challenges_screen.dart';
 import 'package:cosmo_strike_flutter_app/screens/weekly_quests_screen.dart';
@@ -63,7 +64,7 @@ class _ChallengesHubScreenState extends ConsumerState<ChallengesHubScreen> {
             CsSegmented<int>(
               segments: {
                 0: 'Daily Directives',
-                1: weeklyBadge > 0 ? 'Weekly Ops · $weeklyBadge' : 'Weekly Ops',
+                1: weeklyBadge > 0 ? '${'Weekly Ops'.tr} · $weeklyBadge' : 'Weekly Ops',
               },
               selected: _tab,
               onChanged: (i) => setState(() => _tab = i),
@@ -90,7 +91,7 @@ class _ChallengesHubScreenState extends ConsumerState<ChallengesHubScreen> {
               CsIconButton(
                 icon: Symbols.refresh_rounded,
                 bordered: false,
-                tooltip: 'Refresh',
+                tooltip: 'Refresh'.tr,
                 onPressed: _refreshActiveTab,
               ),
           ],
@@ -144,7 +145,7 @@ class _ResetCountdownState extends State<_ResetCountdown> {
     String two(int n) => n.toString().padLeft(2, '0');
     final days = d.inDays;
     final hms = '${two(d.inHours % 24)}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}';
-    return days > 0 ? '${days}D $hms' : hms;
+    return days > 0 ? '{n}D {time}'.trf({'n': days, 'time': hms}) : hms;
   }
 
   @override
@@ -154,12 +155,13 @@ class _ResetCountdownState extends State<_ResetCountdown> {
     final time = _format(left);
     // Reserve the width of the longest label (the weekly "0D hh:mm:ss"
     // form) so switching tabs never shifts the segmented control beside it.
+    final zero = '{n}D {time}'.trf({'n': 0, 'time': '00:00:00'});
     final widest = widget.compact
-        ? const CsMeta('0D 00:00:00', icon: Symbols.schedule_rounded)
-        : const CsMeta('Resets in 0D 00:00:00');
+        ? CsMeta(zero, icon: Symbols.schedule_rounded)
+        : CsMeta('Resets in {time}'.trf({'time': zero}));
     final current = widget.compact
         ? CsMeta(time, icon: Symbols.schedule_rounded)
-        : CsMeta('Resets in $time');
+        : CsMeta('Resets in {time}'.trf({'time': time}));
     return Stack(
       alignment: Alignment.centerRight,
       children: [

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/auth/auth_cubit.dart';
@@ -157,7 +158,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
             onToggle: () =>
                 setState(() => _showCreatePassword = !_showCreatePassword),
             minLength: 8,
-            helper: 'At least 8 characters',
+            helper: 'At least {n} characters'.trf({'n': 8}),
           ),
           SizedBox(height: cs(22)),
           CsButton.primary(
@@ -179,12 +180,12 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
       enableSuggestions: false,
       textInputAction: TextInputAction.next,
       style: context.type.rowTitle.copyWith(fontWeight: FontWeight.w500),
-      decoration: _decoration('Email', Symbols.mail_rounded),
+      decoration: _decoration('Email'.tr, Symbols.mail_rounded),
       validator: (v) {
         final s = (v ?? '').trim();
-        if (s.isEmpty) return 'Email is required';
+        if (s.isEmpty) return 'Email is required'.tr;
         final re = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-        if (!re.hasMatch(s)) return 'Enter a valid email';
+        if (!re.hasMatch(s)) return 'Enter a valid email'.tr;
         return null;
       },
     );
@@ -202,7 +203,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
       obscureText: obscure,
       style: context.type.rowTitle.copyWith(fontWeight: FontWeight.w500),
       decoration: _decoration(
-        'Password',
+        'Password'.tr,
         Symbols.lock_rounded,
         helperText: helper,
         suffixIcon: CsIconButton(
@@ -210,14 +211,14 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
           bordered: false,
           size: 36,
           color: CsColors.ink55,
-          tooltip: obscure ? 'Show password' : 'Hide password',
+          tooltip: (obscure ? 'Show password' : 'Hide password').tr,
           onPressed: onToggle,
         ),
       ),
       validator: (v) {
         final s = v ?? '';
-        if (s.isEmpty) return 'Password is required';
-        if (s.length < minLength) return 'At least $minLength characters';
+        if (s.isEmpty) return 'Password is required'.tr;
+        if (s.length < minLength) return 'At least {n} characters'.trf({'n': minLength});
         return null;
       },
     );
@@ -309,7 +310,7 @@ class _EmailAuthScreenState extends State<EmailAuthScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (ok) {
-      _showInfo('Password reset email sent to $email.');
+      _showInfo('Password reset email sent to {email}.'.trf({'email': email}));
     } else {
       _showError(_friendlyError(cubit.state.errorMessage));
     }
@@ -403,7 +404,7 @@ class _AuthIntro extends StatelessWidget {
         SizedBox(height: cs(10)),
         CsHeadline(headline, prismIndex: 1, style: t.title),
         SizedBox(height: cs(14)),
-        Text(body, style: t.body.copyWith(fontSize: cs(14))),
+        Text(body.tr, style: t.body.copyWith(fontSize: cs(14))),
       ],
     );
   }

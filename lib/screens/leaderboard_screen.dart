@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/auth/auth_cubit.dart';
 import 'package:cosmo_strike_flutter_app/providers/leaderboard_provider.dart';
 import 'package:cosmo_strike_flutter_app/core/di/injection.dart';
@@ -106,7 +107,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
           size: 36,
           bordered: false,
           color: CsColors.ink60,
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           onPressed: _weekly ? _loadWeeklyLeaderboard : _loadGlobalLeaderboard,
         ),
       ],
@@ -137,10 +138,10 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     final ts = _weekly ? state.weeklyLastRefreshedAt : state.globalLastRefreshedAt;
     final hasData = _weekly ? state.weeklyEntries.isNotEmpty : state.globalEntries.isNotEmpty;
     if (ts == null && !hasData) return null;
-    final label = ts == null ? 'No cache yet' : 'Updated ${_relativeAge(ts)}';
+    final label = ts == null ? 'No cache yet'.tr : 'Updated {time}'.trf({'time': _relativeAge(ts)});
     return Flexible(
       child: CsPressable(
-        semanticLabel: '$label. Tap to refresh',
+        semanticLabel: '{status}. Tap to refresh'.trf({'status': label}),
         onTap: () => ref.read(combinedLeaderboardProvider.notifier).refresh(),
         child: SizedBox(height: 44, child: Center(child: CsMeta(label))),
       ),
@@ -149,11 +150,11 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
 
   String _relativeAge(DateTime ts) {
     final diff = DateTime.now().difference(ts);
-    if (diff.inSeconds < 5) return 'just now';
-    if (diff.inSeconds < 60) return '${diff.inSeconds}s ago';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
+    if (diff.inSeconds < 5) return 'just now'.tr;
+    if (diff.inSeconds < 60) return '{n}s ago'.trf({'n': diff.inSeconds});
+    if (diff.inMinutes < 60) return '{n}m ago'.trf({'n': diff.inMinutes});
+    if (diff.inHours < 24) return '{n}h ago'.trf({'n': diff.inHours});
+    return '{n}d ago'.trf({'n': diff.inDays});
   }
 
   List<Widget> _buildLeft(AuthState authState, CombinedLeaderboardState state) {
@@ -178,7 +179,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
         ),
         SizedBox(height: cs(6)),
         Text(
-          '${formatThousands(score)} PTS · TOP $top%',
+          '{n} PTS · TOP {top}%'.trf({'n': formatThousands(score), 'top': top}),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: t.mono(12, em: 0.06, color: CsColors.ink60),
@@ -194,13 +195,13 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text('Unranked', maxLines: 1, style: t.display(36, em: -0.03, height: 1.05)),
+          child: Text('Unranked'.tr, maxLines: 1, style: t.display(36, em: -0.03, height: 1.05)),
         ),
         SizedBox(height: cs(8)),
         Text(
           signedIn
-              ? 'Fly a run to post your score on this board.'
-              : 'Sign in, then fly a run to post your score.',
+              ? 'Fly a run to post your score on this board.'.tr
+              : 'Sign in, then fly a run to post your score.'.tr,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: t.body,
@@ -248,7 +249,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       rankBlock,
       if (index >= 0) ...[SizedBox(height: cs(18)), const CsEmblem(CsEmblemKind.star)],
       SizedBox(height: cs(18)),
-      Text(caption, style: t.display(12, weight: FontWeight.w400, em: 0, height: 1.4, color: CsColors.ink45)),
+      Text(caption.tr, style: t.display(12, weight: FontWeight.w400, em: 0, height: 1.4, color: CsColors.ink45)),
       const Spacer(),
     ];
   }
@@ -313,7 +314,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
               authState.isSignedIn && authState.userId != null && player['uid'] == authState.userId;
           // Prefer the stable username over the display name, which can be
           // missing for anonymous users and changes with the Google profile.
-          final name = (player['username'] ?? player['displayName'] ?? 'Unknown pilot') as String;
+          final name = (player['username'] ?? player['displayName'] ?? 'Unknown pilot'.tr) as String;
           return _entrance.wrap(index, _RankRow(
             rank: index + 1,
             name: name,
@@ -328,7 +329,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
     );
   }
 
-  String _formatRuns(int count) => count == 1 ? '1 RUN' : '${formatThousands(count)} RUNS';
+  String _formatRuns(int count) => (count == 1 ? '1 RUN' : '{n} RUNS').trf({'n': formatThousands(count)});
 }
 
 /// One leaderboard row: 0N mono rank · ringed avatar · name (+ YOU / GUEST

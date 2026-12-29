@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/foundation.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/services/api_service.dart';
 
 class UsernameService {
@@ -117,14 +118,14 @@ class UsernameService {
     if (username.length < minLength) {
       return UsernameValidationResult(
         isValid: false,
-        error: 'Username must be at least $minLength characters long',
+        error: 'Username must be at least {n} characters long'.trf({'n': minLength}),
       );
     }
 
     if (username.length > maxLength) {
       return UsernameValidationResult(
         isValid: false,
-        error: 'Username must be no more than $maxLength characters long',
+        error: 'Username must be no more than {n} characters long'.trf({'n': maxLength}),
       );
     }
 
@@ -302,7 +303,7 @@ class UsernameService {
     } catch (e) {
       return UsernameUpdateResult(
         success: false,
-        error: 'Failed to update username: $e',
+        error: 'Failed to update username: {error}'.trf({'error': e}),
       );
     }
   }

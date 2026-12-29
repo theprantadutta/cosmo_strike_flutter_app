@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -22,7 +23,7 @@ Future<void> showCreditsDialog(BuildContext context, GameTheme theme) async {
     builder: (dialogContext) => CsDialog(
       maxWidth: 600,
       content: _CreditsBody(
-        version: 'v${packageInfo.version} · build ${packageInfo.buildNumber}',
+        version: 'v{version} · build {build}'.trf({'version': packageInfo.version, 'build': packageInfo.buildNumber}),
         year: currentYear,
       ),
       actions: [
@@ -60,7 +61,7 @@ class _CreditsBody extends StatelessWidget {
         SizedBox(height: cs(14)),
         const CsWordmark(size: 18),
         SizedBox(height: cs(8)),
-        Text('A space shooter campaign that keeps growing.', style: t.body),
+        Text('A space shooter campaign that keeps growing.'.tr, style: t.body),
         SizedBox(height: cs(14)),
         // Hidden switch: 7 taps mark this device as a test device.
         TestDeviceTapTarget(child: CsChip(version)),
@@ -88,7 +89,7 @@ class _CreditsBody extends StatelessWidget {
         ),
         SizedBox(height: cs(14)),
         Text(
-          '© $year Pranta Dutta · All rights reserved'.toUpperCase(),
+          '© {year} Pranta Dutta · All rights reserved'.trf({'year': year}).toUpperCase(),
           style: t.micro,
         ),
       ],

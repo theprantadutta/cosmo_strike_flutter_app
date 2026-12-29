@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/server_text.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/widgets/ads/banner_ad_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,7 +43,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
         if (tournamentsState.isOffline)
           const CsMeta('Offline', icon: Symbols.cloud_off_rounded),
         CsPressable(
-          semanticLabel: 'Refresh',
+          semanticLabel: 'Refresh'.tr,
           onTap: () => ref.read(tournamentsProvider.notifier).refresh(),
           child: SizedBox(height: 44, child: Center(child: CsMeta(_freshnessLabel(tournamentsState)))),
         ),
@@ -50,7 +52,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
           size: 36,
           bordered: false,
           color: CsColors.ink60,
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           onPressed: _loadData,
         ),
       ],
@@ -86,16 +88,16 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
       _Tab.history => state.historyLastRefreshedAt,
       _Tab.stats => state.activeLastRefreshedAt ?? state.historyLastRefreshedAt,
     };
-    return ts == null ? 'No cache yet' : 'Updated ${_relativeAge(ts)}';
+    return ts == null ? 'No cache yet'.tr : 'Updated {time}'.trf({'time': _relativeAge(ts)});
   }
 
   String _relativeAge(DateTime ts) {
     final diff = DateTime.now().difference(ts);
-    if (diff.inSeconds < 5) return 'just now';
-    if (diff.inSeconds < 60) return '${diff.inSeconds}s ago';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
+    if (diff.inSeconds < 5) return 'just now'.tr;
+    if (diff.inSeconds < 60) return '{n}s ago'.trf({'n': diff.inSeconds});
+    if (diff.inMinutes < 60) return '{n}m ago'.trf({'n': diff.inMinutes});
+    if (diff.inHours < 24) return '{n}h ago'.trf({'n': diff.inHours});
+    return '{n}d ago'.trf({'n': diff.inDays});
   }
 
   List<Widget> _buildLeft(TournamentsState state) {
@@ -130,7 +132,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
       ),
       SizedBox(height: cs(6)),
       Text(
-        live.length == 1 ? 'CUP LIVE' : 'CUPS LIVE',
+        (live.length == 1 ? 'CUP LIVE' : 'CUPS LIVE').tr,
         style: t.mono(12, em: 0.06, color: CsColors.ink60),
       ),
       SizedBox(height: cs(16)),
@@ -147,13 +149,13 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
           ),
         ),
         SizedBox(height: cs(4)),
-        Text(next.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(11, color: CsColors.ink55)),
+        Text(serverText(next.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(11, color: CsColors.ink55)),
       ],
       const Spacer(),
       if (state.error != null) ...[
         SizedBox(height: cs(14)),
         Text(
-          state.error!,
+          state.error!.tr,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: t.mono(10, color: CsColors.pink, em: 0.04),
@@ -228,7 +230,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
           padding: EdgeInsets.symmetric(vertical: cs(9), horizontal: cs(14)),
           decoration: csRowBox,
           child: Row(children: [
-            Expanded(child: Text(label, style: t.body)),
+            Expanded(child: Text(label.tr, style: t.body)),
             Text(value, style: t.display(16, weight: FontWeight.w700, em: 0)),
           ]),
         );
@@ -252,7 +254,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
         SizedBox(height: cs(4)),
         _entrance.wrap(1, detail('Total runs', '${userStats['totalAttempts'] ?? 0}')),
         _entrance.wrap(2, detail('Win rate', '$winRate%')),
-        _entrance.wrap(3, detail('Average finish', 'Top ${100 - winRate}%')),
+        _entrance.wrap(3, detail('Average finish', 'Top {n}%'.trf({'n': 100 - winRate}))),
       ]),
     );
   }
@@ -299,7 +301,7 @@ class _EventRow extends StatelessWidget {
           children: [
             Icon(icon, size: cs(13), color: color),
             SizedBox(width: cs(4)),
-            Text(text.toUpperCase(), maxLines: 1, style: meta.copyWith(color: color)),
+            Text(text.tr.toUpperCase(), maxLines: 1, style: meta.copyWith(color: color)),
           ],
         );
 
@@ -310,7 +312,7 @@ class _EventRow extends StatelessWidget {
     return CsPressable(
       onTap: onTap,
       scale: 0.99,
-      semanticLabel: tm.name,
+      semanticLabel: serverText(tm.name),
       child: Container(
         margin: EdgeInsets.only(bottom: cs(8)),
         padding: EdgeInsets.symmetric(vertical: cs(13), horizontal: cs(14)),
@@ -328,18 +330,18 @@ class _EventRow extends StatelessWidget {
               Row(children: [
                 // Two lines: long Cup names get
                 // cut mid-word on landscape phones at one line.
-                Flexible(child: Text(tm.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.rowTitle)),
+                Flexible(child: Text(serverText(tm.name), maxLines: 2, overflow: TextOverflow.ellipsis, style: t.rowTitle)),
                 SizedBox(width: cs(8)),
                 _statusChip(tm.status),
               ]),
               if (showType) ...[
                 SizedBox(height: cs(2)),
-                Text(tm.type.displayName.toUpperCase(), maxLines: 1, style: t.mono(9, color: CsColors.ink45)),
+                Text(tm.type.displayName.tr.toUpperCase(), maxLines: 1, style: t.mono(9, color: CsColors.ink45)),
               ],
               if (tm.description.isNotEmpty) ...[
                 SizedBox(height: cs(6)),
                 Text(
-                  tm.description,
+                  serverText(tm.description),
                   maxLines: cs.isCompact ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
                   style: t.body,
@@ -352,7 +354,7 @@ class _EventRow extends StatelessWidget {
                 metaItem(Symbols.group_rounded, '${tm.currentParticipants}/${tm.maxParticipants}'),
                 if (tm.hasJoined) metaItem(Symbols.check_circle_rounded, 'Joined', color: CsColors.mint),
                 if (tm.hasJoined && tm.userBestScore != null)
-                  metaItem(Symbols.star_rounded, 'Best ${tm.userBestScore}', color: CsColors.gold),
+                  metaItem(Symbols.star_rounded, 'Best {n}'.trf({'n': tm.userBestScore}), color: CsColors.gold),
               ]),
               if (showResults && reward != null) ...[
                 SizedBox(height: cs(10)),
@@ -361,7 +363,7 @@ class _EventRow extends StatelessWidget {
                   SizedBox(width: cs(8)),
                   Flexible(
                     child: Text(
-                      'Rank #${tm.userRank} · ${reward.name}',
+                      'Rank #{n} · {reward}'.trf({'n': tm.userRank, 'reward': serverText(reward.name)}),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.display(13, weight: FontWeight.w700, em: 0, color: CsColors.gold),
@@ -378,7 +380,7 @@ class _EventRow extends StatelessWidget {
               if (topPrize.coins > 0) CsCoins(topPrize.coins, size: 13) else Icon(Symbols.redeem_rounded, size: cs(18), color: CsColors.gold),
               SizedBox(height: cs(3)),
               Text(
-                tm.rewards.length > 1 ? '${tm.rewards.length} PRIZES' : 'TOP PRIZE',
+                tm.rewards.length > 1 ? '{n} PRIZES'.trf({'n': tm.rewards.length}) : 'TOP PRIZE'.tr,
                 style: t.mono(9, color: CsColors.ink45),
               ),
               SizedBox(height: cs(8)),
@@ -386,7 +388,7 @@ class _EventRow extends StatelessWidget {
             if (tm.requiresEntry)
               const CsChip('Cup Pass', icon: Symbols.confirmation_number_rounded)
             else
-              Text('FREE ENTRY', style: t.mono(9, color: CsColors.ink45)),
+              Text('FREE ENTRY'.tr, style: t.mono(9, color: CsColors.ink45)),
           ]),
           SizedBox(width: cs(8)),
           Align(

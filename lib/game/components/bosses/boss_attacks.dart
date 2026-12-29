@@ -5,6 +5,7 @@ import 'package:flame/flame.dart';
 import 'package:flutter/painting.dart';
 
 import '../../cosmo_palette.dart';
+import '../../../l10n/tr.dart';
 import '../../cosmo_strike_game.dart';
 import '../../game_assets.dart';
 import '../../game_audio.dart';
@@ -160,7 +161,7 @@ class BulletWallAttack extends BossAttack {
     boss.capturedY = top +
         gapHalf +
         game.rng.nextDouble() * math.max(1, bottom - top - gapHalf * 2);
-    _announce(boss, game, 'BULLET WALL');
+    _announce(boss, game, 'BULLET WALL'.tr);
     var from = 0.0;
     for (var w = 0; w < walls; w++) {
       final until = telegraphSeconds + _travel(boss, game, _speed(boss, w)) + 0.15;
@@ -247,7 +248,7 @@ class RotatingGapRadialAttack extends BossAttack {
         : ship.y - reach;
     final to = Vector2(ship.x, y.clamp(top, bottom)) - boss.muzzle;
     boss.scratchAngle = math.atan2(to.y, to.x);
-    _announce(boss, game, 'FIND THE DOOR');
+    _announce(boss, game, 'FIND THE DOOR'.tr);
     game.add(DoorMarker(
       origin: boss.muzzle,
       heading: boss.scratchAngle,
@@ -307,7 +308,7 @@ class MortarLobAttack extends BossAttack {
         life: telegraphSeconds + _flightTime,
       ));
     }
-    _announce(boss, game, 'MORTARS');
+    _announce(boss, game, 'MORTARS'.tr);
     GameAudio.mortar();
   }
 
@@ -529,7 +530,7 @@ class BeamRowAttack extends BossAttack {
     // so the beam and the hull stay locked together instead of the beam
     // raking the middle of the screen while the boss sits up top.
     boss.capturedY = boss.muzzle.y;
-    _announce(boss, game, 'LASER');
+    _announce(boss, game, 'LASER'.tr);
     game.add(LaserEmitter(
       boss: boss,
       target: boss.muzzle,
@@ -611,7 +612,7 @@ class DashSweepAttack extends BossAttack {
         .clamp(game.playfieldTop + boss.size.y / 2,
             game.playfieldBottom - boss.size.y / 2)
         .toDouble();
-    _announce(boss, game, 'RAM');
+    _announce(boss, game, 'RAM'.tr);
     game.add(RowBandMarker(
       centerY: boss.capturedY,
       bandHeight: boss.size.y * 0.9,
@@ -697,7 +698,7 @@ class SpiralBarrageAttack extends BossAttack {
 
   @override
   void telegraph(Boss boss, CosmoStrikeGame game) {
-    _announce(boss, game, 'SPIRAL');
+    _announce(boss, game, 'SPIRAL'.tr);
     game.add(VolleyMarker(
         at: boss.muzzle, cue: VolleyCue.spiral, life: telegraphSeconds));
   }
@@ -755,7 +756,7 @@ class CrossfireBeamsAttack extends BossAttack {
       ..clear()
       ..add(Vector2(0, top + span * 0.25))
       ..add(Vector2(0, top + span * 0.75));
-    _announce(boss, game, 'TWIN LASERS', y: top + 24);
+    _announce(boss, game, 'TWIN LASERS'.tr, y: top + 24);
     _aimLasers(boss, game, telegraphSeconds, duration);
     game.add(SafeGapMarker(
       centerY: top + span * 0.5,
@@ -814,7 +815,7 @@ class GridBeamsAttack extends BossAttack {
       final y = top + (i + 0.5) * laneH;
       boss.capturedPoints.add(Vector2(0, y));
     }
-    _announce(boss, game, 'LASER GRID', y: top + 24);
+    _announce(boss, game, 'LASER GRID'.tr, y: top + 24);
     _aimLasers(boss, game, telegraphSeconds, duration);
     game.add(SafeGapMarker(
       centerY: top + (safe + 0.5) * laneH,
@@ -876,7 +877,7 @@ class ShardRainAttack extends BossAttack {
   void telegraph(Boss boss, CosmoStrikeGame game) {
     boss.scratchCount = 1;
     boss.scratchAngle = (game.rng.nextDouble() - 0.5) * 30;
-    _announce(boss, game, 'BOMB RUN');
+    _announce(boss, game, 'BOMB RUN'.tr);
     _send(boss, game, 0);
   }
 
@@ -976,7 +977,7 @@ class EchoRingAttack extends BossAttack {
 
   @override
   void telegraph(Boss boss, CosmoStrikeGame game) {
-    _announce(boss, game, 'ECHO');
+    _announce(boss, game, 'ECHO'.tr);
     game.add(VolleyMarker(
         at: boss.muzzle, cue: VolleyCue.echo, life: telegraphSeconds));
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/models/game_replay.dart';
 import 'package:cosmo_strike_flutter_app/router/routes.dart';
 import 'package:cosmo_strike_flutter_app/widgets/ads/banner_ad_widget.dart';
@@ -95,7 +96,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
       title: 'Flight Recorder',
       washes: const [CsWash.violetTopRight],
       trailing: [
-        if (!_isLoading && _replays.isNotEmpty) CsMeta('${_replays.length} saved'),
+        if (!_isLoading && _replays.isNotEmpty) CsMeta('{n} saved'.trf({'n': _replays.length})),
       ],
       // No refresh button: the screen subscribes to Drift's reactive
       // replay stream, so the list updates the instant a row changes.
@@ -140,7 +141,8 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
         ),
         SizedBox(height: cs(12)),
         Text(
-          '${_replays.length} SAVED / ${_crashReplays.length} ${_crashReplays.length == 1 ? 'SHIP' : 'SHIPS'} LOST',
+          (_crashReplays.length == 1 ? '{saved} SAVED / {lost} SHIP LOST' : '{saved} SAVED / {lost} SHIPS LOST')
+              .trf({'saved': _replays.length, 'lost': _crashReplays.length}),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: t.label,
@@ -148,7 +150,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
         SizedBox(height: cs(18)),
         CsFlight(dot: cs(3.4)),
         SizedBox(height: cs(14)),
-        Text('Tap a run to watch its last minute again.', style: t.body),
+        Text('Tap a run to watch its last minute again.'.tr, style: t.body),
       ],
     );
   }
@@ -191,9 +193,9 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
 
     final meta = [
       _formatDate(replay.createdAt).toUpperCase(),
-      replay.formattedDuration,
-      '${replay.kills} KILLS',
-      '${replay.pickups} PICKUPS',
+      '{m}m {s}s'.trf({'m': replay.gameTimeSeconds ~/ 60, 's': replay.gameTimeSeconds % 60}),
+      '{n} KILLS'.trf({'n': replay.kills}),
+      '{n} PICKUPS'.trf({'n': replay.pickups}),
     ].join('  /  ');
 
     return CsPressable(
@@ -235,7 +237,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
               SizedBox(height: cs(8)),
               Wrap(spacing: cs(6), runSpacing: cs(6), children: [
                 CsChip(replay.gameOutcome, kind: crashed ? CsChipKind.pink : CsChipKind.mint),
-                CsChip('Level ${replay.level}'),
+                CsChip('Level {level}'.trf({'level': replay.level})),
                 if (replay.gameMode.isNotEmpty) CsChip(_prettyMode(replay.gameMode)),
               ]),
             ]),
@@ -253,7 +255,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
             bordered: false,
             color: CsColors.pink,
             size: 36,
-            tooltip: 'Delete recording',
+            tooltip: 'Delete recording'.tr,
             onPressed: () => _deleteReplay(replay),
           ),
         ]),
@@ -279,13 +281,13 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
 
     if (diff.inDays == 0) {
       if (diff.inHours == 0) {
-        return '${diff.inMinutes}m ago';
+        return '{n}m ago'.trf({'n': diff.inMinutes});
       }
-      return '${diff.inHours}h ago';
+      return '{n}h ago'.trf({'n': diff.inHours});
     } else if (diff.inDays == 1) {
-      return 'Yesterday';
+      return 'Yesterday'.tr;
     } else if (diff.inDays < 7) {
-      return '${diff.inDays}d ago';
+      return '{n}d ago'.trf({'n': diff.inDays});
     } else {
       return '${date.month}/${date.day}/${date.year}';
     }
@@ -296,7 +298,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
       context,
       eyebrow: 'Flight Recorder',
       title: 'Delete recording?',
-      message: 'Delete the recording from ${_formatDate(replay.createdAt)}?',
+      message: 'Delete the recording from {date}?'.trf({'date': _formatDate(replay.createdAt)}),
       confirmLabel: 'Delete',
       destructive: true,
     );

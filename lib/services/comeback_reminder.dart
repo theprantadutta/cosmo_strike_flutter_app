@@ -1,3 +1,5 @@
+import '../l10n/tr.dart';
+
 /// Pure scheduling + copy for the one-shot comeback reminder (see
 /// `NotificationService.scheduleComebackReminder`). Kept free of plugins so
 /// the quiet-hours maths is unit-testable.
@@ -35,8 +37,8 @@ class ComebackReminder {
 
   /// Body copy: a concrete score to beat when the pilot has one.
   static String body(int bestScore) => bestScore > 0
-      ? 'Best run on file: ${groupDigits(bestScore)}. Launch and top it.'
-      : "Today's Daily Run is live. Launch when ready.";
+      ? 'Best run on file: {n}. Launch and top it.'.trf({'n': groupDigits(bestScore)})
+      : "Today's Daily Run is live. Launch when ready.".tr;
 
   /// 12480 -> "12,480".
   static String groupDigits(int value) {

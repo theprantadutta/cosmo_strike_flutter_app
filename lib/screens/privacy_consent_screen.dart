@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cosmo_strike_flutter_app/router/routes.dart';
@@ -38,7 +39,8 @@ class _PrivacyConsentScreenState extends State<PrivacyConsentScreen> {
       if (mounted) {
         setState(() => _content =
             'We have updated our Privacy Policy. Please review it in Settings. '
-            'By continuing you accept the updated policy.');
+                    'By continuing you accept the updated policy.'
+                .tr);
       }
     }
   }
@@ -58,12 +60,12 @@ class _PrivacyConsentScreenState extends State<PrivacyConsentScreen> {
       children: [
         const CsVoyage(),
         SizedBox(height: cs(26)),
-        CsLabel('Privacy · v${PrivacyPolicy.currentPrivacyPolicyVersion}'),
+        CsLabel('Privacy · v{version}'.trf({'version': PrivacyPolicy.currentPrivacyPolicyVersion})),
         SizedBox(height: cs(10)),
         CsHeadline(const ['Policy ', 'updated.'], prismIndex: 1, maxLines: 3, style: t.title),
         SizedBox(height: cs(14)),
         Text(
-          'Please review the updated Privacy Policy and accept it to continue.',
+          'Please review the updated Privacy Policy and accept it to continue.'.tr,
           style: t.body,
         ),
       ],
@@ -142,7 +144,7 @@ class _ConsentCheck extends StatelessWidget {
     return CsPressable(
       scale: 0.99,
       onTap: () => onChanged(!value),
-      semanticLabel: label,
+      semanticLabel: label.tr,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Row(
@@ -157,7 +159,7 @@ class _ConsentCheck extends StatelessWidget {
             SizedBox(width: cs(10)),
             Expanded(
               child: Text(
-                label,
+                label.tr,
                 style: cs.type.display(13, weight: FontWeight.w600, em: 0, height: 1.3, color: CsColors.ink),
               ),
             ),

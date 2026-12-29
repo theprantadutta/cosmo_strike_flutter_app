@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/number_format.dart';
 import 'package:material_ui/material_ui.dart';
@@ -195,7 +196,7 @@ class _GameOverOverlayState extends State<GameOverOverlay> with SingleTickerProv
                 name: 'header',
                 rise: -12,
                 child: CsLabel(
-                  'Level $lv  /  Wave $wv',
+                  'Level {level}  /  Wave {wave}'.trf({'level': lv, 'wave': wv}),
                   color: accent,
                 ),
               ),
@@ -213,7 +214,7 @@ class _GameOverOverlayState extends State<GameOverOverlay> with SingleTickerProv
                       style: t.scoreGiant,
                       duration: CsMotion.countUp,
                       reduceMotion: settled ? true : null,
-                      semanticsLabel: '${result.score} points',
+                      semanticsLabel: '{n} points'.trf({'n': result.score}),
                     ),
                   ),
                 ),
@@ -234,7 +235,7 @@ class _GameOverOverlayState extends State<GameOverOverlay> with SingleTickerProv
                   name: 'record',
                   rise: 0,
                   child: Text(
-                    'BEST ${formatThousands(previousBest)}',
+                    'BEST {score}'.trf({'score': formatThousands(previousBest)}),
                     maxLines: 1,
                     style: t.mono(12, em: 0.12, color: CsColors.ink60),
                   ),
@@ -299,14 +300,14 @@ class _GameOverOverlayState extends State<GameOverOverlay> with SingleTickerProv
                     children: [
                       if (widget.unlockedLevel > 0)
                         CsChip(
-                          'Level ${widget.unlockedLevel} unlocked',
+                          'Level {level} unlocked'.trf({'level': widget.unlockedLevel}),
                           kind: CsChipKind.mint,
                           icon: Symbols.lock_open_rounded,
                           size: 10,
                         ),
                       if (widget.coinsDoubled)
                         CsChip(
-                          '+${widget.runCoinsEarned} bonus credits claimed',
+                          '+{n} bonus credits claimed'.trf({'n': widget.runCoinsEarned}),
                           kind: CsChipKind.outline,
                           icon: Symbols.check_rounded,
                           size: 10,
@@ -435,7 +436,7 @@ class _SoClose extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('SO CLOSE · ONLY $gap FROM YOUR BEST',
+        Text('SO CLOSE · ONLY {n} FROM YOUR BEST'.trf({'n': gap}),
             maxLines: 1, style: cs.type.mono(11, em: 0.12, color: CsColors.gold)),
         SizedBox(height: cs(6)),
         CsProgressLine(value: ratio, width: cs(260), height: 3, gradient: CsGradients.prism),
@@ -464,7 +465,7 @@ class _RunBuild extends StatelessWidget {
         CsLabel('Build', size: 9),
         for (final e in counts.entries)
           CsChip(
-            e.value > 1 ? '${UpgradeCatalog.byId(e.key).name} ×${e.value}' : UpgradeCatalog.byId(e.key).name,
+            e.value > 1 ? '${UpgradeCatalog.byId(e.key).name.tr} ×${e.value}' : UpgradeCatalog.byId(e.key).name,
             icon: upgradeIcon(e.key),
           ),
       ],
@@ -488,7 +489,7 @@ class _Rewards extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     if (coins <= 0 && xp <= 0) {
-      return Text('TALLYING PAYOUT…', style: cs.type.mono(12, em: 0.1, color: CsColors.ink45));
+      return Text('TALLYING PAYOUT…'.tr, style: cs.type.mono(12, em: 0.1, color: CsColors.ink45));
     }
     final coinStyle = cs.type.mono(12, color: CsColors.gold, em: 0.1);
     final xpStyle = cs.type.mono(12, em: 0.1, color: CsColors.violet);

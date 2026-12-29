@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -287,7 +288,7 @@ class RunStatGrid extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                slice[j].label.toUpperCase(),
+                                slice[j].label.tr.toUpperCase(),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: t.mono(labelSize, color: CsColors.ink60),

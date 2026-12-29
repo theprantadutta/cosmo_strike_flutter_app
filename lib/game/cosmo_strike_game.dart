@@ -6,6 +6,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import '../l10n/tr.dart';
 import '../models/control_settings.dart';
 import '../models/level_run_result.dart';
 import '../models/premium_cosmetics.dart' show ExhaustType;
@@ -1044,7 +1045,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   void _announceOverdriveReady() {
     pools.scorePopup(
       player.position + Vector2(0, -34),
-      'OVERDRIVE READY',
+      'OVERDRIVE READY'.tr,
       color: CosmoPalette.cyan,
       scale: 1.2,
       duration: 1.0,
@@ -1063,7 +1064,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     overdriveNotifier.value = 1;
     pools.clearEnemyBulletsWithin(
         player.position, GameTuning.overdriveShieldRadius * 2);
-    pools.scorePopup(player.position + Vector2(0, -34), 'OVERDRIVE',
+    pools.scorePopup(player.position + Vector2(0, -34), 'OVERDRIVE'.tr,
         color: CosmoPalette.gold, scale: 1.5, duration: 1.0);
     flashNotifier.value++;
     GameAudio.beamFire();
@@ -1166,7 +1167,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     if (tierUp) {
       pools.scorePopup(
         enemy.position + Vector2(0, -42),
-        '×${combo.multiplier} CHAIN',
+        '×{n} CHAIN'.trf({'n': combo.multiplier}),
         color: CosmoPalette.violet,
         scale: 1.3,
         duration: 0.9,
@@ -1181,7 +1182,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     if (streak != null) {
       pools.scorePopup(
         Vector2(size.x * 0.5, size.y * 0.32),
-        streak,
+        streak.tr,
         color: CosmoPalette.gold,
         scale: 2.2,
         duration: 1.2,
@@ -1236,7 +1237,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
       // The save must still READ as an impact, or it feels like a bug.
       pools.scorePopup(
         player.position + Vector2(0, -30),
-        'SHIELD DOWN',
+        'SHIELD DOWN'.tr,
         color: CosmoPalette.cyan,
         duration: 0.8,
       );
@@ -1254,7 +1255,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     if (comboBroken) {
       pools.scorePopup(
         player.position + Vector2(0, -30),
-        'COMBO BREAK',
+        'COMBO BREAK'.tr,
         color: CosmoPalette.pink,
         scale: 1.15,
         duration: 0.8,
@@ -1298,7 +1299,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
         // Below the hull bar: graze popups own the space above the ship.
         pools.scorePopup(
           player.position + Vector2(0, 44),
-          'HULL ${(player.health * 100).round()}%',
+          'HULL {n}%'.trf({'n': (player.health * 100).round()}),
           color: CosmoPalette.danger,
           duration: 0.8,
           riseSpeed: 0,
@@ -1319,7 +1320,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     GameAudio.graze();
     if (_grazePopupCooldown <= 0) {
       _grazePopupCooldown = 0.18;
-      pools.scorePopup(player.position + Vector2(0, -26), 'CLOSE +$awarded',
+      pools.scorePopup(player.position + Vector2(0, -26), 'CLOSE +{n}'.trf({'n': awarded}),
           color: CosmoPalette.cyan, duration: 0.6);
     }
     if (combo.onGraze()) _announceOverdriveReady();
@@ -1378,7 +1379,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     } else {
       pools.scorePopup(
         Vector2(size.x * 0.5, size.y * 0.32),
-        lives == 1 ? 'SHIP LOST · LAST ONE' : 'SHIP LOST · $lives LEFT',
+        lives == 1 ? 'SHIP LOST · LAST ONE'.tr : 'SHIP LOST · {n} LEFT'.trf({'n': lives}),
         color: CosmoPalette.danger,
         scale: 2,
         duration: 1.3,

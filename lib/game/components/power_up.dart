@@ -5,6 +5,7 @@ import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
 import 'package:flutter/painting.dart';
 
+import '../../l10n/tr.dart';
 import '../../theme/lcd_palette.dart';
 import '../cosmo_palette.dart';
 import '../cosmo_strike_game.dart';
@@ -186,16 +187,19 @@ class PowerUp extends PositionComponent
       color: LcdPalette.current.ink,
       fontSize: 12,
       fontWeight: FontWeight.w800,
-      letterSpacing: 0.6,
+      letterSpacing: Tr.joinedScript ? 0 : 0.6,
     ),
   );
+
+  /// Built once: the tag is drawn every frame.
+  late final String _tagText = '+${kind.tag.tr}';
 
   /// Drawn over the LCD, not through it: dots would eat the letters.
   void _renderTag(Canvas canvas) {
     if (_age < 0.25) return;
     // Above the badge when the ground is right below.
     final low = position.y > game.playfieldBottom - 70;
-    _tag.render(canvas, '+${kind.tag}',
+    _tag.render(canvas, _tagText,
         Vector2(size.x / 2, low ? -28 : size.y + 28),
         anchor: Anchor.center);
   }
@@ -206,7 +210,7 @@ class PowerUp extends PositionComponent
     if (other is PlayerShip && !other.down) {
       game.add(ShockRing(position,
           color: CosmoPalette.accent, from: 12, to: 40, life: 0.35));
-      game.pools.scorePopup(position + Vector2(8, -30), kind.label,
+      game.pools.scorePopup(position + Vector2(8, -30), kind.label.tr,
           color: CosmoPalette.accent, duration: 0.9);
       game.applyPowerUp(kind);
       removeFromParent();

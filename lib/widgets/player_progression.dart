@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:cosmo_strike_flutter_app/core/di/injection.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/services/progression_service.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart';
@@ -29,7 +30,7 @@ class PlayerLevelBadge extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'LV ${progression.level.toString().padLeft(2, '0')}',
+              'LV {n}'.trf({'n': progression.level.toString().padLeft(2, '0')}),
               maxLines: 1,
               style: cs.type.mono(isSmallScreen ? 10 : 11, color: CsColors.ink),
             ),
@@ -72,7 +73,7 @@ class PlayerIdentityBadge extends StatelessWidget {
     final avatar = ring - cs(10);
     return CsPressable(
       onTap: onTap,
-      semanticLabel: 'Pilot File',
+      semanticLabel: 'Pilot File'.tr,
       child: ListenableBuilder(
         listenable: progression,
         builder: (context, _) {
@@ -102,7 +103,7 @@ class PlayerIdentityBadge extends StatelessWidget {
               ),
               SizedBox(height: cs(3)),
               Text(
-                'LV ${progression.level.toString().padLeft(2, '0')}',
+                'LV {n}'.trf({'n': progression.level.toString().padLeft(2, '0')}),
                 maxLines: 1,
                 style: cs.type.mono(9, color: CsColors.ink, em: 0.12),
               ),
@@ -150,7 +151,7 @@ class PlayerProgressionCard extends StatelessWidget {
                 // LV and lifetime XP roll when they change.
                 CsOdometer(
                   value: level,
-                  format: (v) => 'LV ${v.toString().padLeft(2, '0')}',
+                  format: (v) => 'LV {n}'.trf({'n': v.toString().padLeft(2, '0')}),
                   style: t.mono(13, color: CsColors.ink, weight: FontWeight.w600),
                 ),
                 const Spacer(),
@@ -161,7 +162,7 @@ class PlayerProgressionCard extends StatelessWidget {
                     alignment: Alignment.centerRight,
                     child: CsOdometer(
                       value: total,
-                      format: (v) => '$v XP EARNED',
+                      format: (v) => '{n} XP EARNED'.trf({'n': v}),
                       style: t.mono(10, color: CsColors.xp),
                     ),
                   ),
@@ -181,7 +182,8 @@ class PlayerProgressionCard extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: CsOdometer(
                   value: into,
-                  format: (v) => '$v / $needed XP TO LV ${(level + 1).toString().padLeft(2, '0')}',
+                  format: (v) => '{n} / {total} XP TO LV {level}'
+                      .trf({'n': v, 'total': needed, 'level': (level + 1).toString().padLeft(2, '0')}),
                   style: t.mono(10, color: CsColors.ink45),
                 ),
               ),

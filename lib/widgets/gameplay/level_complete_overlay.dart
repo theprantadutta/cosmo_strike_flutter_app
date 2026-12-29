@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import '../../utils/title_case.dart';
 import 'package:material_ui/material_ui.dart';
@@ -207,7 +208,7 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
                       value: reached ? lvl.score : 0,
                       style: t.scoreGiant,
                       reduceMotion: settled ? true : null,
-                      semanticsLabel: '${lvl.score} points',
+                      semanticsLabel: '{n} points'.trf({'n': lvl.score}),
                     ),
                   ),
                 ),
@@ -250,7 +251,7 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
           child: OverlayActions(
             children: [
               CsButton.primary(
-                label: hasNext ? 'Continue to level ${level + 1}' : 'Continue',
+                label: hasNext ? 'Continue to level {level}'.trf({'level': level + 1}) : 'Continue',
                 trailingIcon: Symbols.arrow_forward_rounded,
                 onPressed: widget.onContinue,
               ),
@@ -262,9 +263,9 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
     );
 
     final objectives = [
-      (true, 'Clear the level'),
-      (beatPar, 'Beat par — under ${formatRunTime(parTime)} or $parScore pts'),
-      (lvl.noHit, 'Flawless — take no hits'),
+      (true, 'Clear the level'.tr),
+      (beatPar, 'Beat par — under {time} or {score} pts'.trf({'time': formatRunTime(parTime), 'score': parScore})),
+      (lvl.noHit, 'Flawless — take no hits'.tr),
     ];
 
     final right = ScrollEdgeFade(
@@ -323,10 +324,10 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  CsLabel('Next · Level ${(level + 1).toString().padLeft(2, '0')}'),
+                  CsLabel('Next · Level {level}'.trf({'level': (level + 1).toString().padLeft(2, '0')})),
                   SizedBox(height: cs(8)),
                   CsPrismText(
-                    titleCaseName(CampaignCatalog.levelNameFor(level + 1)),
+                    titleCaseName(CampaignCatalog.levelNameFor(level + 1)).tr,
                     maxLines: 1,
                     style: t.display(26, em: -0.03, height: 1.1),
                   ),
@@ -344,8 +345,8 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
         scrim: LevelCompleteOverlay._scrim,
         washes: const [LevelCompleteOverlay._wash],
         child: OverlaySplit(
-          title: 'Level $lv clear',
-          meta: '${widget.runLabel ?? game.mode.name}  /  ${CampaignCatalog.levelNameFor(level)}',
+          title: 'Level {level} clear'.trf({'level': lv}),
+          meta: '${(widget.runLabel ?? game.mode.name).tr}  /  ${titleCaseName(CampaignCatalog.levelNameFor(level)).tr}',
           left: left,
           right: right,
         ),
@@ -368,7 +369,7 @@ class _PoppingStars extends StatelessWidget {
     final d = context.cs(size);
     final outline = Icon(Symbols.star_rounded, size: d, fill: 0, color: CsColors.gold.withValues(alpha: .7));
     return Semantics(
-      label: '$earned of 3 stars',
+      label: '{n} of 3 stars'.trf({'n': earned}),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,

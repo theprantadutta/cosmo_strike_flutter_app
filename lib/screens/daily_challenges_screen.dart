@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/server_text.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/widgets/directives/goal_panel.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,8 +60,8 @@ class _DailyChallengesBodyState extends ConsumerState<DailyChallengesBody> {
       // — crediting here again was paying the reward twice. The toast
       // brings its own sound + haptic.
       RewardToast.show(
-        title: 'DIRECTIVE COMPLETE',
-        amount: '+${challenge.coinReward} CR · +${challenge.xpReward} XP',
+        title: 'DIRECTIVE COMPLETE'.tr,
+        amount: '+{n} CR · +{xp} XP'.trf({'n': challenge.coinReward, 'xp': challenge.xpReward}),
       );
     }
   }
@@ -73,8 +75,8 @@ class _DailyChallengesBodyState extends ConsumerState<DailyChallengesBody> {
       // crediting here again was paying the reward twice. The toast brings
       // its own sound + haptic.
       RewardToast.show(
-        title: 'ALL DIRECTIVES CLAIMED',
-        amount: '+$totalClaimed CR',
+        title: 'ALL DIRECTIVES CLAIMED'.tr,
+        amount: '+{n} CR'.trf({'n': totalClaimed}),
       );
       if (!mounted) return;
       // The toast is non-interactive, so the rewarded "2×" entry point is
@@ -99,7 +101,7 @@ class _DailyChallengesBodyState extends ConsumerState<DailyChallengesBody> {
           itemName: 'Daily Directives 2x',
           metadata: const {'doubled': true},
         );
-        RewardToast.show(title: 'CREDITS DOUBLED', amount: '+$amount CR');
+        RewardToast.show(title: 'CREDITS DOUBLED'.tr, amount: '+{n} CR'.trf({'n': amount}));
       },
     );
   }
@@ -118,14 +120,14 @@ class _DailyChallengesBodyState extends ConsumerState<DailyChallengesBody> {
     Widget? action;
     if (state.hasUnclaimedRewards && !state.allCompleted) {
       action = CsButton.primary(
-        label: 'Claim all · $claimCoins CR + $claimXp XP',
+        label: 'Claim all · {n} CR + {xp} XP'.trf({'n': claimCoins, 'xp': claimXp}),
         icon: Symbols.redeem_rounded,
         expand: true,
         onPressed: _claimAllRewards,
       );
     } else if (_doubleOfferCoins != null) {
       action = CsButton.secondary(
-        label: 'Watch to 2× · $_doubleOfferCoins CR',
+        label: 'Watch to 2× · {n} CR'.trf({'n': _doubleOfferCoins}),
         icon: Symbols.play_circle_rounded,
         expand: true,
         onPressed: _watchToDouble,
@@ -225,7 +227,7 @@ class ChallengeSummary extends StatelessWidget {
     // summary stays quiet instead of repeating it.
     final String? headline = total == 0
         ? null
-        : (remaining == 0 ? 'All done.' : '$remaining to go.');
+        : (remaining == 0 ? 'All done.'.tr : '{n} to go.'.trf({'n': remaining}));
     final ring = cs(120);
 
     return CsFitColumn(
@@ -252,7 +254,7 @@ class ChallengeSummary extends StatelessWidget {
                     ),
                     SizedBox(height: cs(4)),
                     Text(
-                      ringLabel.toUpperCase(),
+                      ringLabel.tr.toUpperCase(),
                       maxLines: 1,
                       style: t.mono(9, color: CsColors.ink45, em: 0.2),
                     ),
@@ -290,7 +292,7 @@ class ChallengeSummary extends StatelessWidget {
           Padding(
             padding: EdgeInsets.symmetric(vertical: cs(3)),
             child: Text(
-              '—  $r',
+              '—  ${r.tr}',
               maxLines: 2,
               style: t.mono(11, color: CsColors.ink45, em: 0.06, height: 1.4),
             ),
@@ -318,7 +320,7 @@ class ChallengeRow extends StatelessWidget {
     required this.coinReward,
     required this.xpReward,
     required this.onClaim,
-    this.xpUnit = 'XP',
+    this.xpText = '{n}XP',
   });
 
   final String title;
@@ -332,7 +334,9 @@ class ChallengeRow extends StatelessWidget {
   final bool canClaim;
   final int coinReward;
   final int xpReward;
-  final String xpUnit;
+
+  /// The XP part of the reward line, with `{n}` for [xpReward].
+  final String xpText;
   final VoidCallback onClaim;
 
   @override
@@ -381,7 +385,7 @@ class ChallengeRow extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          title,
+                          serverText(title),
                           maxLines: 1,
                           style: t.display(
                             19,
@@ -399,7 +403,7 @@ class ChallengeRow extends StatelessWidget {
                 ),
                 SizedBox(height: cs(4)),
                 Text(
-                  description,
+                  serverText(description),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: t.body,
@@ -437,7 +441,7 @@ class ChallengeRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '+$coinReward CR · $xpReward$xpUnit',
+                  '${'+{n} CR'.trf({'n': coinReward})} · ${xpText.trf({'n': xpReward})}',
                   maxLines: 1,
                   style: t.mono(11, weight: FontWeight.w600, em: 0.06, color: CsColors.gold),
                 ),

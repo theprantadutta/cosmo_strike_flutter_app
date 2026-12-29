@@ -334,7 +334,7 @@ class CsButton extends StatelessWidget {
       opacity: enabled || loading ? 1 : 0.4,
       child: CsPressable(
         onTap: enabled ? onPressed : null,
-        semanticLabel: label,
+        semanticLabel: label.tr,
         haptic: _haptic,
         child: body,
       ),
@@ -409,7 +409,7 @@ class CsBackButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     return CsPressable(
-      semanticLabel: 'Back',
+      semanticLabel: 'Back'.tr,
       onTap: onPressed ?? () => Navigator.of(context).maybePop(),
       child: SizedBox(
         width: 44,

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/game_assets.dart';
 import '../game/replay_recorder.dart';
+import '../l10n/tr.dart';
 import '../models/game_replay.dart';
 import '../services/storage_service.dart';
 import '../ui/cs.dart';
@@ -130,7 +131,7 @@ class _ReplayViewerScreenState extends State<ReplayViewerScreen> with SingleTick
     return Row(children: [
       CsIconButton(
         icon: Symbols.chevron_left_rounded,
-        tooltip: 'Back',
+        tooltip: 'Back'.tr,
         onPressed: () => Navigator.of(context).pop(),
       ),
       SizedBox(width: cs(12)),
@@ -178,7 +179,7 @@ class _ReplayViewerScreenState extends State<ReplayViewerScreen> with SingleTick
       child: Row(children: [
         CsPressable(
           onTap: _toggle,
-          semanticLabel: playing ? 'Pause' : 'Play',
+          semanticLabel: playing ? 'Pause'.tr : 'Play'.tr,
           child: Container(
             width: math.max(48, cs(52)),
             height: math.max(44, cs(44)),
@@ -197,7 +198,7 @@ class _ReplayViewerScreenState extends State<ReplayViewerScreen> with SingleTick
                   void seek(double x) => _at.value = (x / c.maxWidth).clamp(0.0, 1.0) * scene.seconds;
                   return Semantics(
                     slider: true,
-                    label: 'Position',
+                    label: 'Position'.tr,
                     value: clock(at),
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,

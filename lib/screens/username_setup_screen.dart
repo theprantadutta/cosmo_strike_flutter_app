@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -125,13 +126,13 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
           ],
           style: t.display(22, weight: FontWeight.w700, em: -0.01),
           decoration: InputDecoration(
-            labelText: 'CALL SIGN',
+            labelText: 'CALL SIGN'.tr,
             prefixIcon: Padding(
               padding: EdgeInsets.only(right: cs(10)),
               child: Icon(Symbols.badge_rounded, size: cs(20), color: CsColors.ink45),
             ),
             prefixIconConstraints: BoxConstraints(minWidth: cs(30), minHeight: 44),
-            errorText: _errorMessage,
+            errorText: _errorMessage?.tr,
             counterStyle: t.micro,
           ),
           maxLength: 20,
@@ -140,10 +141,10 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
           },
         ),
         SizedBox(height: cs(10)),
-        for (final rule in const [
-          '3 to 20 characters',
-          'Opens with a letter',
-          'A-Z, 0-9 and _ only',
+        for (final rule in [
+          '3 to 20 characters'.tr,
+          'Opens with a letter'.tr,
+          'A-Z, 0-9 and _ only'.tr,
         ])
           Padding(
             padding: EdgeInsets.only(bottom: cs(4)),
@@ -167,7 +168,7 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
         ),
         SizedBox(height: cs(12)),
         Text(
-          'Editable later in Settings'.toUpperCase(),
+          'Editable later in Settings'.tr.toUpperCase(),
           textAlign: TextAlign.center,
           style: t.micro,
         ),
@@ -190,7 +191,8 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
             SizedBox(height: cs(14)),
             Text(
               'It is how the Standings will list you. '
-              'One is assigned. Keep it or replace it.',
+                      'One is assigned. Keep it or replace it.'
+                  .tr,
               style: t.body.copyWith(fontSize: cs(14)),
             ),
           ],

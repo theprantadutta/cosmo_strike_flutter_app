@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/models/ship_coins.dart';
 import 'package:cosmo_strike_flutter_app/models/weekly_quest.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/coins/coins_cubit.dart';
@@ -57,8 +58,8 @@ class _WeeklyQuestsBodyState extends State<WeeklyQuestsBody> {
 
     // The toast brings its own coin sound + haptic.
     RewardToast.show(
-      title: 'OP COMPLETE',
-      amount: '+${quest.coinReward} CR · +${quest.battlePassXpReward} FRONTLINE XP',
+      title: 'OP COMPLETE'.tr,
+      amount: '+{n} CR · +{xp} FRONTLINE XP'.trf({'n': quest.coinReward, 'xp': quest.battlePassXpReward}),
     );
   }
 
@@ -80,7 +81,7 @@ class _WeeklyQuestsBodyState extends State<WeeklyQuestsBody> {
             ringLabel: 'This week',
             note: claimable > 0
                 ? CsMeta(
-                    '$claimable reward${claimable == 1 ? '' : 's'} ready to claim',
+                    (claimable == 1 ? '1 reward ready to claim' : '{n} rewards ready to claim').trf({'n': claimable}),
                     color: CsColors.mint,
                     icon: Symbols.redeem_rounded,
                   )
@@ -132,7 +133,7 @@ class _WeeklyQuestsBodyState extends State<WeeklyQuestsBody> {
                             canClaim: quest.canClaim,
                             coinReward: quest.coinReward,
                             xpReward: quest.battlePassXpReward,
-                            xpUnit: ' FL XP',
+                            xpText: '{n} FL XP',
                             onClaim: () => _claimReward(quest),
                           ));
                         },

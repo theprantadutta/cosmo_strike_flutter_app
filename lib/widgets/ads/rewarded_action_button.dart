@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:get_it/get_it.dart';
 import 'package:cosmo_strike_flutter_app/services/ads/ad_service.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
@@ -84,7 +85,7 @@ class _RewardedActionButtonState extends State<RewardedActionButton> {
     final remaining =
         widget.capKey != null ? ads.dailyRemaining(widget.capKey!) : null;
     final subtitle = enabled
-        ? (remaining != null ? '$remaining left today' : 'Optional. Watch to earn')
+        ? (remaining != null ? '{n} left today'.trf({'n': remaining}) : 'Optional. Watch to earn')
         : (remaining == 0
             ? 'Resets tomorrow'
             : 'No ad available');
@@ -97,7 +98,7 @@ class _RewardedActionButtonState extends State<RewardedActionButton> {
         padding: EdgeInsets.symmetric(vertical: cs(6)),
         child: CsPressable(
           onTap: enabled ? _onTap : null,
-          semanticLabel: widget.label,
+          semanticLabel: widget.label.tr,
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             padding: EdgeInsets.symmetric(horizontal: cs(18), vertical: cs(8)),
@@ -114,14 +115,14 @@ class _RewardedActionButtonState extends State<RewardedActionButton> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        widget.label,
+                        widget.label.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.display(13, weight: FontWeight.w700, em: 0.02, height: 1.2),
                       ),
                       SizedBox(height: cs(2)),
                       Text(
-                        subtitle.toUpperCase(),
+                        subtitle.tr.toUpperCase(),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.mono(9.5, color: CsColors.ink45),

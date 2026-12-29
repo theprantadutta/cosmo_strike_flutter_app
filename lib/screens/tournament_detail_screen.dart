@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:cosmo_strike_flutter_app/l10n/server_text.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/tournament/tournament_context_cubit.dart';
 import 'package:cosmo_strike_flutter_app/models/tournament.dart';
 import 'package:cosmo_strike_flutter_app/core/di/injection.dart';
@@ -169,7 +171,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
     if (coins > 0 && mounted) {
       showCsToast(
         context,
-        'Cup prize claimed. +$coins CR.',
+        'Cup prize claimed. +{n} CR.'.trf({'n': coins}),
         kind: CsToastKind.reward,
         icon: Symbols.military_tech_rounded,
       );
@@ -179,7 +181,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return CsScaffold(
-      title: _tournament == null ? 'Sector Cup' : 'Sector Cups · ${_tournament!.type.displayName}',
+      title: _tournament == null ? 'Sector Cup' : '${'Sector Cups'.tr} · ${_tournament!.type.displayName.tr}',
       trailing: [
         if (_tournament != null)
           CsIconButton(
@@ -187,7 +189,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
             size: 36,
             bordered: false,
             color: CsColors.ink60,
-            tooltip: 'Refresh',
+            tooltip: 'Refresh'.tr,
             onPressed: _refreshTournament,
           ),
       ],
@@ -240,9 +242,11 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
     final tournament = _tournament!;
     final cs = context.cs;
     final t = cs.type;
-    final words = tournament.name.trim().split(RegExp(r'\s+'));
-    final parts = words.length < 2
-        ? [tournament.name]
+    final name = serverText(tournament.name).trim();
+    final words = name.split(RegExp(r'\s+'));
+    // Arabic stays in one piece: split parts would run left to right.
+    final parts = words.length < 2 || Tr.language == 'ar'
+        ? [name]
         : [words.sublist(0, words.length - 1).join(' '), ' ', words.last];
     final rank = (_serverUserRank ?? 0) > 0 ? _serverUserRank! : tournament.userRank;
 
@@ -260,7 +264,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
       SizedBox(height: cs(10)),
       _Ticking(
         builder: (_) => Text(
-          '${_timeLabel(tournament)} · ${tournament.currentParticipants}/${tournament.maxParticipants} PLAYERS',
+          '${_timeLabel(tournament)} · ${'{n}/{max} PLAYERS'.trf({'n': tournament.currentParticipants, 'max': tournament.maxParticipants})}',
           maxLines: 2,
           style: t.mono(11, em: 0.08, color: CsColors.ink55),
         ),
@@ -270,7 +274,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         Row(children: [
           Icon(Symbols.check_circle_rounded, size: cs(15), color: CsColors.mint),
           SizedBox(width: cs(6)),
-          Text("YOU'RE PARTICIPATING", style: t.mono(10, color: CsColors.mint)),
+          Text("YOU'RE PARTICIPATING".tr, style: t.mono(10, color: CsColors.mint)),
           // Prefer the server-authoritative rank when we have it; fall back
           // to the local heuristic only as a degraded mode.
           if (rank > 0) ...[
@@ -281,7 +285,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         if (tournament.userBestScore != null && tournament.userAttempts != null) ...[
           SizedBox(height: cs(6)),
           Text(
-            'BEST ${tournament.userBestScore} · ${tournament.userAttempts} RUNS',
+            '${'BEST {n}'.trf({'n': tournament.userBestScore})} · ${'{n} RUNS'.trf({'n': tournament.userAttempts})}',
             style: t.mono(10, color: CsColors.ink45),
           ),
         ],
@@ -308,7 +312,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         SizedBox(height: cs(14)),
         _Ticking(
           builder: (_) => CsMeta(
-            'Opens in ${tournament.timeRemainingFormatted}',
+            'Opens in {time}'.trf({'time': tournament.timeRemainingFormatted}),
             icon: Symbols.schedule_rounded,
             color: CsColors.cyan,
           ),
@@ -318,9 +322,9 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
   }
 
   String _timeLabel(Tournament t) => switch (t.status) {
-        TournamentStatus.active => 'CLOSES IN ${t.timeRemainingFormatted.toUpperCase()}',
-        TournamentStatus.upcoming => 'OPENS IN ${t.timeRemainingFormatted.toUpperCase()}',
-        TournamentStatus.ended => 'ENDED ${t.formattedDateRange}',
+        TournamentStatus.active => 'CLOSES IN {time}'.trf({'time': t.timeRemainingFormatted.toUpperCase()}),
+        TournamentStatus.upcoming => 'OPENS IN {time}'.trf({'time': t.timeRemainingFormatted.toUpperCase()}),
+        TournamentStatus.ended => 'ENDED {date}'.trf({'date': t.formattedDateRange}),
       };
 
   List<Widget> _buildActionButtons() {
@@ -353,7 +357,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
             final tier = _getTournamentTier(tournament.type);
             final count = premiumCubit.state.getTournamentEntryCount(tier);
             return count > 0
-                ? CsMeta('Cup Passes: $count', icon: Symbols.confirmation_number_rounded, color: CsColors.mint)
+                ? CsMeta('Cup Passes: {n}'.trf({'n': count}), icon: Symbols.confirmation_number_rounded, color: CsColors.mint)
                 : const CsMeta('No Cup Pass. Tap Enter to get one', icon: Symbols.error_rounded, color: CsColors.pink);
           },
         ),
@@ -371,7 +375,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const CsLabel('Briefing'),
         SizedBox(height: cs(8)),
-        Text(tournament.description, style: t.body.copyWith(color: CsColors.ink70, fontSize: cs(14))),
+        Text(serverText(tournament.description), style: t.body.copyWith(color: CsColors.ink70, fontSize: cs(14))),
         SizedBox(height: cs(10)),
         CsMeta(tournament.formattedDateRange, icon: Symbols.calendar_today_rounded, size: 10),
         if (rewards.isNotEmpty) ...[
@@ -387,8 +391,8 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                   style: t.mono(13, em: 0.04, color: _rankColor(entry.key)),
                 ),
               ),
-              title: entry.value.name,
-              subtitle: entry.value.description.isEmpty ? null : entry.value.description,
+              title: serverText(entry.value.name),
+              subtitle: entry.value.description.isEmpty ? null : serverText(entry.value.description),
               trailing: entry.value.coins > 0 ? CsCoins(entry.value.coins, prefix: '+', size: 12) : null,
             ),
         ],
@@ -398,10 +402,10 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         Row(children: [
           Icon(_modeIcon(tournament.gameMode), size: cs(20), color: CsColors.ink),
           SizedBox(width: cs(10)),
-          Flexible(child: Text(tournament.gameMode.name, style: t.rowTitle)),
+          Flexible(child: Text(tournament.gameMode.name.tr, style: t.rowTitle)),
         ]),
         SizedBox(height: cs(6)),
-        Text(tournament.gameMode.description, style: t.body),
+        Text(tournament.gameMode.description.tr, style: t.body),
         SizedBox(height: cs(8)),
       ]),
     );
@@ -443,7 +447,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
           rank: index + 1,
           name: participant.displayName,
           photoUrl: participant.photoUrl,
-          subtitle: participant.attempts == 1 ? '1 RUN' : '${participant.attempts} RUNS',
+          subtitle: (participant.attempts == 1 ? '1 RUN' : '{n} RUNS').trf({'n': participant.attempts}),
           score: '${participant.highScore}',
           isYou: uid != null && participant.userId == uid,
         );
@@ -469,14 +473,14 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                 width: cs(30),
                 child: Text((i + 1).toString().padLeft(2, '0'), style: t.mono(12, color: CsColors.ink45)),
               ),
-              Expanded(child: Text(rules[i], style: t.body.copyWith(color: CsColors.ink, fontSize: cs(14)))),
+              Expanded(child: Text(rules[i].tr, style: t.body.copyWith(color: CsColors.ink, fontSize: cs(14)))),
             ]),
           ),
         SizedBox(height: cs(24)),
         const CsLabel('Scoring'),
         SizedBox(height: cs(8)),
         Text(
-          'Your best score while the Cup is open sets your standing. Fly as many runs as you like.',
+          'Your best score while the Cup is open sets your standing. Fly as many runs as you like.'.tr,
           style: t.body.copyWith(color: CsColors.ink70, fontSize: cs(14)),
         ),
         SizedBox(height: cs(8)),
@@ -492,7 +496,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
       'Fly as many runs as you like. Your best score stands',
       'Sign in to post a score',
       'Final standings lock when the Cup closes',
-      '${mode.name}: ${mode.description}',
+      '${mode.name.tr}: ${mode.description.tr}',
     ];
   }
 
@@ -613,7 +617,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
       'bronze' => 'Scout',
       'silver' => 'Strike',
       _ => 'Ace',
-    };
+    }.tr;
 
     // Free Bronze entry via rewarded ad (free users only, bronze tier only —
     // never devalue the paid Silver/Gold entries). Daily-capped (2/day) so the
@@ -631,16 +635,16 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         return CsDialog(
           icon: Symbols.confirmation_number_rounded,
           iconColor: CsColors.gold,
-          eyebrow: '$tierName Cup Pass',
+          eyebrow: '{tier} Cup Pass'.trf({'tier': tierName}),
           title: 'Cup Pass required',
-          message: 'This Cup takes a $tierName Cup Pass.',
+          message: 'This Cup takes a {tier} Cup Pass.'.trf({'tier': tierName}),
           content: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(
-              '$tierName PASSES ON HAND: $entryCount'.toUpperCase(),
+              '{tier} PASSES ON HAND: {n}'.trf({'tier': tierName, 'n': entryCount}).toUpperCase(),
               style: t.mono(11, color: entryCount > 0 ? CsColors.mint : CsColors.pink),
             ),
             SizedBox(height: cs(10)),
-            Text('All Access members enter every Cup free.', style: t.body.copyWith(color: CsColors.ink45)),
+            Text('All Access members enter every Cup free.'.tr, style: t.body.copyWith(color: CsColors.ink45)),
           ]),
           actions: [
             CsButton.text(label: 'Cancel', onPressed: () => Navigator.of(ctx).pop()),
@@ -654,8 +658,8 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
             ),
             if (showAdEntry)
               CsButton.secondary(
-                label: 'Free pass (ad) · '
-                    '${getIt<AdService>().dailyRemaining(AdService.capTournamentEntry)} left today',
+                label: 'Free pass (ad) · {n} left today'
+                    .trf({'n': getIt<AdService>().dailyRemaining(AdService.capTournamentEntry)}),
                 icon: Symbols.smart_display_rounded,
                 onPressed: () {
                   Navigator.of(ctx).pop();
@@ -665,16 +669,18 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
                       premiumCubit.addTournamentEntry('bronze');
                       RewardToast.show(
                         icon: Symbols.confirmation_number_rounded,
-                        title: 'PASS GRANTED',
-                        amount: '+1 SCOUT CUP PASS',
+                        title: 'PASS GRANTED'.tr,
+                        amount: '+1 SCOUT CUP PASS'.tr,
                       );
                     },
                   );
                 },
               ),
             CsButton.premium(
-              label: 'Buy $tierName Cup Pass · '
-                  '${PurchaseService().getStorePrice(productId) ?? _getDefaultPrice(tier)}',
+              label: 'Buy {tier} Cup Pass · {price}'.trf({
+                'tier': tierName,
+                'price': PurchaseService().getStorePrice(productId) ?? _getDefaultPrice(tier),
+              }),
               onPressed: () async {
                 Navigator.of(ctx).pop();
                 // Guests buy on a silent anonymous account (no sign-in).

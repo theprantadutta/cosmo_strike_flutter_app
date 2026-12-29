@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/coins/coins_cubit.dart';
 import 'package:cosmo_strike_flutter_app/services/daily_challenge_service.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
@@ -226,13 +227,13 @@ class _GoalBlock extends StatelessWidget {
       DirectivesGoalPhase.claimed => Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Symbols.check_circle_rounded, size: cs(14), fill: 1, color: CsColors.mint),
           SizedBox(width: cs(5)),
-          Text('Bonus collected',
+          Text('Bonus collected'.tr,
               maxLines: 1, style: t.mono(10, weight: FontWeight.w600, color: CsColors.mint, em: 0.08)),
         ]),
-      DirectivesGoalPhase.claimable => Text('Bonus ready',
+      DirectivesGoalPhase.claimable => Text('Bonus ready'.tr,
           maxLines: 1, style: t.mono(10, weight: FontWeight.w600, color: CsColors.gold, em: 0.08)),
       DirectivesGoalPhase.inProgress => Text(
-          total == 0 ? 'Awaiting orders' : '$cleared of $total cleared',
+          total == 0 ? 'Awaiting orders'.tr : '{n} of {total} cleared'.trf({'n': cleared, 'total': total}),
           maxLines: 1,
           style: t.mono(10, weight: FontWeight.w600, color: CsColors.ink60, em: 0.08),
         ),
@@ -252,9 +253,9 @@ class _GoalBlock extends StatelessWidget {
       children: [
         const CsCoinGlyph(size: 17),
         SizedBox(width: cs(6)),
-        Text('+$bonusCoins CR', maxLines: 1, style: t.number(16, color: CsColors.gold)),
+        Text('+{n} CR'.trf({'n': bonusCoins}), maxLines: 1, style: t.number(16, color: CsColors.gold)),
         SizedBox(width: cs(12)),
-        Text('+$bonusXp XP', maxLines: 1, style: t.number(16, color: CsColors.violet)),
+        Text('+{n} XP'.trf({'n': bonusXp}), maxLines: 1, style: t.number(16, color: CsColors.violet)),
       ],
     );
 
@@ -262,7 +263,7 @@ class _GoalBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text("TODAY'S GOAL", maxLines: 1, style: t.mono(9, color: CsColors.ink45, em: 0.2)),
+        Text("TODAY'S GOAL".tr, maxLines: 1, style: t.mono(9, color: CsColors.ink45, em: 0.2)),
         SizedBox(height: cs(10)),
         Row(
           children: [
@@ -285,7 +286,7 @@ class _GoalBlock extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      'Clear all ${total > 0 ? total : 3}',
+                      'Clear all {n}'.trf({'n': total > 0 ? total : 3}),
                       maxLines: 1,
                       style: t.display(26, em: -0.03, height: 1),
                     ),
@@ -334,7 +335,7 @@ class _GoalBlock extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('BALANCE', maxLines: 1, style: t.mono(9, color: CsColors.ink45, em: 0.2)),
+              Text('BALANCE'.tr, maxLines: 1, style: t.mono(9, color: CsColors.ink45, em: 0.2)),
               SizedBox(width: cs(8)),
               balance!,
             ],
@@ -418,11 +419,11 @@ class _StreakBlockState extends State<_StreakBlock> {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text('Start a streak today',
+              child: Text('Start a streak today'.tr,
                   maxLines: 1, style: t.display(17, weight: FontWeight.w700, em: -0.01, height: 1.15)),
             ),
             SizedBox(height: cs(4)),
-            Text('CLEAR 1 DIRECTIVE TO LIGHT IT',
+            Text('CLEAR 1 DIRECTIVE TO LIGHT IT'.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: t.mono(9, color: CsColors.ink45, em: 0.14)),
@@ -437,7 +438,7 @@ class _StreakBlockState extends State<_StreakBlock> {
               value: days,
               from: _rollFrom,
               style: t.number(34, em: -0.04, height: 1),
-              semanticsLabel: '$days-day streak',
+              semanticsLabel: '{n}-day streak'.trf({'n': days}),
             ),
             SizedBox(width: cs(10)),
             Expanded(
@@ -445,16 +446,16 @@ class _StreakBlockState extends State<_StreakBlock> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('DAY STREAK',
+                  Text('DAY STREAK'.tr,
                       maxLines: 1, style: t.mono(10, weight: FontWeight.w600, color: CsColors.ink, em: 0.16)),
                   SizedBox(height: cs(4)),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
                     child: widget.securedToday
-                        ? Text('SECURED TODAY',
+                        ? Text('SECURED TODAY'.tr,
                             maxLines: 1, style: t.mono(9, color: CsColors.mint, em: 0.14))
-                        : Text('CLEAR 1 TODAY TO KEEP IT',
+                        : Text('CLEAR 1 TODAY TO KEEP IT'.tr,
                             maxLines: 1, style: t.mono(9, color: CsColors.pink, em: 0.14)),
                   ),
                 ],
@@ -502,7 +503,7 @@ class _ResetBlock extends StatelessWidget {
       children: [
         const CsHairline(),
         SizedBox(height: cs(16)),
-        Text('NEW ORDERS IN', maxLines: 1, style: t.mono(9, color: CsColors.ink45, em: 0.2)),
+        Text('NEW ORDERS IN'.tr, maxLines: 1, style: t.mono(9, color: CsColors.ink45, em: 0.2)),
         SizedBox(height: cs(6)),
         DirectivesResetCountdown(
           clock: clock,
@@ -578,7 +579,7 @@ class _DirectivesResetCountdownState extends State<DirectivesResetCountdown> {
     final text = DirectivesResetCountdown.format(_now);
     return RepaintBoundary(
       child: Semantics(
-        label: 'New orders in $text',
+        label: 'New orders in {time}'.trf({'time': text}),
         excludeSemantics: true,
         child: Text(text, maxLines: 1, style: widget.style),
       ),

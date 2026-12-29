@@ -1,5 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cosmo_strike_flutter_app/theme/lcd_palette.dart';
 import 'package:cosmo_strike_flutter_app/widgets/pixel_previews.dart';
@@ -125,7 +126,7 @@ class _StoreScreenState extends State<StoreScreen>
                             const CsBackButton(),
                             SizedBox(width: cs(12)),
                             Text(
-                              'ARMORY',
+                              'ARMORY'.tr,
                               maxLines: 1,
                               style: cs.type.mono(18, color: CsColors.ink, weight: FontWeight.w700, em: .05),
                             ),
@@ -134,7 +135,7 @@ class _StoreScreenState extends State<StoreScreen>
                         trailing: [
                           if (coinsState.hasPremiumBonus)
                             CsChip(
-                              '${coinsState.earningMultiplier}x bonus',
+                              '{n}x bonus'.trf({'n': coinsState.earningMultiplier}),
                               kind: CsChipKind.gold,
                             ),
                           CsCoins(coinsState.balance.total, size: 12),
@@ -224,7 +225,7 @@ class _StoreScreenState extends State<StoreScreen>
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          title,
+          title.tr,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: t.display(34, em: -0.03, height: 1),
@@ -232,7 +233,7 @@ class _StoreScreenState extends State<StoreScreen>
         if (subtitle != null) ...[
           SizedBox(height: cs(8)),
           Text(
-            subtitle,
+            subtitle.tr,
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
             style: t.mono(11, em: 0.04, color: CsColors.ink55, height: 1.45),
@@ -256,7 +257,7 @@ class _StoreScreenState extends State<StoreScreen>
           CsLabel(label),
           if (note != null) ...[
             SizedBox(height: cs(4)),
-            Text(note, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
+            Text(note.tr, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
           ],
         ],
       ),
@@ -334,8 +335,8 @@ class _StoreScreenState extends State<StoreScreen>
         ),
         title: isPro ? 'Unlocked by All Access' : 'Included with All Access',
         subtitle: isPro
-            ? 'All $itemsNoun are unlocked for your hangar.'
-            : 'All Access unlocks all $itemsNoun. No separate purchase.',
+            ? 'All {items} are unlocked for your hangar.'.trf({'items': itemsNoun.tr})
+            : 'All Access unlocks all {items}. No separate purchase.'.trf({'items': itemsNoun.tr}),
         trailing: isPro
             ? null
             : Icon(Symbols.chevron_right_rounded, size: cs(22), color: CsColors.ink45),
@@ -415,7 +416,7 @@ class _StoreScreenState extends State<StoreScreen>
           // Just the lock: the row above the grid says what opens it, and a
           // word here covers the ship.
           ? Semantics(
-              label: 'Included with All Access',
+              label: 'Included with All Access'.tr,
               child: Container(
                 padding: EdgeInsets.all(cs(4)),
                 decoration: BoxDecoration(
@@ -480,7 +481,7 @@ class _StoreScreenState extends State<StoreScreen>
           ),
           SizedBox(height: cs(8)),
           Text(
-            strikeCommandTagline,
+            strikeCommandTagline.tr,
             style: t.mono(11, em: 0.06, color: CsColors.ink55, height: 1.4),
           ),
           SizedBox(height: cs(18)),
@@ -496,7 +497,8 @@ class _StoreScreenState extends State<StoreScreen>
               busyLabel: 'Verifying…',
               onSubscribe: pending != null
                   ? null
-                  : (plan) => _purchaseSubscription(plan.productId, '${plan.label} plan'),
+                  : (plan) => _purchaseSubscription(plan.productId,
+                      plan == StrikeCommandPlan.annual ? 'Annual plan' : 'Monthly plan'),
               onRestore: _restorePurchases,
               restoring: _restoring,
             ),
@@ -558,14 +560,14 @@ class _StoreScreenState extends State<StoreScreen>
   String _formatPromoCountdown(DateTime expiry) {
     final remaining = expiry.difference(DateTime.now());
     if (remaining.isNegative || remaining.inMinutes <= 0) {
-      return 'Ending soon';
+      return 'Ending soon'.tr;
     }
     final days = remaining.inDays;
     final hours = remaining.inHours.remainder(24);
     final minutes = remaining.inMinutes.remainder(60);
-    if (days > 0) return 'Ends in ${days}d ${hours}h';
-    if (hours > 0) return 'Ends in ${hours}h ${minutes}m';
-    return 'Ends in ${minutes}m';
+    if (days > 0) return 'Ends in {d}d {h}h'.trf({'d': days, 'h': hours});
+    if (hours > 0) return 'Ends in {h}h {m}m'.trf({'h': hours, 'm': minutes});
+    return 'Ends in {m}m'.trf({'m': minutes});
   }
 
   /// Every paid path on this screen funnels through this check. Guests
@@ -618,7 +620,7 @@ class _StoreScreenState extends State<StoreScreen>
     try {
       await PurchaseService().purchaseProduct(productId);
       if (mounted) {
-        showCsToast(context, 'Initiating $displayName purchase...');
+        showCsToast(context, 'Initiating {name} purchase...'.trf({'name': displayName.tr}));
       }
     } catch (e) {
       // Failure path — drop the pending state immediately so the user can
@@ -670,15 +672,15 @@ class _StoreScreenState extends State<StoreScreen>
     final confirmed = await showCsConfirm(
       context,
       eyebrow: 'Credits',
-      title: 'Buy ${option.name}',
-      message: 'Purchase ${option.displayCoins} for $price?',
-      confirmLabel: 'Buy · $price',
+      title: 'Buy {name}'.trf({'name': option.name.tr}),
+      message: 'Purchase {coins} for {price}?'.trf({'coins': _packCredits(option), 'price': price}),
+      confirmLabel: 'Buy · {price}'.trf({'price': price}),
     );
     if (!confirmed || !mounted) return;
     try {
       await PurchaseService().purchaseProduct(ProductIds.withPrefix(option.id));
       if (mounted) {
-        showCsToast(context, 'Initiating purchase for ${option.name}...');
+        showCsToast(context, 'Initiating purchase for {name}...'.trf({'name': option.name.tr}));
       }
     } catch (e) {
       if (mounted) {
@@ -690,6 +692,11 @@ class _StoreScreenState extends State<StoreScreen>
       }
     }
   }
+
+  /// "500 + 50 bonus" / "100 credits".
+  String _packCredits(CoinPurchaseOption option) => option.bonusCoins > 0
+      ? '{n} + {bonus} bonus'.trf({'n': option.coins, 'bonus': option.bonusCoins})
+      : '{n} credits'.trf({'n': option.coins});
 
   Widget _buildCoinPackTile(CoinPurchaseOption option) {
     final cs = context.cs;
@@ -725,7 +732,7 @@ class _StoreScreenState extends State<StoreScreen>
           const CsCoinGlyph(size: 28),
           SizedBox(height: cs(8)),
           Text(
-            option.name,
+            option.name.tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: t.display(14, weight: FontWeight.w700, em: 0, height: 1.2),
@@ -741,7 +748,7 @@ class _StoreScreenState extends State<StoreScreen>
             ),
           ),
           Text(
-            option.displayCoins,
+            _packCredits(option),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: t.mono(10, em: 0.04, color: CsColors.ink45),
@@ -761,7 +768,7 @@ class _StoreScreenState extends State<StoreScreen>
       leading: CsIconDisc(icon, size: 34, color: CsColors.ink70),
       title: title,
       trailing: Text(
-        reward,
+        reward.tr,
         maxLines: 1,
         style: cs.type.mono(11, color: CsColors.gold, em: 0.06),
       ),
@@ -882,7 +889,7 @@ class _StoreScreenState extends State<StoreScreen>
       action = const CsChip('Owned', kind: CsChipKind.mint, size: 10);
     } else {
       action = CsButton.premium(
-        label: 'Buy · $price',
+        label: 'Buy · {price}'.trf({'price': price}),
         size: CsButtonSize.small,
         onPressed: buy,
       );
@@ -900,7 +907,7 @@ class _StoreScreenState extends State<StoreScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Backlight Collection', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
+                Text('Backlight Collection'.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
                 SizedBox(height: cs(3)),
                 Text(
                   _sectorAtlasSubtitle().toUpperCase(),
@@ -926,15 +933,15 @@ class _StoreScreenState extends State<StoreScreen>
       context,
       eyebrow: 'Fleet Kit',
       title: kit.name,
-      message: 'Unlock ${_kitContents(kit)} for $price?',
-      confirmLabel: 'Buy · $price',
+      message: 'Unlock {name} for {price}?'.trf({'name': _kitContents(kit), 'price': price}),
+      confirmLabel: 'Buy · {price}'.trf({'price': price}),
     );
     if (!confirmed || !mounted) return;
     try {
       await PurchaseService().purchaseProduct(productId);
       if (!mounted) return;
       _markPending(productId);
-      showCsToast(context, 'Verifying ${kit.name}…');
+      showCsToast(context, 'Verifying {name}…'.trf({'name': kit.name.tr}));
     } catch (e) {
       if (mounted) {
         showCsToast(context, 'Fleet Kit unavailable. Try again later.', kind: CsToastKind.error);
@@ -943,9 +950,10 @@ class _StoreScreenState extends State<StoreScreen>
   }
 
   String _kitContents(FleetKit kit) {
-    String plural(int n, String one, String many) => '$n ${n == 1 ? one : many}';
-    return '${plural(kit.liveries.length, 'livery', 'liveries')} + '
-        '${plural(kit.exhausts.length, 'exhaust', 'exhausts')}';
+    final liveries = kit.liveries.length;
+    final exhausts = kit.exhausts.length;
+    return '${(liveries == 1 ? '1 livery' : '{n} liveries').trf({'n': liveries})} + '
+        '${(exhausts == 1 ? '1 exhaust' : '{n} exhausts').trf({'n': exhausts})}';
   }
 
   Widget _buildFleetKitTile(FleetKit kit, PremiumState premiumState) {
@@ -962,7 +970,7 @@ class _StoreScreenState extends State<StoreScreen>
     } else if (owned) {
       action = const CsChip('Owned', kind: CsChipKind.mint, size: 10);
     } else {
-      action = CsButton.premium(label: 'Buy · $price', size: CsButtonSize.small, onPressed: buy);
+      action = CsButton.premium(label: 'Buy · {price}'.trf({'price': price}), size: CsButtonSize.small, onPressed: buy);
     }
     return CsTile(
       state: owned ? CsTileState.done : CsTileState.future,
@@ -977,10 +985,10 @@ class _StoreScreenState extends State<StoreScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(kit.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
+                Text(kit.name.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
                 SizedBox(height: cs(3)),
                 Text(
-                  '${_kitContents(kit)} · ${kit.description}',
+                  '${_kitContents(kit)} · ${kit.description.tr}',
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: t.body.copyWith(height: 1.3),
@@ -1006,7 +1014,7 @@ class _StoreScreenState extends State<StoreScreen>
     final isPending =
         productId != null && _pendingProductIds.contains(productId);
     final price = productId == null
-        ? 'FREE'
+        ? 'FREE'.tr
         : PurchaseService().getStorePriceOrDefault(productId, 1.99);
     return _cosmeticTile(
       preview: PixelFlight(palette: LcdPalette.byId(target.wireId), scene: true),
@@ -1022,7 +1030,7 @@ class _StoreScreenState extends State<StoreScreen>
       equipLabel: 'Use',
       onEquip: () {
         context.read<ThemeCubit>().setTheme(target);
-        showCsToast(context, 'Backlight: ${target.displayName}.',
+        showCsToast(context, 'Backlight: {name}.'.trf({'name': target.displayName.tr}),
             kind: CsToastKind.success, duration: const Duration(seconds: 1));
       },
       onBuy: () {
@@ -1050,8 +1058,10 @@ class _StoreScreenState extends State<StoreScreen>
             full: singles.fold<double>(0, (a, b) => a + b!),
             actual: bundle,
           );
-    final base = 'All ${_premiumSectorIds.length} backlights, one price';
-    return pct == null ? base : '$base · save $pct%';
+    final n = _premiumSectorIds.length;
+    return pct == null
+        ? 'All {n} backlights, one price'.trf({'n': n})
+        : 'All {n} backlights, one price · save {pct}%'.trf({'n': n, 'pct': pct});
   }
 
   String? _productIdForSector(GameTheme target) {
@@ -1071,9 +1081,10 @@ class _StoreScreenState extends State<StoreScreen>
       context,
       eyebrow: 'Backlight',
       title: displayName,
-      message: 'Unlock $displayName for $price? It recolours the whole game, '
-          'menus and flight.',
-      confirmLabel: 'Buy · $price',
+      message: 'Unlock {name} for {price}? It recolours the whole game, '
+              'menus and flight.'
+          .trf({'name': displayName.tr, 'price': price}),
+      confirmLabel: 'Buy · {price}'.trf({'price': price}),
     );
 
     if (!confirmed || !mounted) return;
@@ -1082,7 +1093,7 @@ class _StoreScreenState extends State<StoreScreen>
       await PurchaseService().purchaseProduct(productId);
       if (!mounted) return;
       _markPending(productId);
-      showCsToast(context, 'Verifying $displayName…');
+      showCsToast(context, 'Verifying {name}…'.trf({'name': displayName.tr}));
     } catch (e) {
       if (mounted) {
         showCsToast(
@@ -1152,12 +1163,12 @@ class _StoreScreenState extends State<StoreScreen>
             showCommandBadge: !isUnlocked && livery.isPremium,
             priceLabel: livery.isPremium
                 ? PurchaseService().getStorePriceOrDefault(productId, livery.price)
-                : 'FREE',
+                : 'FREE'.tr,
             equipLabel: 'Apply',
             equippedLabel: 'Applied',
             onEquip: () {
               context.read<PremiumCubit>().selectSkin(livery.id);
-              showCsToast(context, 'Livery applied: ${livery.displayName}.',
+              showCsToast(context, 'Livery applied: {name}.'.trf({'name': livery.displayName.tr}),
                   kind: CsToastKind.success, duration: const Duration(seconds: 1));
             },
             onBuy: () => _purchaseCosmetic(
@@ -1203,12 +1214,12 @@ class _StoreScreenState extends State<StoreScreen>
             showCommandBadge: !isUnlocked && exhaust.isPremium,
             priceLabel: exhaust.isPremium
                 ? PurchaseService().getStorePriceOrDefault(productId, exhaust.price)
-                : 'FREE',
+                : 'FREE'.tr,
             equipLabel: 'Fit',
             equippedLabel: 'Fitted',
             onEquip: () {
               context.read<PremiumCubit>().selectTrail(exhaust.id);
-              showCsToast(context, 'Exhaust fitted: ${exhaust.displayName}.',
+              showCsToast(context, 'Exhaust fitted: {name}.'.trf({'name': exhaust.displayName.tr}),
                   kind: CsToastKind.success, duration: const Duration(seconds: 1));
             },
             onBuy: () => _purchaseCosmetic(
@@ -1235,8 +1246,8 @@ class _StoreScreenState extends State<StoreScreen>
       context,
       eyebrow: 'Armory',
       title: displayName,
-      message: 'Unlock $displayName for $price?',
-      confirmLabel: 'Buy · $price',
+      message: 'Unlock {name} for {price}?'.trf({'name': displayName.tr, 'price': price}),
+      confirmLabel: 'Buy · {price}'.trf({'price': price}),
     );
 
     if (!confirmed || !mounted) return;
@@ -1245,7 +1256,7 @@ class _StoreScreenState extends State<StoreScreen>
       await PurchaseService().purchaseProduct(productId);
       if (!mounted) return;
       _markPending(productId);
-      showCsToast(context, 'Verifying $displayName…');
+      showCsToast(context, 'Verifying {name}…'.trf({'name': displayName.tr}));
     } catch (e) {
       if (mounted) {
         showCsToast(
@@ -1271,7 +1282,7 @@ class _StoreScreenState extends State<StoreScreen>
     final ads = getIt.isRegistered<AdService>() ? getIt<AdService>() : null;
     if (ads == null || !ads.adsEnabled) return const SizedBox.shrink();
     final ready = ads.isRewardedReady;
-    final name = PremiumPowerUpType.speedBoost.displayName;
+    final name = PremiumPowerUpType.speedBoost.displayName.tr;
     void watch() {
       final powerUps = context.read<PowerUpCubit>();
       // Capped like the identical home placement (3/day).
@@ -1281,7 +1292,7 @@ class _StoreScreenState extends State<StoreScreen>
           powerUps.grantFreePowerUp();
           RewardToast.show(
             icon: Symbols.bolt_rounded,
-            amount: '+1 ${name.toUpperCase()}',
+            amount: '+1 {name}'.trf({'name': name.toUpperCase()}),
           );
         },
       );
@@ -1290,8 +1301,8 @@ class _StoreScreenState extends State<StoreScreen>
     return CsListRow(
       onTap: ready ? watch : null,
       leading: CsIconDisc(Symbols.play_circle_rounded, size: 34, color: CsColors.gold),
-      title: 'Watch an ad: free $name',
-      subtitle: ready ? 'Adds 1 $name to your loadout' : 'No ad available right now',
+      title: 'Watch an ad: free {name}'.trf({'name': name}),
+      subtitle: ready ? 'Adds 1 {name} to your loadout'.trf({'name': name}) : 'No ad available right now',
       trailing: CsButton.premium(
         label: 'Watch',
         size: CsButtonSize.small,
@@ -1395,9 +1406,9 @@ class _StoreScreenState extends State<StoreScreen>
     final confirmed = await showCsConfirm(
       context,
       eyebrow: 'Cup Passes',
-      title: 'Buy ${offer.name}',
-      message: 'Get ${offer.grants} for $price?',
-      confirmLabel: 'Buy · $price',
+      title: 'Buy {name}'.trf({'name': offer.name.tr}),
+      message: 'Get {items} for {price}?'.trf({'items': offer.grants.tr, 'price': price}),
+      confirmLabel: 'Buy · {price}'.trf({'price': price}),
     );
     if (!confirmed || !mounted) return;
     try {
@@ -1418,7 +1429,7 @@ class _StoreScreenState extends State<StoreScreen>
     final owned = offer.tiers
         .map((tier) => (tier, premium.getTournamentEntryCount(tier)))
         .where((e) => e.$2 > 0)
-        .map((e) => '${e.$2} ${_tierNames[e.$1]}')
+        .map((e) => '${e.$2} ${_tierNames[e.$1]?.tr}')
         .join(' · ');
     void onTap() => _purchaseCupPass(offer);
     return CsTile(
@@ -1431,16 +1442,16 @@ class _StoreScreenState extends State<StoreScreen>
           const CsEmblem(CsEmblemKind.trophy, size: 44),
           const Spacer(),
           Text(
-            offer.name,
+            offer.name.tr,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: t.display(14, weight: FontWeight.w700, em: 0, height: 1.2),
           ),
           SizedBox(height: cs(2)),
-          Text(offer.grants.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(10, em: 0.04, color: CsColors.ink45)),
+          Text(offer.grants.tr.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(10, em: 0.04, color: CsColors.ink45)),
           SizedBox(height: cs(2)),
           Text(
-            owned.isEmpty ? 'NONE HELD' : 'HELD: ${owned.toUpperCase()}',
+            owned.isEmpty ? 'NONE HELD'.tr : 'HELD: {items}'.trf({'items': owned.toUpperCase()}),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: t.mono(9, em: 0.06, color: owned.isEmpty ? CsColors.ink30 : CsColors.mint),
@@ -1500,8 +1511,8 @@ class _StoreScreenState extends State<StoreScreen>
       context,
       eyebrow: 'Tactical Gear',
       title: item.displayName,
-      message: 'Buy 1 ${item.displayName} for ${item.creditCost} CR?',
-      confirmLabel: 'Buy · ${item.creditCost} CR',
+      message: 'Buy 1 {name} for {n} CR?'.trf({'name': item.displayName.tr, 'n': item.creditCost}),
+      confirmLabel: 'Buy · {n} CR'.trf({'n': item.creditCost}),
     );
     if (!confirmed || !mounted) return;
 
@@ -1518,7 +1529,7 @@ class _StoreScreenState extends State<StoreScreen>
     if (!mounted) return;
     showCsToast(
       context,
-      '${item.displayName} added to your loadout.',
+      '{name} added to your loadout.'.trf({'name': item.displayName.tr}),
       kind: CsToastKind.success,
       duration: const Duration(seconds: 2),
     );
@@ -1548,10 +1559,10 @@ class _StoreScreenState extends State<StoreScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(bundle.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
+                    Text(bundle.name.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
                     SizedBox(height: cs(2)),
                     Text(
-                      bundle.description,
+                      bundle.description.tr,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: t.display(11, weight: FontWeight.w400, em: 0, height: 1.25, color: CsColors.ink55),
@@ -1575,7 +1586,7 @@ class _StoreScreenState extends State<StoreScreen>
                     runSpacing: cs(6),
                     children: [
                       for (final entry in bundle.powerUps.entries)
-                        CsChip('${entry.key.displayName} ×${entry.value}'),
+                        CsChip('${entry.key.displayName.tr} ×${entry.value}'),
                     ],
                   ),
                 ),
@@ -1632,7 +1643,7 @@ class _StoreScreenState extends State<StoreScreen>
       showCsToast(context, 'Requisition failed. Try again.', kind: CsToastKind.error);
       return;
     }
-    showCsToast(context, '${bundle.name} stowed in your loadout.', kind: CsToastKind.success);
+    showCsToast(context, '{name} stowed in your loadout.'.trf({'name': bundle.name.tr}), kind: CsToastKind.success);
   }
 }
 
@@ -1695,14 +1706,14 @@ class _ItemTile extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  name,
+                  name.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.display(14, weight: FontWeight.w700, em: 0, height: 1.2),
                 ),
                 SizedBox(height: cs(2)),
                 Text(
-                  description,
+                  description.tr,
                   maxLines: cs.isTablet ? 3 : (cs.isCompact ? 1 : 2),
                   overflow: TextOverflow.ellipsis,
                   style: t.display(11, weight: FontWeight.w400, em: 0, height: 1.25, color: CsColors.ink55),
@@ -1751,7 +1762,7 @@ class _RewardedCoinsRowState extends State<_RewardedCoinsRow> {
           itemName: 'Watched ad',
           metadata: const {'placement': 'store_free_coins'},
         );
-        RewardToast.show(amount: '+$amount CR');
+        RewardToast.show(amount: '+{n} CR'.trf({'n': amount}));
       },
     );
     if (mounted) setState(() {}); // refresh "N left today"
@@ -1766,9 +1777,9 @@ class _RewardedCoinsRowState extends State<_RewardedCoinsRow> {
     return CsListRow(
       onTap: enabled ? _watch : null,
       leading: const CsIconDisc(Symbols.play_circle_rounded, size: 34, color: CsColors.gold),
-      title: 'Watch an ad: +${AdService.freeCoinsPerAd} CR',
+      title: 'Watch an ad: +{n} CR'.trf({'n': AdService.freeCoinsPerAd}),
       subtitle: enabled
-          ? '$remaining left today'
+          ? '{n} left today'.trf({'n': remaining})
           : (remaining == 0 ? 'Come back tomorrow for more' : 'No ad available right now'),
       trailing: CsButton.premium(
         label: 'Watch',

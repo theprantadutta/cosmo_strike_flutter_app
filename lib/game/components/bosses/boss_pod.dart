@@ -6,6 +6,7 @@ import 'package:flame/flame.dart';
 import 'package:flutter/painting.dart';
 
 import '../../cosmo_palette.dart';
+import '../../../l10n/tr.dart';
 import '../../cosmo_strike_game.dart';
 import '../../lcd/lcd_screen.dart';
 import '../../game_assets.dart';
@@ -85,7 +86,7 @@ class BossPod extends PositionComponent
     if (_hp <= 0) {
       GameAudio.enemyDown();
       game.addKillScore(150);
-      game.pools.scorePopup(position + Vector2(0, -20), 'POD DOWN');
+      game.pools.scorePopup(position + Vector2(0, -20), 'POD DOWN'.tr);
       game.add(explosionSmall(position, scale: 1.2));
       removeFromParent();
     } else {

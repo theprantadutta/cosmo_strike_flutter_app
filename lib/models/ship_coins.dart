@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 
 enum CoinEarningSource {
   gameCompleted,
@@ -407,7 +408,7 @@ class CoinPurchaseOption {
   double get coinsPerDollar => totalCoins / price;
 
   String get displayCoins =>
-      bonusCoins > 0 ? '$coins + $bonusCoins bonus' : '$coins credits';
+      (bonusCoins > 0 ? '{n} + {bonus} bonus' : '{n} credits').trf({'n': coins, 'bonus': bonusCoins});
 
   Map<String, dynamic> toJson() {
     return {

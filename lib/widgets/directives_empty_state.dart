@@ -32,7 +32,6 @@ class DirectivesEmptyState extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final online = ref.watch(isOnlineProvider).value ?? true;
     final daily = kind == DirectivesKind.daily;
-    final noun = daily ? 'directives' : 'Weekly Ops';
 
     if (DailyChallengeService.isAccountlessPilot() && !daily) {
       return CsEmptyState(
@@ -75,7 +74,7 @@ class DirectivesEmptyState extends ConsumerWidget {
     return CsEmptyState(
       compact: compact,
       icon: daily ? Symbols.calendar_today_rounded : Symbols.event_repeat_rounded,
-      title: 'No $noun yet',
+      title: daily ? 'No directives yet' : 'No Weekly Ops yet',
       message: daily
           ? "Today's orders haven't posted. Check back shortly."
           : "This week's ops haven't posted. Check back shortly.",

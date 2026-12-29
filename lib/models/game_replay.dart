@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 
 /// One recorded run: the last stretch of a flight, small enough to keep a
 /// couple of dozen on the device.
@@ -48,7 +49,7 @@ class GameReplay {
   /// Base64 of little-endian 16-bit numbers.
   final String tape;
 
-  String get formattedDuration => '${gameTimeSeconds ~/ 60}m ${gameTimeSeconds % 60}s';
+  String get formattedDuration => '{n}m {n2}s'.trf({'n': gameTimeSeconds ~/ 60, 'n2': gameTimeSeconds % 60});
 
   String get gameOutcome => shipLost ? 'Ship lost' : 'Mission complete';
 

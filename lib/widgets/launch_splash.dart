@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
+import '../l10n/tr.dart';
 
 import '../ui/cs.dart';
 
@@ -236,7 +237,7 @@ class _LaunchSplashState extends State<LaunchSplash> with SingleTickerProviderSt
                               Row(children: [
                                 Expanded(
                                   child: Text(
-                                    bar.message.toUpperCase(),
+                                    bar.message.tr.toUpperCase(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: cs.type.mono(14, em: .06, color: CsColors.ink),
@@ -268,11 +269,11 @@ class _LaunchSplashState extends State<LaunchSplash> with SingleTickerProviderSt
                                 Container(
                                   color: CsColors.ink,
                                   padding: EdgeInsets.symmetric(horizontal: cs(6), vertical: cs(3)),
-                                  child: Text('TIP',
+                                  child: Text('TIP'.tr,
                                       style: cs.type.mono(12, em: .1, color: CsColors.onLight)),
                                 ),
                                 SizedBox(width: cs(9)),
-                                Text(_tip, maxLines: 1, style: cs.type.body.copyWith(color: CsColors.ink, fontSize: cs(15.5))),
+                                Text(_tip.tr, maxLines: 1, style: cs.type.body.copyWith(color: CsColors.ink, fontSize: cs(15.5))),
                               ]),
                             ),
                           ),
@@ -290,7 +291,7 @@ class _LaunchSplashState extends State<LaunchSplash> with SingleTickerProviderSt
                   );
                 }
                 return Semantics(
-                  label: 'Space Shooter Classic is loading',
+                  label: 'Space Shooter Classic is loading'.tr,
                   excludeSemantics: true,
                   child: IgnorePointer(
                     // Home is live underneath once it starts to clear.

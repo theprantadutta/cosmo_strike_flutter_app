@@ -10,6 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 import '../core/di/injection.dart';
+import '../l10n/server_text.dart';
+import '../l10n/tr.dart';
 import '../presentation/bloc/premium/premium_cubit.dart';
 import '../utils/logger.dart';
 import 'analytics/push_open_tracker.dart';
@@ -144,10 +146,10 @@ class NotificationService {
     // plugin's own request is the documented Android path and is
     // idempotent (returns immediately if already granted/denied).
     if (defaultTargetPlatform == TargetPlatform.android) {
-      const channel = AndroidNotificationChannel(
+      final channel = AndroidNotificationChannel(
         _channelId,
-        _channelName,
-        description: _channelDescription,
+        _channelName.tr,
+        description: _channelDescription.tr,
         importance: Importance.high,
         playSound: true,
         enableVibration: true,
@@ -323,8 +325,8 @@ class NotificationService {
 
     // Show local notification for foreground messages
     await _showLocalNotification(
-      title: message.notification?.title ?? 'Space Shooter Classic',
-      body: message.notification?.body ?? 'New transmission received.',
+      title: serverText(message.notification?.title ?? 'Space Shooter Classic'),
+      body: serverText(message.notification?.body ?? 'New transmission received.'),
       payload: jsonEncode(message.data),
     );
   }
@@ -399,10 +401,10 @@ class NotificationService {
       return;
     }
 
-    const androidDetails = AndroidNotificationDetails(
+    final androidDetails = AndroidNotificationDetails(
       _channelId,
-      _channelName,
-      channelDescription: _channelDescription,
+      _channelName.tr,
+      channelDescription: _channelDescription.tr,
       importance: Importance.high,
       priority: Priority.high,
       ticker: 'Space Shooter Classic',
@@ -419,7 +421,7 @@ class NotificationService {
       presentSound: true,
     );
 
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: androidDetails,
       iOS: iosDetails,
     );
@@ -610,8 +612,8 @@ class NotificationService {
   // Game-specific notification methods
   Future<void> showAchievementNotification(String achievementName) async {
     await _showLocalNotification(
-      title: 'Commendation earned',
-      body: achievementName,
+      title: 'Commendation earned'.tr,
+      body: achievementName.tr,
       type: NotificationType.achievement,
       payload: jsonEncode({
         'route': 'achievements',
@@ -651,8 +653,8 @@ class NotificationService {
 
   Future<void> showDailyReminderNotification() async {
     await _showLocalNotification(
-      title: 'New orders, pilot',
-      body: 'Daily Directives are live. Fly a sortie and climb the Standings.',
+      title: 'New orders, pilot'.tr,
+      body: 'Daily Directives are live. Fly a sortie and climb the Standings.'.tr,
       type: NotificationType.dailyReminder,
       payload: jsonEncode({'route': 'home'}),
     );
@@ -831,11 +833,11 @@ class NotificationService {
       tz.local,
     );
 
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
-        _channelName,
-        channelDescription: _channelDescription,
+        _channelName.tr,
+        channelDescription: _channelDescription.tr,
         importance: Importance.high,
         priority: Priority.high,
         icon: '@drawable/ic_stat_notify',
@@ -846,7 +848,7 @@ class NotificationService {
 
     await _localNotifications.zonedSchedule(
       id: _comebackReminderId,
-      title: ComebackReminder.title,
+      title: ComebackReminder.title.tr,
       body: ComebackReminder.body(bestScore),
       scheduledDate: fireAt,
       notificationDetails: details,

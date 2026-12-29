@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:cosmo_strike_flutter_app/data/database/app_database.dart';
 import 'package:cosmo_strike_flutter_app/services/control_settings_service.dart';
 import 'package:cosmo_strike_flutter_app/game/game_assets.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/game/game_settings_cubit.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/tournament/tournament_context_cubit.dart';
 import 'package:cosmo_strike_flutter_app/router/routes.dart';
@@ -15,6 +16,7 @@ import 'package:cosmo_strike_flutter_app/services/audio_service.dart';
 import 'package:cosmo_strike_flutter_app/services/first_run_service.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/campaign_catalog.dart';
+import 'package:cosmo_strike_flutter_app/utils/title_case.dart';
 import 'package:cosmo_strike_flutter_app/widgets/mission_briefing.dart';
 
 /// Pre-game loading screen shown between level select / Home LAUNCH and the
@@ -68,10 +70,10 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
   /// over [_minDuration] and completes when the assets are ready; the label
   /// is picked by finding the largest stage we've crossed.
   static const List<_Stage> _stages = [
-    _Stage(0.00, 'Initializing flight systems...'),
-    _Stage(0.30, 'Arming weapons...'),
-    _Stage(0.60, 'Scanning for hostiles...'),
-    _Stage(_holdProgress, 'Clear for launch...'),
+    _Stage(0.00, 'Initializing flight systems'),
+    _Stage(0.30, 'Arming weapons'),
+    _Stage(0.60, 'Scanning for hostiles'),
+    _Stage(_holdProgress, 'Clear for launch'),
     _Stage(1.00, 'Go!'),
   ];
 
@@ -244,8 +246,10 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
         child: CsScaffold(
           title: isDaily ? 'Daily run' : 'Mission briefing',
           trailing: [
-            CsLabel('Level ${widget.startLevel.toString().padLeft(2, '0')} / '
-                '${CampaignCatalog.biomeNameFor(widget.startLevel)}'),
+            CsLabel('Level {level} / {sector}'.trf({
+              'level': widget.startLevel.toString().padLeft(2, '0'),
+              'sector': titleCaseName(CampaignCatalog.biomeNameFor(widget.startLevel)).tr,
+            })),
           ],
           body: MissionBriefing(
             level: widget.startLevel,
@@ -267,6 +271,8 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
   Widget _buildStatus() {
     final cs = context.cs;
     final t = cs.type;
+    // Looked up once: the bar below rebuilds every frame.
+    final labels = {for (final s in _stages) s.label: s.label.tr};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -276,6 +282,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
           child: CsFlight(dot: cs(1.6)),
           builder: (context, ship) {
             final p = _displayProgress;
+            final status = labels[_statusFor(p)]!;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
@@ -287,7 +294,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
                 Row(children: [
                   Expanded(
                     child: Text(
-                      _statusFor(p).replaceAll('...', '').toUpperCase(),
+                      status.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: t.mono(11, em: 0.16, color: CsColors.ink),
@@ -314,7 +321,7 @@ class _PreGameLoadingScreenState extends State<PreGameLoadingScreen>
             layoutBuilder: (current, _) =>
                 Align(alignment: Alignment.centerLeft, child: current),
             child: Text(
-              _tips[_tipIndex],
+              _tips[_tipIndex].tr,
               key: ValueKey<int>(_tipIndex),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

@@ -48,6 +48,9 @@ class Tr {
   /// a taller line than the Latin type scale gives.
   static bool get joinedScript => _language == 'hi' || _language == 'ar';
 
+  static final _joinedLetters = RegExp('[\u0600-\u06FF\u0900-\u097F]');
+  static bool hasJoinedLetters(String text) => joinedScript && _joinedLetters.hasMatch(text);
+
   static Locale get locale => Locale(_language);
   static List<Locale> get locales => [for (final code in languages.keys) Locale(code)];
 

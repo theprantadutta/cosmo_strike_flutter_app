@@ -346,7 +346,7 @@ class CsToggleChip extends StatelessWidget {
     final curve = reduce ? Curves.linear : CsMotion.standard;
     return CsPressable(
       onTap: onChanged == null ? null : () => onChanged!(!value),
-      semanticLabel: '$label ${value ? 'on' : 'off'}',
+      semanticLabel: '${label.tr} ${(value ? 'on' : 'off').tr}',
       haptic: CsHaptic.selection,
       child: AnimatedContainer(
         duration: duration,
@@ -601,7 +601,7 @@ class _CsSegmentedState<T> extends State<CsSegmented<T>> with SingleTickerProvid
         key: _segmentKeys[i++],
         child: CsPressable(
           onTap: () => widget.onChanged(e.key),
-          semanticLabel: e.value,
+          semanticLabel: e.value.tr,
           haptic: on ? CsHaptic.none : CsHaptic.selection,
           child: Container(
             constraints: BoxConstraints(minHeight: cs(34).clamp(36.0, 48.0)),
@@ -702,7 +702,7 @@ class CsNavKey extends StatelessWidget {
     return CsPressable(
       onTap: onTap,
       scale: 0.98,
-      semanticLabel: label,
+      semanticLabel: label.tr,
       child: Container(
         constraints: const BoxConstraints(minHeight: 44),
         padding: EdgeInsets.symmetric(horizontal: cs(14), vertical: cs(8)),

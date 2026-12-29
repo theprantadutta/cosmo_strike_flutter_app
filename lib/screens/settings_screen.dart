@@ -259,7 +259,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             children: [
                               CsFadeUp(
                                 child: Text(
-                                  section.$2,
+                                  section.$2.tr,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: cs.type.display(30, em: -0.03, height: 1.05),
@@ -354,7 +354,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 _buildActionRow(
                   icon: Symbols.gamepad_rounded,
-                  title: 'Controls · ${controls.scheme.label}',
+                  title: 'Controls · {name}'.trf({'name': controls.scheme.label.tr}),
                   subtitle: 'Drag, D-pad, joystick or keypad. Side, size and more',
                   first: true,
                   onTap: () => FlightControlsScreen.open(context),
@@ -688,7 +688,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       subtitle: subtitle,
       first: first,
       onTap: () => onChanged(!value),
-      trailing: CsSwitch(value: value, onChanged: onChanged, semanticLabel: title),
+      trailing: CsSwitch(value: value, onChanged: onChanged, semanticLabel: title.tr),
     );
   }
 
@@ -758,7 +758,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final cs = context.cs;
     return _SettingRow(
       icon: Symbols.contrast_rounded,
-      title: 'Backlight · ${theme.displayName}',
+      title: 'Backlight · {name}'.trf({'name': theme.displayName.tr}),
       subtitle: 'The screen colour of the whole game, menus and flight.',
       first: true,
       onTap: () => context.push('${AppRoutes.store}?tab=4'),
@@ -808,7 +808,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Align(alignment: Alignment.centerLeft, child: CsChip(control)),
           ),
           SizedBox(width: cs(10)),
-          Expanded(child: Text(action, style: cs.type.body)),
+          Expanded(child: Text(action.tr, style: cs.type.body)),
         ],
       ),
     );
@@ -828,7 +828,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SizedBox(width: cs(10)),
             Expanded(
               child: Text(
-                _selectedGameMode.name,
+                _selectedGameMode.name.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: t.display(20, em: -0.02),
@@ -837,7 +837,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
         SizedBox(height: cs(4)),
-        Text(_selectedGameMode.description, style: t.body),
+        Text(_selectedGameMode.description.tr, style: t.body),
         SizedBox(height: cs(14)),
         LayoutBuilder(
           builder: (context, c) {
@@ -873,7 +873,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         SizedBox(width: cs(8)),
                         Expanded(
                           child: Text(
-                            mode.name,
+                            mode.name.tr,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: t.display(
@@ -913,7 +913,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ? username
         : (authState.user?.displayName.isNotEmpty == true
               ? authState.user!.displayName
-              : 'Not set');
+              : 'Not set'.tr);
     final isGuest = authState.isGuestUser;
 
     return Column(
@@ -1011,7 +1011,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'This permanently deletes:',
+                  'This permanently deletes:'.tr,
                   style: t.body.copyWith(color: CsColors.ink),
                 ),
                 SizedBox(height: cs(8)),
@@ -1019,12 +1019,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   '• Your account and sign-in identity\n'
                   '• All progress, scores and your Service Record\n'
                   '• Credits, liveries, exhausts and unlocked gear\n'
-                  '• Squadron, Commendations and Weekly Ops history',
+                  '• Squadron, Commendations and Weekly Ops history'.tr,
                   style: t.body.copyWith(height: 1.6),
                 ),
                 SizedBox(height: cs(12)),
                 Text(
-                  'This cannot be undone.'.toUpperCase(),
+                  'This cannot be undone.'.tr.toUpperCase(),
                   style: t.mono(11, color: CsColors.pink, weight: FontWeight.w600),
                 ),
                 SizedBox(height: cs(8)),
@@ -1032,8 +1032,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   controller: confirmController,
                   onChanged: (_) => setDialogState(() {}),
                   style: t.rowTitle,
-                  decoration: const InputDecoration(
-                    labelText: 'TYPE DELETE TO CONFIRM',
+                  decoration: InputDecoration(
+                    // DELETE is what the check above compares with, so it is
+                    // never translated.
+                    labelText: 'TYPE {word} TO CONFIRM'.trf({'word': 'DELETE'}),
                   ),
                 ),
               ],
@@ -1412,7 +1414,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   if (currentUsername.isNotEmpty) ...[
                     Row(
                       children: [
-                        Text('CURRENT ', style: t.mono(10, color: CsColors.ink45)),
+                        Text('${'CURRENT'.tr} ', style: t.mono(10, color: CsColors.ink45)),
                         Flexible(
                           child: Text(
                             currentUsername,
@@ -1426,7 +1428,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     SizedBox(height: cs(10)),
                   ],
                   Text(
-                    'Pick a unique callsign. Squadron and Standings will show it.',
+                    'Pick a unique callsign. Squadron and Standings will show it.'.tr,
                     style: t.body,
                   ),
                   SizedBox(height: cs(10)),
@@ -1434,9 +1436,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     controller: usernameController,
                     style: t.rowTitle,
                     decoration: InputDecoration(
-                      labelText: 'USERNAME',
-                      hintText: 'Enter new username',
-                      errorText: errorMessage,
+                      labelText: 'USERNAME'.tr,
+                      hintText: 'Enter new username'.tr,
+                      errorText: errorMessage?.tr,
                       counterStyle: t.micro,
                     ),
                     maxLength: 20,
@@ -1444,7 +1446,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SizedBox(height: cs(6)),
                   Text(
                     '3-20 characters · Must start with a letter · '
-                    'Letters, numbers, and underscores only'.toUpperCase(),
+                    'Letters, numbers, and underscores only'.tr.toUpperCase(),
                     style: t.micro.copyWith(height: 1.5),
                   ),
                 ],
@@ -1506,7 +1508,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             if (mounted) {
                               showCsToast(
                                 context,
-                                'Username updated to "$newUsername"',
+                                'Username updated to "{name}"'.trf({'name': newUsername}),
                                 kind: CsToastKind.success,
                               );
                             }
@@ -1552,16 +1554,16 @@ extension _SettingsPremium on _SettingsScreenState {
                 children: [
                   pro
                       ? CsHeadline(const ['All ', 'Access'], prismIndex: 1, style: t.display(20, em: -0.02))
-                      : Text('All Access', style: t.display(20, em: -0.02)),
+                      : Text('All Access'.tr, style: t.display(20, em: -0.02)),
                   SizedBox(height: cs(3)),
                   Text(
-                    pro ? 'Membership active' : 'Not enlisted',
+                    (pro ? 'Membership active' : 'Not enlisted').tr,
                     style: t.body,
                   ),
                   if (pro && premiumState.renewalLabel != null) ...[
                     SizedBox(height: cs(3)),
                     Text(
-                      premiumState.renewalLabel!.toUpperCase(),
+                      premiumState.renewalLabel!.tr.toUpperCase(),
                       style: t.mono(10, color: CsColors.gold),
                     ),
                   ],
@@ -1618,7 +1620,7 @@ extension _SettingsPremium on _SettingsScreenState {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (premiumState.ownedSkins.isNotEmpty)
-            CsChip('${premiumState.ownedSkins.length} owned'),
+            CsChip('{n} owned'.trf({'n': premiumState.ownedSkins.length})),
           SizedBox(width: cs(8)),
           Icon(Symbols.chevron_right_rounded, size: cs(20), color: CsColors.ink45),
         ],
@@ -1637,7 +1639,7 @@ extension _SettingsPremium on _SettingsScreenState {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'TIER ${premiumState.battlePassTier}',
+            'TIER {n}'.trf({'n': premiumState.battlePassTier}),
             style: cs.type.mono(10, color: CsColors.violet),
           ),
           SizedBox(width: cs(8)),
@@ -1732,12 +1734,13 @@ extension _SettingsPremium on _SettingsScreenState {
                             ),
                             title: _formatProductName(productId),
                             subtitle:
-                                'Status: $status · Date: ${_formatDate(transactionDate)}',
+                                'Status: {status} · Date: {date}'.trf(
+                                    {'status': status.tr, 'date': _formatDate(transactionDate)}),
                           );
                         } catch (e) {
                           return CsListRow(
                             dividerTop: index == 0,
-                            title: 'Purchase #${index + 1}',
+                            title: 'Purchase #{n}'.trf({'n': index + 1}),
                             subtitle: 'Unreadable record',
                           );
                         }
@@ -1790,7 +1793,7 @@ extension _SettingsPremium on _SettingsScreenState {
       final date = DateTime.parse(timestamp);
       return '${date.day}/${date.month}/${date.year}';
     } catch (e) {
-      return 'Unknown date';
+      return 'Unknown date'.tr;
     }
   }
 
@@ -1830,9 +1833,9 @@ extension _SettingsPremium on _SettingsScreenState {
     final bare = ProductIds.stripPrefix(productId);
     // Today's names; retired products fall through to their old id.
     if (bare.startsWith('command_')) {
-      return 'All Access ${bare.endsWith('annual') ? 'Annual' : 'Monthly'}';
+      return (bare.endsWith('annual') ? 'All Access Annual' : 'All Access Monthly').tr;
     }
-    if (bare == FleetKit.sectorAtlasId) return 'Backlight Collection';
+    if (bare == FleetKit.sectorAtlasId) return 'Backlight Collection'.tr;
     final name = FleetKit.byId(bare)?.name ??
         (bare.startsWith('livery_') ? LiveryType.tryParse(bare)?.displayName : null) ??
         (bare.startsWith('exhaust_') ? ExhaustType.tryParse(bare)?.displayName : null) ??
@@ -1904,7 +1907,7 @@ class _SettingRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  title,
+                  title.tr,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: titleColor == null ? t.rowTitle : t.rowTitle.copyWith(color: titleColor),
@@ -1912,7 +1915,7 @@ class _SettingRow extends StatelessWidget {
                 if (subtitle != null) ...[
                   SizedBox(height: cs(3)),
                   Text(
-                    subtitle!,
+                    subtitle!.tr,
                     style: subtitleColor == null ? t.body : t.body.copyWith(color: subtitleColor),
                   ),
                 ],
@@ -1924,7 +1927,7 @@ class _SettingRow extends StatelessWidget {
       ),
     );
     if (onTap == null) return row;
-    return CsPressable(onTap: onTap, scale: 0.99, semanticLabel: title, child: row);
+    return CsPressable(onTap: onTap, scale: 0.99, semanticLabel: title.tr, child: row);
   }
 }
 

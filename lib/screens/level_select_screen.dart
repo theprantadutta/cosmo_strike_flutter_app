@@ -5,6 +5,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/database/app_database.dart';
+import '../l10n/tr.dart';
 import '../router/routes.dart';
 import '../services/audio_service.dart';
 import '../services/level_pack_service.dart';
@@ -144,7 +145,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
               icon: Symbols.star_rounded,
             ),
             CsMeta(
-              'Cleared ${_pad(clearedCount)} / ${_pad(CampaignCatalog.totalLevels)}',
+              'Cleared {done} / {total}'.trf({
+                'done': _pad(clearedCount),
+                'total': _pad(CampaignCatalog.totalLevels),
+              }),
             ),
           ],
           body: Column(
@@ -231,11 +235,11 @@ class _ActTabs extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('ACT', style: cs.type.mono(11, color: CsColors.ink45)),
+        Text('ACT'.tr, style: cs.type.mono(11, color: CsColors.ink45)),
         for (var a = 0; a < count; a++)
           CsPressable(
             onTap: () => onSelect(a),
-            semanticLabel: 'Act ${a + 1}',
+            semanticLabel: 'Act {n}'.trf({'n': a + 1}),
             child: Padding(
               // Generous target around a small label.
               padding: EdgeInsets.symmetric(
@@ -313,9 +317,10 @@ class _SectorList extends StatelessWidget {
     }
     final open = b == selectedBiome;
     final fg = open ? CsColors.onLight : CsColors.ink;
+    final name = titleCaseName(CampaignCatalog.biomeName(CampaignCatalog.biomeIds[b])).tr;
     return CsPressable(
       onTap: () => onSelect(b),
-      semanticLabel: CampaignCatalog.biomeName(CampaignCatalog.biomeIds[b]),
+      semanticLabel: name.toUpperCase(),
       child: Container(
         height: height,
         padding: EdgeInsets.symmetric(horizontal: cs(16)),
@@ -330,7 +335,7 @@ class _SectorList extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Text(
-                titleCaseName(CampaignCatalog.biomeName(CampaignCatalog.biomeIds[b])),
+                name,
                 maxLines: 1,
                 style: cs.type.display(18, weight: FontWeight.w700, em: 0, height: 1.1, color: fg),
               ),
@@ -370,9 +375,9 @@ class _LevelPanel extends StatelessWidget {
     final meta = t.mono(11, color: CsColors.ink55);
 
     final metaLine = [
-      'LEVEL ${_pad(level)}',
-      if (unlocked) 'BEST ${best > 0 ? _thousands(best) : '—'}',
-      if (unlocked) 'TIME ${bestTime > 0 ? _time(bestTime) : '—'}',
+      'LEVEL {level}'.trf({'level': _pad(level)}),
+      if (unlocked) 'BEST {score}'.trf({'score': best > 0 ? _thousands(best) : '—'}),
+      if (unlocked) 'TIME {time}'.trf({'time': bestTime > 0 ? _time(bestTime) : '—'}),
     ].join(' · ');
 
     return Column(
@@ -411,7 +416,7 @@ class _LevelPanel extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerRight,
                     child: Text(
-                      titleCaseName(CampaignCatalog.levelNameFor(level)),
+                      titleCaseName(CampaignCatalog.levelNameFor(level)).tr,
                       maxLines: 1,
                       textAlign: TextAlign.right,
                       style: t.display(
@@ -435,7 +440,10 @@ class _LevelPanel extends StatelessWidget {
                   SizedBox(height: cs(6)),
                   if (unlocked) ...[
                     Text(
-                      'PAR ${_time(CampaignCatalog.parTimeSeconds(level))} · ${_thousands(CampaignCatalog.parScore(level))} PTS',
+                      'PAR {time} · {score} PTS'.trf({
+                        'time': _time(CampaignCatalog.parTimeSeconds(level)),
+                        'score': _thousands(CampaignCatalog.parScore(level)),
+                      }),
                       textAlign: TextAlign.right,
                       maxLines: 1,
                       style: t.mono(10, color: CsColors.ink30),
@@ -443,13 +451,13 @@ class _LevelPanel extends StatelessWidget {
                     if (row?.clearedNoHit ?? false) ...[
                       SizedBox(height: cs(6)),
                       Text(
-                        'NO-HIT CLEAR',
+                        'NO-HIT CLEAR'.tr,
                         style: t.mono(10, color: CsColors.mint),
                       ),
                     ],
                   ] else
                     Text(
-                      'CLEAR LEVEL ${_pad(level - 1)} TO UNLOCK',
+                      'CLEAR LEVEL {level} TO UNLOCK'.trf({'level': _pad(level - 1)}),
                       textAlign: TextAlign.right,
                       maxLines: 1,
                       style: t.mono(10, color: CsColors.pink),
@@ -604,7 +612,7 @@ class _LevelTile extends StatelessWidget {
       foot = Icon(Symbols.lock_rounded, size: cs(16), color: CsColors.ink25);
     } else if (current) {
       foot = Text(
-        'NEXT',
+        'NEXT'.tr,
         maxLines: 1,
         style: t.display(11, weight: FontWeight.w700, em: 0.08, height: 1, color: CsColors.onLight),
       );
@@ -622,7 +630,7 @@ class _LevelTile extends StatelessWidget {
     final tile = CsPressable(
       onTap: onTap,
       onLongPress: onLongPress,
-      semanticLabel: 'Level $level${unlocked ? '' : ', locked'}',
+      semanticLabel: (unlocked ? 'Level {level}' : 'Level {level}, locked').trf({'level': level}),
       child: CsTile(
         state: state,
         padding: EdgeInsets.all(cs(9)),

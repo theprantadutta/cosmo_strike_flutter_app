@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/server_text.dart';
 import 'dart:async';
 
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
@@ -6,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/tr.dart';
 import '../../models/daily_challenge.dart';
 import '../../models/ship_coins.dart';
 import '../../presentation/bloc/coins/coins_cubit.dart';
@@ -29,11 +31,20 @@ class SupplyDropPreview {
   /// Today's drop hasn't been opened yet (shown instead of tomorrow's).
   final bool readyToday;
 
+  /// In the player's language.
   String get line {
-    final reward = bonusItem == null ? '+$coins CR' : '+$coins CR + $bonusItem';
-    return readyToday
-        ? 'Supply Drop ready · Day $day · $reward'
-        : 'Tomorrow · Day $day · $reward';
+    final item = bonusItem;
+    final values = {'day': day, 'coins': coins, 'item': item?.tr};
+    if (item == null) {
+      return (readyToday
+              ? 'Supply Drop ready · Day {day} · +{coins} CR'
+              : 'Tomorrow · Day {day} · +{coins} CR')
+          .trf(values);
+    }
+    return (readyToday
+            ? 'Supply Drop ready · Day {day} · +{coins} CR + {item}'
+            : 'Tomorrow · Day {day} · +{coins} CR + {item}')
+        .trf(values);
   }
 }
 
@@ -66,14 +77,15 @@ abstract final class NextUp {
     return best;
   }
 
-  /// The streak line: secured today, at risk, or not started.
+  /// The streak line (in the player's language): secured today, at risk, or
+  /// not started.
   static String streakLine({required int days, required bool securedToday}) {
     if (securedToday) {
-      return days >= 2 ? '$days-day streak secured' : 'Streak started · day 1 secured';
+      return days >= 2 ? '{n}-day streak secured'.trf({'n': days}) : 'Streak started · day 1 secured'.tr;
     }
     return days >= 1
-        ? 'Clear 1 directive to keep your $days-day streak'
-        : 'Clear 1 directive to start a streak';
+        ? 'Clear 1 directive to keep your {n}-day streak'.trf({'n': days})
+        : 'Clear 1 directive to start a streak'.tr;
   }
 
   /// The Supply Drop to point at. Claimed today → tomorrow's rung (the
@@ -136,7 +148,7 @@ class NextUpView extends StatelessWidget {
           CsPressable(
             onTap: onOpenDirectives,
             haptic: CsHaptic.selection,
-            semanticLabel: 'Open Daily Directives',
+            semanticLabel: 'Open Daily Directives'.tr,
             child: Container(
               margin: EdgeInsets.only(bottom: cs(8)),
               padding: EdgeInsets.symmetric(vertical: cs(9), horizontal: cs(14)),
@@ -148,7 +160,7 @@ class NextUpView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(f.displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
+                        Text(serverText(f.displayTitle), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
                         SizedBox(height: cs(7)),
                         CsProgressLine(value: f.progressPercentage),
                         SizedBox(height: cs(6)),
@@ -158,7 +170,7 @@ class NextUpView extends StatelessWidget {
                             children: [
                               if (runDelta > 0)
                                 TextSpan(
-                                  text: '  +$runDelta THIS RUN',
+                                  text: '  ${'+{n} THIS RUN'.trf({'n': runDelta})}',
                                   style: const TextStyle(color: CsColors.gold),
                                 ),
                               TextSpan(

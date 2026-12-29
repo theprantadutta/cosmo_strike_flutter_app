@@ -1,5 +1,7 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/number_format.dart';
+import 'package:cosmo_strike_flutter_app/utils/title_case.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../game/cosmo_strike_game.dart';
@@ -92,7 +94,7 @@ class _PauseOverlayState extends State<PauseOverlay> {
         firstClears * 75;
     final level = game.levelNotifier.value.toString().padLeft(2, '0');
     final wave = game.waveNotifier.value.toString().padLeft(2, '0');
-    final meta = '${widget.runLabel ?? game.mode.name}  /  ${game.levelNameNotifier.value}';
+    final meta = '${(widget.runLabel ?? game.mode.name).tr}  /  ${titleCaseName(game.levelNameNotifier.value).tr}';
 
     final left = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,7 +102,7 @@ class _PauseOverlayState extends State<PauseOverlay> {
         Expanded(
           child: CsFitColumn(
             children: [
-              _up(0, CsLabel('Level $level  /  Wave $wave')),
+              _up(0, CsLabel('Level {level}  /  Wave {wave}'.trf({'level': level, 'wave': wave}))),
               SizedBox(height: cs(6)),
               _up(1, ScoreWithShip(score: Text(formatThousands(partial.score), maxLines: 1, style: t.scoreGiant))),
               SizedBox(height: cs(12)),
@@ -292,7 +294,7 @@ class _StateToggle extends StatelessWidget {
     final c = value ? CsColors.onLight : CsColors.ink45;
     return Semantics(
       toggled: value,
-      label: label,
+      label: label.tr,
       button: true,
       excludeSemantics: true,
       onTap: onTap,
@@ -315,7 +317,7 @@ class _StateToggle extends StatelessWidget {
               Icon(value ? icon : offIcon, size: cs(18), color: c),
               SizedBox(width: cs(8)),
               Text(
-                value ? label.toUpperCase() : '${label.toUpperCase()} OFF',
+                (value ? label.tr : '{label} off'.trf({'label': label.tr})).toUpperCase(),
                 style: cs.type.mono(11, color: c, em: 0.1),
               ),
             ],

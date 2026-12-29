@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/number_format.dart';
 import 'package:material_ui/material_ui.dart';
@@ -61,7 +62,7 @@ class _NewBestReminderRowState extends State<NewBestReminderRow> {
               SizedBox(width: cs(8)),
               Expanded(
                 child: Text(
-                  'REMINDER SET · SEE YOU TOMORROW',
+                  'REMINDER SET · SEE YOU TOMORROW'.tr,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: t.mono(10, em: 0.1, color: CsColors.mint),
@@ -81,7 +82,7 @@ class _NewBestReminderRowState extends State<NewBestReminderRow> {
               children: [
                 Expanded(
                   child: Text(
-                    'Beat ${formatThousands(widget.bestScore)} tomorrow?',
+                    'Beat {score} tomorrow?'.trf({'score': formatThousands(widget.bestScore)}),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: t.rowTitle.copyWith(fontSize: cs(14)),
@@ -100,7 +101,7 @@ class _NewBestReminderRowState extends State<NewBestReminderRow> {
                   size: 32,
                   bordered: false,
                   color: CsColors.ink45,
-                  tooltip: 'Not now',
+                  tooltip: 'Not now'.tr,
                   onPressed: _dismiss,
                 ),
               ],

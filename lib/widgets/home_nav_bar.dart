@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 
 /// Home's bottom navigation: equal-width [HomeNavItem] cells in
@@ -57,7 +58,7 @@ class HomeNavItem extends StatelessWidget {
     final t = cs.type;
     return CsPressable(
       onTap: onTap,
-      semanticLabel: semanticLabel ?? label,
+      semanticLabel: semanticLabel ?? label.tr,
       // Fixed height (FittedBox needs a bounded box, or it grows to keep
       // the content's aspect ratio across the full cell width).
       child: SizedBox(
@@ -81,7 +82,7 @@ class HomeNavItem extends StatelessWidget {
                     ),
                     SizedBox(width: cs(6)),
                   ],
-                  Text(label.toUpperCase(),
+                  Text(label.tr.toUpperCase(),
                       maxLines: 1, style: t.mono(13, weight: FontWeight.w700, em: .05, color: CsColors.ink)),
                   if (badge != null) ...[
                     SizedBox(width: cs(6)),

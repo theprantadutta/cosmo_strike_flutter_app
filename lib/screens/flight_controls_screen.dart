@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/models/control_settings.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/game/game_settings_cubit.dart';
 import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dart';
@@ -72,7 +73,7 @@ class _FlightControlsScreenState extends State<FlightControlsScreen> {
         if (!didPop) setState(() => _trying = false);
       },
       child: CsScaffold(
-        title: _trying ? 'Try ${_draft.scheme.label}' : 'Choose your controls',
+        title: _trying ? 'Try {controls}'.trf({'controls': _draft.scheme.label.tr}) : 'Choose your controls',
         trailing: [
           _trying
               ? _keepButton(CsButtonSize.small)
@@ -91,18 +92,18 @@ class _FlightControlsScreenState extends State<FlightControlsScreen> {
       CsButton.primary(
         size: size,
         label: _draft.scheme == _service.value.scheme
-            ? 'Keep ${_draft.scheme.label}'
-            : 'Use ${_draft.scheme.label}',
+            ? 'Keep {controls}'.trf({'controls': _draft.scheme.label.tr})
+            : 'Use {controls}'.trf({'controls': _draft.scheme.label.tr}),
         trailingIcon: Symbols.chevron_right_rounded,
         onPressed: _keep,
       );
 
   Widget _choose(CsLayout cs) {
     final fire = _draft.autoFire
-        ? 'Auto-fire is on.'
+        ? 'Auto-fire is on.'.tr
         : _draft.scheme == ControlScheme.keypad
-            ? 'Hold 5 to fire.'
-            : 'Hold FIRE to shoot.';
+            ? 'Hold 5 to fire.'.tr
+            : 'Hold FIRE to shoot.'.tr;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -127,7 +128,7 @@ class _FlightControlsScreenState extends State<FlightControlsScreen> {
         Row(
           children: [
             Expanded(
-              child: Text('${_draft.scheme.help} $fire',
+              child: Text('${_draft.scheme.help.tr} $fire',
                   maxLines: 2, style: cs.type.body.copyWith(color: CsColors.ink)),
             ),
             SizedBox(width: cs(16)),
@@ -164,7 +165,7 @@ class _FlightControlsScreenState extends State<FlightControlsScreen> {
             children: [
               SizedBox(
                   width: cs(122),
-                  child: CsLabel('$label ${(value * 100).round()}%')),
+                  child: CsLabel('${label.tr} ${(value * 100).round()}%')),
               Expanded(
                 child: Slider(
                   value: value.clamp(range.$1, range.$2),
@@ -172,7 +173,7 @@ class _FlightControlsScreenState extends State<FlightControlsScreen> {
                   max: range.$2,
                   divisions: ((range.$2 - range.$1) * 20).round(),
                   semanticFormatterCallback: (v) =>
-                      '$label ${(v * 100).round()} percent',
+                      '{label} {n} percent'.trf({'label': label.tr, 'n': (v * 100).round()}),
                   onChanged: (v) => set(change(v)),
                 ),
               ),
@@ -247,7 +248,7 @@ class _SchemeCard extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: scheme.label,
+      label: scheme.label.tr,
       excludeSemantics: true,
       child: CsPressable(
         onTap: onTap,
@@ -282,7 +283,7 @@ class _SchemeCard extends StatelessWidget {
                 ),
                 SizedBox(height: cs(12)),
                 FittedBox(
-                  child: Text(scheme.label.toUpperCase(),
+                  child: Text(scheme.label.tr.toUpperCase(),
                       style: cs.type.mono(19, em: .04, color: color, weight: FontWeight.w800)),
                 ),
               ],

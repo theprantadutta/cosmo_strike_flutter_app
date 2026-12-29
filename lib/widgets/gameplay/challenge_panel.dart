@@ -1,7 +1,9 @@
+import 'package:cosmo_strike_flutter_app/l10n/server_text.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/tr.dart';
 import '../../models/daily_challenge.dart';
 import '../../providers/daily_challenges_provider.dart';
 import '../directives_empty_state.dart';
@@ -139,7 +141,7 @@ class ChallengeClaimAllButton extends ConsumerWidget {
     final claimable = state.challenges.where((c) => c.canClaim).length;
     if (claimable == 0) return const SizedBox.shrink();
     return CsButton.prism(
-      label: 'Claim all · $claimable',
+      label: 'Claim all · {n}'.trf({'n': claimable}),
       // CsButton plays its own (Haptics-setting aware) tap.
       onPressed: () async {
         final total = await ref.read(dailyChallengesProvider.notifier).claimAllRewards();
@@ -186,10 +188,10 @@ class _ChallengeRow extends StatelessWidget {
       TextSpan(
         text: count,
         children: [
-          if (claimed) const TextSpan(text: '  ·  CLAIMED') else if (done) const TextSpan(text: '  ·  COMPLETE'),
+          if (claimed) TextSpan(text: '  ·  ${'CLAIMED'.tr}') else if (done) TextSpan(text: '  ·  ${'COMPLETE'.tr}'),
           if (runDelta > 0 && !done)
             TextSpan(
-              text: '  +$runDelta THIS RUN',
+              text: '  ${'+{n} THIS RUN'.trf({'n': runDelta})}',
               style: const TextStyle(color: CsColors.gold),
             ),
         ],
@@ -216,7 +218,7 @@ class _ChallengeRow extends StatelessWidget {
               child: Row(
                 children: [
                   Flexible(
-                    child: Text(c.displayTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
+                    child: Text(serverText(c.displayTitle), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
                   ),
                   SizedBox(width: cs(8)),
                   CsChip(c.difficulty.name, size: 8),

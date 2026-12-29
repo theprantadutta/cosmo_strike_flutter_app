@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flame/components.dart';
 import 'package:flutter/painting.dart';
 
+import '../../l10n/tr.dart';
 import '../../theme/lcd_palette.dart';
 import '../cosmo_strike_game.dart';
 
@@ -27,6 +28,7 @@ class ScorePopup extends PositionComponent
   static const double _topRow = 64;
   double _riseSpeed = 40;
 
+  /// [text] comes in the player's language already.
   void show(
     Vector2 at,
     String text, {
@@ -48,7 +50,7 @@ class ScorePopup extends PositionComponent
         color: LcdPalette.current.ink,
         fontSize: 15,
         fontWeight: FontWeight.w600,
-        letterSpacing: 1,
+        letterSpacing: Tr.joinedScript ? 0 : 1,
       ),
     );
     active = true;

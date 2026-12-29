@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 
 /// How to play (Prism Noir): a section list on the LEFT styled like the
@@ -306,7 +307,7 @@ class _SectionHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CsLabel('${(index + 1).toString().padLeft(2, '0')} · ${section.label}'),
+              CsLabel('${(index + 1).toString().padLeft(2, '0')} · ${section.label.tr}'),
               SizedBox(height: cs(8)),
               CsHeadline(section.headline, prismIndex: 1, style: t.section, maxLines: 2),
             ],
@@ -338,7 +339,7 @@ class _Lead extends StatelessWidget {
     final cs = context.cs;
     return Padding(
       padding: EdgeInsets.only(bottom: cs(14)),
-      child: Text(text, style: cs.type.body.copyWith(fontSize: cs(15), color: CsColors.ink70, height: 1.5)),
+      child: Text(text.tr, style: cs.type.body.copyWith(fontSize: cs(15), color: CsColors.ink70, height: 1.5)),
     );
   }
 }
@@ -368,7 +369,7 @@ class _RuleRow extends StatelessWidget {
                 ? Icon(Symbols.star_rounded, size: cs(16), color: CsColors.gold)
                 : Text(index.toString().padLeft(2, '0'), style: t.mono(11, color: CsColors.ink45)),
           ),
-          Expanded(child: Text(text, style: t.body.copyWith(fontSize: cs(14), color: CsColors.ink70))),
+          Expanded(child: Text(text.tr, style: t.body.copyWith(fontSize: cs(14), color: CsColors.ink70))),
         ],
       ),
     );
@@ -405,13 +406,13 @@ class _InfoRow extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(
-                      child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
+                      child: Text(title.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
                     ),
                     if (chip != null) ...[SizedBox(width: cs(8)), CsChip(chip!)],
                   ],
                 ),
                 SizedBox(height: cs(4)),
-                Text(body, style: t.body),
+                Text(body.tr, style: t.body),
               ],
             ),
           ),
@@ -452,10 +453,10 @@ class _PowerUpGrid extends StatelessWidget {
                     CsPixelArt('assets/game/powerups/$file.png', dot: cs(28) / 13),
                     SizedBox(width: cs(12)),
                     Expanded(
-                      child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle.copyWith(fontSize: cs(14))),
+                      child: Text(name.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle.copyWith(fontSize: cs(14))),
                     ),
                     SizedBox(width: cs(8)),
-                    Text(effect.toUpperCase(), maxLines: 1, style: t.mono(9, color: CsColors.ink45)),
+                    Text(effect.tr.toUpperCase(), maxLines: 1, style: t.mono(9, color: CsColors.ink45)),
                   ],
                 ),
               ),

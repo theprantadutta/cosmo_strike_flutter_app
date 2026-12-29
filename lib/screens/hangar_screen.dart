@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../l10n/tr.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -59,9 +60,9 @@ class _HangarScreenState extends State<HangarScreen> {
     final ok = await showCsConfirm(
       context,
       eyebrow: 'Hangar upgrade',
-      title: '${def.name} · L$next',
-      message: '${def.perLevel} per level, every run. Costs $cost CR.',
-      confirmLabel: 'Upgrade · $cost',
+      title: '{name} · L{n}'.trf({'name': def.name.tr, 'n': next}),
+      message: '{effect} per level, every run. Costs {n} CR.'.trf({'effect': def.perLevel.tr, 'n': cost}),
+      confirmLabel: 'Upgrade · {n}'.trf({'n': cost}),
     );
     if (!ok || !mounted) return;
     setState(() => _buying = stat);
@@ -74,7 +75,7 @@ class _HangarScreenState extends State<HangarScreen> {
     if (done) CsHaptic.success.play();
     showCsToast(
       context,
-      done ? '${def.name} upgraded to L$next.' : 'Upgrade failed. Try again.',
+      done ? '{name} upgraded to L{n}.'.trf({'name': def.name.tr, 'n': next}) : 'Upgrade failed. Try again.',
       kind: done ? CsToastKind.success : CsToastKind.error,
     );
   }
@@ -85,8 +86,9 @@ class _HangarScreenState extends State<HangarScreen> {
     final go = await showCsConfirm(
       context,
       eyebrow: 'Hangar upgrade',
-      title: 'Need $missing more CR',
-      message: 'Fly sorties or grab a Credit Cache in the Armory to afford $upgradeName.',
+      title: 'Need {n} more CR'.trf({'n': missing}),
+      message: 'Fly sorties or grab a Credit Cache in the Armory to afford {name}.'
+          .trf({'name': upgradeName.tr}),
       confirmLabel: 'Get credits',
       cancelLabel: 'Not now',
     );
@@ -156,7 +158,7 @@ class _ShipList extends StatelessWidget {
           ),
         ]),
         SizedBox(height: cs(6)),
-        Text(selected.tagline, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
+        Text(selected.tagline.tr, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
         if (selected.startingUpgrades.isNotEmpty) ...[
           SizedBox(height: cs(8)),
           Wrap(spacing: cs(6), runSpacing: cs(6), children: [
@@ -182,12 +184,16 @@ class _ShipList extends StatelessWidget {
                       size: cs(18), color: isSel ? CsColors.onLight : (owned ? CsColors.ink : CsColors.ink25)),
                   SizedBox(width: cs(12)),
                   Expanded(
-                    child: Text(f.name,
+                    child: Text(f.name.tr,
                         maxLines: 1, style: t.rowTitle.copyWith(
                             color: isSel ? CsColors.onLight : (owned ? CsColors.ink : CsColors.ink45))),
                   ),
                   Text(
-                    isSel ? 'FLYING' : (owned ? 'SELECT' : 'CLEAR L${f.unlockLevel.toString().padLeft(2, '0')}'),
+                    isSel
+                        ? 'FLYING'.tr
+                        : (owned
+                            ? 'SELECT'.tr
+                            : 'CLEAR L{n}'.trf({'n': f.unlockLevel.toString().padLeft(2, '0')})),
                     style: t.mono(10, color: isSel ? CsColors.onLight : (owned ? CsColors.ink55 : CsColors.ink45)),
                   ),
                 ]),
@@ -259,7 +265,7 @@ class _UpgradeList extends StatelessWidget {
                         SizedBox(width: cs(8)),
                         CsOdometer(
                           value: lvl,
-                          format: (v) => 'L$v / ${HangarCatalog.maxLevel}',
+                          format: (v) => 'L{n} / {max}'.trf({'n': v, 'max': HangarCatalog.maxLevel}),
                           style: t.mono(9, color: CsColors.ink45),
                         ),
                       ]),
@@ -302,7 +308,9 @@ class _PriceButton extends StatelessWidget {
       opacity: short || (onPressed == null && !loading) ? 0.45 : 1,
       child: CsPressable(
         onTap: loading ? null : onPressed,
-        semanticLabel: short ? '$cost credits, need $missing more' : 'Upgrade for $cost credits',
+        semanticLabel: short
+            ? '{n} credits, need {missing} more'.trf({'n': cost, 'missing': missing})
+            : 'Upgrade for {n} credits'.trf({'n': cost}),
         child: Container(
           constraints: BoxConstraints(minHeight: cs(34).clamp(34.0, 44.0)),
           padding: EdgeInsets.symmetric(horizontal: cs(14)),
@@ -332,7 +340,7 @@ class _PriceButton extends StatelessWidget {
         pill,
         SizedBox(height: cs(4)),
         ExcludeSemantics(
-          child: Text('Need $missing more', maxLines: 1, style: t.mono(10, color: CsColors.ink70, em: 0.04)),
+          child: Text('Need {n} more'.trf({'n': missing}), maxLines: 1, style: t.mono(10, color: CsColors.ink70, em: 0.04)),
         ),
       ],
     );

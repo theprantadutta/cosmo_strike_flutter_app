@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/server_text.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/models/daily_challenge.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 
@@ -263,7 +265,7 @@ class _CardBody extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              c.displayTitle,
+              serverText(c.displayTitle),
               maxLines: 1,
               style: t.display(titleSize, weight: FontWeight.w700, em: -0.01, height: 1.2, color: titleColor),
             ),
@@ -282,13 +284,13 @@ class _CardBody extends StatelessWidget {
         const CsCoinGlyph(size: 12),
         SizedBox(width: cs(5)),
         Text(
-          '+${c.coinReward} CR',
+          '+{n} CR'.trf({'n': c.coinReward}),
           maxLines: 1,
           style: t.mono(10.5, weight: FontWeight.w600, em: 0.06, color: coinColor, height: 1.2),
         ),
         SizedBox(width: cs(10)),
         Text(
-          '+${c.xpReward} XP',
+          '+{n} XP'.trf({'n': c.xpReward}),
           maxLines: 1,
           style: t.mono(10.5, weight: FontWeight.w600, em: 0.06, color: xpColor, height: 1.2),
         ),
@@ -304,7 +306,7 @@ class _CardBody extends StatelessWidget {
         if (descLines > 0) ...[
           SizedBox(height: gapS),
           Text(
-            c.displayDescription,
+            serverText(c.displayDescription),
             maxLines: descLines,
             overflow: TextOverflow.ellipsis,
             style: t.body.copyWith(color: claimed ? CsColors.ink30 : CsColors.ink60),
@@ -328,7 +330,7 @@ class _CardBody extends StatelessWidget {
     );
 
     final current = c.currentProgress.clamp(0, c.targetValue);
-    final unit = c.type == ChallengeType.survival ? ' s' : '';
+    final timed = c.type == ChallengeType.survival;
     final number = FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerRight,
@@ -340,10 +342,10 @@ class _CardBody extends StatelessWidget {
           CsOdometer(
             value: current,
             style: t.number(numberSize, em: -0.04, height: 1, color: numberColor),
-            semanticsLabel: '$current of ${c.targetValue}$unit',
+            semanticsLabel: (timed ? '{n} of {total} s' : '{n} of {total}').trf({'n': current, 'total': c.targetValue}),
           ),
           Text(
-            ' / ${formatDirectiveCount(c.targetValue)}$unit',
+            ' / ${(timed ? '{n} s' : '{n}').trf({'n': formatDirectiveCount(c.targetValue)})}',
             maxLines: 1,
             style: t.number(numberSize * 0.5, height: 1, color: CsColors.ink45),
           ),

@@ -7,6 +7,7 @@ import '../game/game_assets.dart';
 import '../game/levels/level_catalog.dart';
 import '../game/levels/level_def.dart';
 import '../game/levels/level_script.dart';
+import '../l10n/tr.dart';
 import '../utils/constants.dart';
 import '../ui/cs.dart';
 import '../utils/campaign_catalog.dart';
@@ -98,7 +99,7 @@ class MissionBriefing extends StatelessWidget {
       alignment: Alignment.centerLeft,
       children: [
         Text(
-          daily ? 'SAME SKY FOR EVERY PILOT TODAY' : (cupMode ? 'CUP RUN' : 'YOUR MISSION'),
+          daily ? 'SAME SKY FOR EVERY PILOT TODAY'.tr : (cupMode ? 'CUP RUN'.tr : 'YOUR MISSION'.tr),
           maxLines: 1,
           style: t.mono(11, em: .16, color: CsColors.ink55),
         ),
@@ -107,7 +108,7 @@ class MissionBriefing extends StatelessWidget {
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Text(
-            titleCaseName(CampaignCatalog.levelNameFor(level)),
+            titleCaseName(CampaignCatalog.levelNameFor(level)).tr,
             maxLines: 1,
             style: t.display(44, em: -.03, height: 1.05),
           ),
@@ -118,10 +119,10 @@ class MissionBriefing extends StatelessWidget {
           SizedBox(width: cs(12)),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${mode.name} / $controlsLabel controls',
+              Text('{mode} / {controls} controls'.trf({'mode': mode.name.tr, 'controls': controlsLabel.tr}),
                   maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
               SizedBox(height: cs(3)),
-              Text(mode.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
+              Text(mode.description.tr, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
             ]),
           ),
         ]),
@@ -176,7 +177,7 @@ class MissionBriefing extends StatelessWidget {
                 const CsLabel('Target'),
                 SizedBox(width: cs(10)),
                 Flexible(
-                  child: Text(intel.boss.name,
+                  child: Text(intel.boss.name.tr,
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
                 ),
               ]),

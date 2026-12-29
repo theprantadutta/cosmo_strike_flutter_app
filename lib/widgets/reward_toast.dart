@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:material_ui/material_ui.dart';
+import '../l10n/tr.dart';
 
 import '../router/app_router.dart';
 import '../services/audio_service.dart';
@@ -230,7 +231,7 @@ class _RewardToastViewState extends State<_RewardToastView> with SingleTickerPro
           SizedBox(width: cs(10)),
           Flexible(
             child: Text(
-              d.title,
+              d.title.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.display(13, weight: FontWeight.w700, em: 0.08, height: 1.1),
@@ -244,7 +245,7 @@ class _RewardToastViewState extends State<_RewardToastView> with SingleTickerPro
             delay: CsMotion.quick,
             peak: 1.18,
             child: Text(
-              d.amount,
+              d.amount.tr,
               maxLines: 1,
               style: t.mono(12, weight: FontWeight.w600, em: 0.06, color: d.accent),
             ),

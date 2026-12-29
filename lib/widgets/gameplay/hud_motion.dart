@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../game/combo_graze.dart';
 import '../../game/cosmo_strike_game.dart';
+import '../../l10n/tr.dart';
 import '../../ui/cs.dart';
 
 /// The run score as a rolling [CsOdometer] in the `hudScore` numeric style.
@@ -84,7 +85,7 @@ class _HudScoreState extends State<HudScore> {
       style: context.type.hudScore,
       format: _plain,
       duration: _roll,
-      semanticsLabel: 'Score $_shown',
+      semanticsLabel: 'Score {n}'.trf({'n': _shown}),
     );
   }
 }
@@ -298,7 +299,7 @@ class _HudLifePipsState extends State<HudLifePips> {
         clipBehavior: Clip.none,
         children: [
           Semantics(
-            label: 'Ships $_shown of $total',
+            label: 'Ships {n} of {total}'.trf({'n': _shown, 'total': total}),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -459,7 +460,7 @@ class _ShipDownTagState extends State<_ShipDownTag> with SingleTickerProviderSta
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    final text = Text('SHIP DOWN', maxLines: 1, style: cs.type.mono(10, em: 0.16, color: CsColors.pink));
+    final text = Text('SHIP DOWN'.tr, maxLines: 1, style: cs.type.mono(10, em: 0.16, color: CsColors.pink));
     if (CsReduceMotion.of(context)) {
       return FadeTransition(opacity: _fade, child: text);
     }
@@ -581,7 +582,7 @@ class _HudChainReadoutState extends State<HudChainReadout> with SingleTickerProv
                       trigger: _chain,
                       peak: 1.08,
                       alignment: Alignment.centerLeft,
-                      child: Text('CHAIN $_chain', style: t.mono(12, em: 0.1, color: CsColors.ink)),
+                      child: Text('CHAIN {n}'.trf({'n': _chain}), style: t.mono(12, em: 0.1, color: CsColors.ink)),
                     ),
                   ],
                 ),

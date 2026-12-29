@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart';
 import 'package:cosmo_strike_flutter_app/widgets/walkthrough/walkthrough_step.dart';
@@ -76,13 +77,13 @@ class WalkthroughTooltip extends StatelessWidget {
             ),
             SizedBox(height: cs(8)),
             Text(
-              step.title,
+              step.title.tr,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: t.display(20, em: -0.02, height: 1.1),
             ),
             SizedBox(height: cs(8)),
-            Text(step.message, style: t.body),
+            Text(step.message.tr, style: t.body),
             SizedBox(height: cs(14)),
             _ProgressBars(current: currentStepIndex, total: totalSteps),
             SizedBox(height: cs(10)),

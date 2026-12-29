@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:provider/provider.dart';
 import 'package:cosmo_strike_flutter_app/services/connectivity_service.dart';
 import 'package:cosmo_strike_flutter_app/services/data_sync_service.dart';
@@ -157,20 +158,20 @@ class _SyncStatusIndicatorState extends State<SyncStatusIndicator>
     int failedCount,
   ) {
     if (!isOnline) {
-      return 'Offline. Changes sync on reconnect';
+      return 'Offline. Changes sync on reconnect'.tr;
     }
 
     switch (status) {
       case SyncStatus.syncing:
-        return 'Syncing...';
+        return 'Syncing...'.tr;
       case SyncStatus.synced:
-        return 'All data synced';
+        return 'All data synced'.tr;
       case SyncStatus.error:
-        return '$failedCount item(s) failed to sync';
+        return '{n} item(s) failed to sync'.trf({'n': failedCount});
       case SyncStatus.idle:
-        return '$pendingCount item(s) pending sync';
+        return '{n} item(s) pending sync'.trf({'n': pendingCount});
       case SyncStatus.offline:
-        return 'Offline';
+        return 'Offline'.tr;
     }
   }
 }
@@ -220,11 +221,11 @@ class SyncStatusDot extends StatelessWidget {
   }
 
   String _getStatusMessage(bool isOnline, SyncStatus status, int pendingCount) {
-    if (!isOnline) return 'Offline';
-    if (status == SyncStatus.syncing) return 'Syncing...';
-    if (status == SyncStatus.error) return 'Sync error';
-    if (pendingCount > 0) return '$pendingCount pending';
-    return 'Synced';
+    if (!isOnline) return 'Offline'.tr;
+    if (status == SyncStatus.syncing) return 'Syncing...'.tr;
+    if (status == SyncStatus.error) return 'Sync error'.tr;
+    if (pendingCount > 0) return '{n} pending'.trf({'n': pendingCount});
+    return 'Synced'.tr;
   }
 }
 
@@ -249,15 +250,15 @@ class SyncStatusText extends StatelessWidget {
 
         String text;
         if (!isOnline) {
-          text = 'Offline';
+          text = 'Offline'.tr;
         } else if (syncStatus == SyncStatus.syncing) {
-          text = 'Syncing...';
+          text = 'Syncing...'.tr;
         } else if (syncStatus == SyncStatus.error) {
-          text = 'Sync error';
+          text = 'Sync error'.tr;
         } else if (pendingCount > 0) {
-          text = '$pendingCount pending';
+          text = '{n} pending'.trf({'n': pendingCount});
         } else if (showWhenSynced) {
-          text = 'Synced';
+          text = 'Synced'.tr;
         } else {
           return const SizedBox.shrink();
         }

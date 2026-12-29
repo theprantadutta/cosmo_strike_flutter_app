@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/cosmo_theme.dart';
@@ -103,7 +104,8 @@ class _CsOdometerState extends State<CsOdometer> {
     _built = true;
 
     final Widget body;
-    if (reduce) {
+    // Hindi and Arabic letters join up, so they can't be drawn one by one.
+    if (reduce || Tr.hasJoinedLetters(text)) {
       body = Text(text, style: style, maxLines: 1, softWrap: false);
     } else {
       final n = text.length;

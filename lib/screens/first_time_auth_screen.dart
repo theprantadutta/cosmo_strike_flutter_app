@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -165,8 +166,9 @@ By using Space Shooter Classic, you acknowledge that you have read, understood, 
               SizedBox(height: cs(12)),
               Text(
                 'No account needed to fly or buy. '
-                'Sign in later to carry progress and '
-                'purchases to every device.',
+                        'Sign in later to carry progress and '
+                        'purchases to every device.'
+                    .tr,
                 textAlign: TextAlign.center,
                 style: cs.type.micro.copyWith(height: 1.5),
               ),
@@ -202,7 +204,7 @@ By using Space Shooter Classic, you acknowledge that you have read, understood, 
     return CsSplit(
       leftWidth: cs.isTablet ? 340 : 300,
       left: _AuthIntro(
-        eyebrow: 'Privacy policy · v${PrivacyPolicy.currentPrivacyPolicyVersion}',
+        eyebrow: 'Privacy policy · v{version}'.trf({'version': PrivacyPolicy.currentPrivacyPolicyVersion}),
         headline: const ['Cleared for ', 'takeoff.'],
         body: 'Before you launch, take a moment with our Privacy Policy & '
             "Terms — then you're cleared for takeoff.",
@@ -284,7 +286,7 @@ By using Space Shooter Classic, you acknowledge that you have read, understood, 
           context.go(route);
         }
       } else if (mounted) {
-        _showError('$providerName sign-in failed. Try again.');
+        _showError('{provider} sign-in failed. Try again.'.trf({'provider': providerName}));
       }
     } catch (e) {
       if (mounted) {
@@ -431,7 +433,7 @@ class _AuthIntro extends StatelessWidget {
         else
           CsHeadline(headline, prismIndex: 1, maxLines: 3, style: t.title),
         SizedBox(height: cs(14)),
-        Text(body, style: t.body.copyWith(fontSize: cs(14))),
+        Text(body.tr, style: t.body.copyWith(fontSize: cs(14))),
       ],
     );
   }
@@ -456,7 +458,7 @@ class _BrandSignInButton extends StatelessWidget {
     final cs = context.cs;
     return CsPressable(
       onTap: onPressed,
-      semanticLabel: label,
+      semanticLabel: label.tr,
       child: Container(
         constraints: BoxConstraints(minHeight: cs(48).clamp(44.0, 64.0)),
         padding: EdgeInsets.symmetric(horizontal: cs(26)),
@@ -468,7 +470,7 @@ class _BrandSignInButton extends StatelessWidget {
             SizedBox(width: cs(10)),
             Flexible(
               child: Text(
-                label.toUpperCase(),
+                label.tr.toUpperCase(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: cs.type.button.copyWith(color: CsColors.onLight),
@@ -494,7 +496,7 @@ class _ConsentCheck extends StatelessWidget {
     return CsPressable(
       scale: 0.99,
       onTap: () => onChanged(!value),
-      semanticLabel: label,
+      semanticLabel: label.tr,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Row(
@@ -506,7 +508,7 @@ class _ConsentCheck extends StatelessWidget {
             SizedBox(width: cs(10)),
             Expanded(
               child: Text(
-                label,
+                label.tr,
                 style: cs.type.display(13, weight: FontWeight.w600, em: 0, height: 1.3, color: CsColors.ink),
               ),
             ),
@@ -539,7 +541,7 @@ class _GuestWarningBullet extends StatelessWidget {
         children: [
           Icon(icon, size: cs(18), color: CsColors.ink60),
           SizedBox(width: cs(12)),
-          Expanded(child: Text(text, style: cs.type.body.copyWith(fontSize: cs(14)))),
+          Expanded(child: Text(text.tr, style: cs.type.body.copyWith(fontSize: cs(14)))),
         ],
       ),
     );

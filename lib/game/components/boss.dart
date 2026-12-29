@@ -6,6 +6,7 @@ import 'package:flame/flame.dart';
 import 'package:flutter/painting.dart';
 
 import '../cosmo_palette.dart';
+import '../../l10n/tr.dart';
 import '../cosmo_strike_game.dart';
 import '../game_audio.dart';
 import '../lcd/lcd_screen.dart';
@@ -442,7 +443,7 @@ class Boss extends PositionComponent
         _shieldPopupCd = 0.9;
         game.pools.scorePopup(
           position + Vector2(-size.x * 0.3, -size.y * 0.5 - 14),
-          'SHIELDED',
+          'SHIELDED'.tr,
           color: CosmoPalette.violet,
         );
       }

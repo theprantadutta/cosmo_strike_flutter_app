@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/widgets/ads/banner_ad_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -99,7 +100,7 @@ class _FriendsLeaderboardScreenState extends State<FriendsLeaderboardScreen> {
           size: 36,
           bordered: false,
           color: CsColors.ink60,
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           onPressed: _loadLeaderboard,
         ),
       ],
@@ -135,7 +136,7 @@ class _FriendsLeaderboardScreenState extends State<FriendsLeaderboardScreen> {
         ),
         SizedBox(height: cs(6)),
         Text(
-          '${_formatThousands(_leaderboard[index].highScore)} PTS · TOP $top%',
+          '{n} PTS · TOP {top}%'.trf({'n': _formatThousands(_leaderboard[index].highScore), 'top': top}),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: t.mono(12, em: 0.06, color: CsColors.ink60),
@@ -155,7 +156,7 @@ class _FriendsLeaderboardScreenState extends State<FriendsLeaderboardScreen> {
         ),
         SizedBox(height: cs(6)),
         Text(
-          _leaderboard.length == 1 ? 'PILOT RANKED' : 'PILOTS RANKED',
+          (_leaderboard.length == 1 ? 'PILOT RANKED' : 'PILOTS RANKED').tr,
           maxLines: 1,
           style: t.mono(12, em: 0.06, color: CsColors.ink60),
         ),
@@ -163,12 +164,12 @@ class _FriendsLeaderboardScreenState extends State<FriendsLeaderboardScreen> {
     }
 
     return [
-      Text('Outfly your squadron', style: t.display(26, em: -0.03, height: 1.05)),
+      Text('Outfly your squadron'.tr, style: t.display(26, em: -0.03, height: 1.05)),
       SizedBox(height: cs(22)),
       hero,
       SizedBox(height: cs(22)),
       Text(
-        'Best single run, all time.',
+        'Best single run, all time.'.tr,
         style: t.display(12, weight: FontWeight.w400, em: 0, height: 1.4, color: CsColors.ink45),
       ),
       const Spacer(),
@@ -214,7 +215,7 @@ class _FriendsLeaderboardScreenState extends State<FriendsLeaderboardScreen> {
     );
   }
 
-  String _formatGames(int count) => count == 1 ? '1 RUN' : '${_formatThousands(count)} RUNS';
+  String _formatGames(int count) => (count == 1 ? '1 RUN' : '{n} RUNS').trf({'n': _formatThousands(count)});
 
   String _formatThousands(int n) {
     final s = n.toString();
@@ -284,7 +285,7 @@ class _RankRow extends StatelessWidget {
               TextSpan(children: [
                 TextSpan(text: games),
                 const TextSpan(text: '  ·  '),
-                TextSpan(text: status.displayName.toUpperCase(), style: TextStyle(color: statusColor)),
+                TextSpan(text: status.displayName.tr.toUpperCase(), style: TextStyle(color: statusColor)),
               ]),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

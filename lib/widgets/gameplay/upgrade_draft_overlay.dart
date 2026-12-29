@@ -1,6 +1,7 @@
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/tr.dart';
 import '../../game/run_upgrades.dart';
 import 'run_stat_tiles.dart';
 
@@ -50,7 +51,7 @@ class _UpgradeDraftOverlayState extends State<UpgradeDraftOverlay> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CsLabel('Upgrade · before level ${widget.nextLevel.toString().padLeft(2, '0')}',
+          CsLabel('Upgrade · before level {level}'.trf({'level': widget.nextLevel.toString().padLeft(2, '0')}),
               color: CsColors.violet),
           SizedBox(height: cs(6)),
           FittedBox(
@@ -116,9 +117,9 @@ class _UpgradeCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            Text(def.category.toUpperCase(), style: t.mono(9, color: CsColors.ink45)),
+            Text(def.category.tr.toUpperCase(), style: t.mono(9, color: CsColors.ink45)),
             const Spacer(),
-            Text(def.rarity.name.toUpperCase(), style: t.mono(9, color: rc)),
+            Text(def.rarity.name.tr.toUpperCase(), style: t.mono(9, color: rc)),
           ]),
           const Spacer(),
           Icon(upgradeIcon(def.id), size: cs(34), color: def.rarity == UpgradeRarity.common ? CsColors.ink : rc),
@@ -126,10 +127,10 @@ class _UpgradeCard extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(def.name, maxLines: 1, style: t.display(20, em: -0.02, height: 1.05)),
+            child: Text(def.name.tr, maxLines: 1, style: t.display(20, em: -0.02, height: 1.05)),
           ),
           SizedBox(height: cs(6)),
-          Text(def.blurb, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
+          Text(def.blurb.tr, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
           const Spacer(),
           _StackPips(owned: owned, max: def.maxStacks),
         ],
@@ -154,7 +155,7 @@ class _UpgradeCard extends StatelessWidget {
         child: CsPressable(
           onTap: state == _CardState.idle ? onTap : null,
           haptic: CsHaptic.medium,
-          semanticLabel: def.name,
+          semanticLabel: def.name.tr,
           // The picked card's prism ring turns; keep its repaint to itself.
           child: RepaintBoundary(child: card),
         ),
@@ -185,7 +186,7 @@ class _StackPips extends StatelessWidget {
         ),
       ],
       SizedBox(width: cs(8)),
-      Text(owned == 0 ? 'NEW' : 'LV ${owned + 1}', style: cs.type.mono(9, color: CsColors.ink45)),
+      Text(owned == 0 ? 'NEW'.tr : 'LV {n}'.trf({'n': owned + 1}), style: cs.type.mono(9, color: CsColors.ink45)),
     ]);
   }
 }
@@ -206,14 +207,14 @@ class _BuildStrip extends StatelessWidget {
         SizedBox(width: cs(12)),
         Expanded(
           child: owned.isEmpty
-              ? Text('Your first pick starts your build.', style: cs.type.mono(10, color: CsColors.ink30))
+              ? Text('Your first pick starts your build.'.tr, style: cs.type.mono(10, color: CsColors.ink30))
               : ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: owned.length,
                   separatorBuilder: (_, _) => SizedBox(width: cs(8)),
                   itemBuilder: (_, i) => Center(
                     child: CsChip(
-                      '${owned[i].name} ${upgrades.stacks(owned[i].id)}',
+                      '${owned[i].name.tr} ${upgrades.stacks(owned[i].id)}',
                       icon: upgradeIcon(owned[i].id),
                     ),
                   ),

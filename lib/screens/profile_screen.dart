@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cosmo_strike_flutter_app/core/di/injection.dart';
+import 'package:cosmo_strike_flutter_app/l10n/server_text.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/models/achievement.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/theme/theme_cubit.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/auth/auth_cubit.dart';
@@ -162,7 +164,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SizedBox(width: cs(6)),
           Flexible(
             child: Text(
-              guest ? 'GUEST PILOT' : '${_accountType(authState).toUpperCase()} · VERIFIED PILOT',
+              guest
+                  ? 'GUEST PILOT'.tr
+                  : '{provider} · VERIFIED PILOT'.trf({'provider': _accountType(authState).tr.toUpperCase()}),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: t.mono(11, color: guest ? CsColors.gold : CsColors.mint),
@@ -208,7 +212,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             stats: [
               CsStat(_num('highScore'), 'Best score'),
               CsStat(_num('totalGames'), 'Runs flown'),
-              CsStat('${_displayStats['totalPlayTime'] ?? '0s'}', 'Flight time'),
+              CsStat(serverText('${_displayStats['totalPlayTime'] ?? '0s'}'), 'Flight time'),
               CsStat(_num('averageScore'), 'Avg score'),
               CsStat(_num('enemiesKilled'), 'Kills'),
               CsStat(_num('bossesKilled'), 'Bosses'),
@@ -282,7 +286,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return CsListRow(
       leading: const CsIconDisc(Symbols.movie_rounded, color: CsColors.violet),
       title: 'Flight Recorder',
-      subtitle: count == 0 ? 'No recordings yet. Fly a run.' : '$count recordings saved',
+      subtitle: count == 0 ? 'No recordings yet. Fly a run.' : '{n} recordings saved'.trf({'n': count}),
       trailing: _chevron(context),
       onTap: () => _navigateToReplays(context),
     );

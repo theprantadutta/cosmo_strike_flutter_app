@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/models/achievement.dart';
 import 'package:cosmo_strike_flutter_app/services/achievement_service.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
@@ -60,7 +61,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
     return CsScaffold(
       title: 'Commendations',
       washes: const [CsWash.goldTopRight],
-      trailing: [CsMeta('$unlocked / ${all.length} earned')],
+      trailing: [CsMeta('{n} / {total} earned'.trf({'n': unlocked, 'total': all.length}))],
       body: CsSplit(
         // Inline banner in the summary column (no full-width banners).
         leftFooter: ColumnBannerAd(maxHeight: context.cs.isTablet ? 100 : 60),
@@ -99,7 +100,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text('$unlocked/$total', maxLines: 1, style: t.number(28, em: -0.03, height: 1)),
                 SizedBox(height: cs(4)),
-                Text('EARNED', style: t.micro),
+                Text('EARNED'.tr, style: t.micro),
               ]),
             ),
           ),
@@ -111,15 +112,15 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const CsEmblem(CsEmblemKind.trophy, size: 44),
             SizedBox(width: cs(14)),
-            Text('Commendations', maxLines: 1, style: t.display(36, em: -0.04, height: 1)),
+            Text('Commendations'.tr, maxLines: 1, style: t.display(36, em: -0.04, height: 1)),
           ]),
         ),
         SizedBox(height: cs(10)),
-        Text('$pct% COMPLETE', style: t.mono(11, color: CsColors.ink)),
+        Text('{n}% COMPLETE'.trf({'n': pct}), style: t.mono(11, color: CsColors.ink)),
         SizedBox(height: cs(6)),
-        Text('$claimed CLAIMED · $pending OUTSTANDING', style: t.label),
+        Text('{n} CLAIMED · {pending} OUTSTANDING'.trf({'n': claimed, 'pending': pending}), style: t.label),
         SizedBox(height: cs(6)),
-        Text('$points PTS', style: t.mono(11, color: CsColors.gold)),
+        Text('{n} PTS'.trf({'n': points}), style: t.mono(11, color: CsColors.gold)),
       ],
     );
   }
@@ -148,9 +149,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             child: Row(children: [
               CsSegmented<_AwardFilter>(
                 segments: {
-                  _AwardFilter.all: 'All ${all.length}',
-                  _AwardFilter.unlocked: 'Earned $unlocked',
-                  _AwardFilter.locked: 'Locked $locked',
+                  _AwardFilter.all: 'All {n}'.trf({'n': all.length}),
+                  _AwardFilter.unlocked: 'Earned {n}'.trf({'n': unlocked}),
+                  _AwardFilter.locked: 'Locked {n}'.trf({'n': locked}),
                 },
                 selected: _filter,
                 onChanged: (f) => setState(() => _filter = f),
@@ -221,7 +222,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
         return CsDialog(
           icon: a.icon,
           iconColor: a.isUnlocked ? CsColors.gold : CsColors.ink45,
-          eyebrow: '${a.category.label} · ${a.rarityName} · ${a.points} pts',
+          eyebrow: '${a.category.label.tr} · ${a.rarityName.tr} · ${'{n} pts'.trf({'n': a.points})}',
           title: a.title,
           message: a.description,
           content: Column(
@@ -235,16 +236,16 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                 SizedBox(height: cs(14)),
               ],
               Row(children: [
-                Text('+${a.xpReward} XP', style: t.mono(12, color: CsColors.xp)),
+                Text('+{n} XP'.trf({'n': a.xpReward}), style: t.mono(12, color: CsColors.xp)),
                 SizedBox(width: cs(16)),
-                CsCoins('+${a.coinReward}', size: 12, suffix: ' CR'),
+                CsCoins('+${a.coinReward}', size: 12, suffix: ' ${'CR'.tr}'),
               ]),
               if (a.isUnlocked) ...[
                 SizedBox(height: cs(14)),
                 Text(
                   [
-                    if (a.unlockedAt != null) 'EARNED ${_formatDate(a.unlockedAt!).toUpperCase()}' else 'EARNED',
-                    a.rewardClaimed ? 'REWARD CLAIMED' : 'REWARD PENDING',
+                    if (a.unlockedAt != null) 'EARNED {time}'.trf({'time': _formatDate(a.unlockedAt!).toUpperCase()}) else 'EARNED'.tr,
+                    (a.rewardClaimed ? 'REWARD CLAIMED' : 'REWARD PENDING').tr,
                   ].join(' · '),
                   style: t.mono(11, color: a.rewardClaimed ? CsColors.mint : CsColors.gold),
                 ),
@@ -283,7 +284,7 @@ class _AwardTile extends StatelessWidget {
     final Widget status;
     if (a.isUnlocked) {
       status = Text(
-        a.rewardClaimed ? 'CLAIMED' : 'REWARD PENDING',
+        (a.rewardClaimed ? 'CLAIMED' : 'REWARD PENDING').tr,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: t.mono(9, color: a.rewardClaimed ? CsColors.mint : CsColors.gold),
@@ -313,7 +314,7 @@ class _AwardTile extends StatelessWidget {
           Flexible(
             flex: 4,
             child: Text(
-              a.rarityName.toUpperCase(),
+              a.rarityName.tr.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.right,
@@ -324,13 +325,13 @@ class _AwardTile extends StatelessWidget {
         SizedBox(height: cs(8)),
         Expanded(
           child: _WordSafeTitle(
-            a.title,
+            a.title.tr,
             style: t.display(15, weight: FontWeight.w700, em: 0, height: 1.15, color: titleColor),
           ),
         ),
         // How to earn it, right on the card (the dialog has the full text).
         Text(
-          a.description,
+          a.description.tr,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: t.display(11, weight: FontWeight.w400, em: 0, height: 1.3, color: CsColors.ink60),
@@ -339,7 +340,7 @@ class _AwardTile extends StatelessWidget {
         status,
         SizedBox(height: cs(8)),
         Row(children: [
-          Text('+${a.xpReward} XP', maxLines: 1, style: t.mono(9, color: CsColors.xp)),
+          Text('+{n} XP'.trf({'n': a.xpReward}), maxLines: 1, style: t.mono(9, color: CsColors.xp)),
           SizedBox(width: cs(10)),
           Flexible(child: CsCoins('+${a.coinReward}', size: 9)),
         ]),
@@ -360,13 +361,13 @@ String _formatDate(DateTime date) {
   final difference = now.difference(date);
 
   if (difference.inDays > 0) {
-    return '${difference.inDays}d ago';
+    return '{n}d ago'.trf({'n': difference.inDays});
   } else if (difference.inHours > 0) {
-    return '${difference.inHours}h ago';
+    return '{n}h ago'.trf({'n': difference.inHours});
   } else if (difference.inMinutes > 0) {
-    return '${difference.inMinutes}m ago';
+    return '{n}m ago'.trf({'n': difference.inMinutes});
   } else {
-    return 'just now';
+    return 'just now'.tr;
   }
 }
 

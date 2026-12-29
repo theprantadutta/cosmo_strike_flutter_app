@@ -27,6 +27,12 @@ const shownGetters = {
 final shownCtors = RegExp(r'^(Cs(Label|Meta|Chip|Toast|Headline|Section\w*|Tabs?|PrismText|RowLabel)|Text)$');
 final skipCalls = RegExp(r'^(AppLogger|debugPrint|print|assert|RegExp|Exception|StateError|ArgumentError|track\w*|log\w*|setKey|recordError|ValueKey|Key|PageStorageKey)$');
 
+/// In these files any sentence-like string is something the player reads.
+final _uiFiles = RegExp(r'^lib/(screens|widgets|ui|providers)/|^lib/main\.dart|bloc/auth/|models/(battle_pass|user_profile)\.dart|services/comeback');
+
+/// Names, ids and developer texts that look like sentences.
+final _neverText = RegExp(r'services/analytics/|bloc/coins/|ui/cs/cs_(brand|motion)');
+
 class V extends RecursiveAstVisitor<void> {
   V(this.path);
   final String path;
@@ -34,8 +40,9 @@ class V extends RecursiveAstVisitor<void> {
   final unsure = <String>{};
 
   void take(StringLiteral n, String? value) {
+    if (_neverText.hasMatch(path)) return;
     if (value == null || !RegExp(r'\p{L}{2}', unicode: true).hasMatch(value.replaceAll(RegExp(r'\{\w+\}'), ''))) return;
-    if (_shown(n)) {
+    if (_shown(n) || (_uiFiles.hasMatch(path) && !_skipped(n) && RegExp(r'^[A-Z][a-z]|[a-z] [a-z]').hasMatch(value))) {
       keys.add(value);
     } else if (RegExp(r'^[A-Z][a-z]|[a-z] [a-z]').hasMatch(value) && !_skipped(n)) {
       unsure.add('$path: $value');

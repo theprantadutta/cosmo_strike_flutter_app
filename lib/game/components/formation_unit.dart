@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flame/components.dart';
 
+import '../../l10n/tr.dart';
 import '../cosmo_palette.dart';
 import '../cosmo_strike_game.dart';
 import '../game_audio.dart';
@@ -263,7 +264,7 @@ class Formation extends Component with HasGameReference<CosmoStrikeGame> {
     game.chargeOverdrive(GameTuning.wipeOverdriveCharge);
     game.pools.scorePopup(
       _lastKillPos + Vector2(0, -34),
-      'FORMATION WIPE +$awarded',
+      'FORMATION WIPE +{n}'.trf({'n': awarded}),
       color: CosmoPalette.gold,
       scale: 1.25,
       duration: 1.0,

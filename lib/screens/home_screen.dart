@@ -1,7 +1,9 @@
+import 'package:cosmo_strike_flutter_app/utils/title_case.dart';
 import 'dart:math' as math;
 
 import '../debug/demo_mode.dart';
 import 'package:material_ui/material_ui.dart';
+import '../l10n/tr.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -353,7 +355,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
             getIt<AnalyticsFacade>().trackDailyBonusCollected();
             RewardToast.show(
               title: 'SUPPLY DROP',
-              amount: '+$bonusCoins CR',
+              amount: '+{n} CR'.trf({'n': bonusCoins}),
             );
           }
           return success;
@@ -369,7 +371,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                 getIt<AnalyticsFacade>().trackDailyBonusCollected();
                 RewardToast.show(
                   title: 'SUPPLY DROP',
-                  amount: '+$bonusCoins CR',
+                  amount: '+{n} CR'.trf({'n': bonusCoins}),
                 );
                 // Grant the same amount again on ad completion → 2× total.
                 await ads.showRewarded(
@@ -381,7 +383,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                     );
                     RewardToast.show(
                       title: 'DROP DOUBLED',
-                      amount: '+$bonusCoins CR',
+                      amount: '+{n} CR'.trf({'n': bonusCoins}),
                     );
                   },
                 );
@@ -502,24 +504,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   tapText(
-                    'BEST ${_formatCoins(context.watch<GameSettingsCubit>().state.highScore)}',
+                    'BEST {n}'.trf({'n': _formatCoins(context.watch<GameSettingsCubit>().state.highScore)}),
                     () => context.push(AppRoutes.statistics),
                     semanticLabel:
-                        'Best score '
-                        '${context.watch<GameSettingsCubit>().state.highScore}. Open Service Record',
+                        'Best score {n}. Open Service Record'
+                            .trf({'n': context.watch<GameSettingsCubit>().state.highScore}),
                   ),
                   SizedBox(width: cs(22)),
                   BlocBuilder<CoinsCubit, CoinsState>(
                     builder: (context, coinsState) => tapText(
-                      'CR ${_formatCoins(coinsState.total)}',
+                      'CR {n}'.trf({'n': _formatCoins(coinsState.total)}),
                       () => context.push(AppRoutes.store),
                       key: HomeWalkthrough.coinsKey,
-                      tooltip: 'Credits',
-                      semanticLabel: 'Credits: ${coinsState.total}. Open Armory',
+                      tooltip: 'Credits'.tr,
+                      semanticLabel: 'Credits: {n}. Open Armory'.trf({'n': coinsState.total}),
                       // Rolls when the balance changes (claims, buys, ads).
                       child: CsOdometer(
                         value: coinsState.total,
-                        format: (v) => 'CR ${_formatCoins(v)}',
+                        format: (v) => 'CR {n}'.trf({'n': _formatCoins(v)}),
                         style: meta,
                       ),
                     ),
@@ -528,17 +530,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                   if (adsOn) ...[
                     SizedBox(width: cs(12)),
                     Tooltip(
-                      message: 'Watch an ad for ${AdService.freeCoinsPerAd} credits',
+                      message: 'Watch an ad for {n} credits'.trf({'n': AdService.freeCoinsPerAd}),
                       excludeFromSemantics: true,
                       child: CsPressable(
                         onTap: () => _watchForCoins(context),
-                        semanticLabel: 'Watch an ad for ${AdService.freeCoinsPerAd} credits',
+                        semanticLabel: 'Watch an ad for {n} credits'.trf({'n': AdService.freeCoinsPerAd}),
                         child: SizedBox(
                           height: 44,
                           child: Center(
                             child: ExcludeSemantics(
                               child: CsChip(
-                                '+${AdService.freeCoinsPerAd} CR',
+                                '+{n} CR'.trf({'n': AdService.freeCoinsPerAd}),
                                 kind: CsChipKind.outline,
                                 icon: Symbols.play_circle_rounded,
                                 size: 10,
@@ -553,13 +555,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                   ListenableBuilder(
                     listenable: getIt<ProgressionService>(),
                     builder: (context, _) => tapText(
-                      'LV ${getIt<ProgressionService>().level.toString().padLeft(2, '0')}',
+                      'LV {n}'.trf({'n': getIt<ProgressionService>().level.toString().padLeft(2, '0')}),
                       () => context.push(AppRoutes.profile),
                       style: meta.copyWith(color: CsColors.ink),
-                      semanticLabel: 'Pilot Rank ${getIt<ProgressionService>().level}. Open Pilot File',
+                      semanticLabel: 'Pilot Rank {n}. Open Pilot File'
+                          .trf({'n': getIt<ProgressionService>().level}),
                       child: CsOdometer(
                         value: getIt<ProgressionService>().level,
-                        format: (v) => 'LV ${v.toString().padLeft(2, '0')}',
+                        format: (v) => 'LV {n}'.trf({'n': v.toString().padLeft(2, '0')}),
                         style: meta.copyWith(color: CsColors.ink),
                       ),
                     ),
@@ -568,7 +571,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                   CsIconButton(
                     icon: Symbols.more_horiz_rounded,
                     size: 38,
-                    tooltip: 'Menu',
+                    tooltip: 'Menu'.tr,
                     onPressed: () => context.push(AppRoutes.menu),
                   ),
                   CsIconButton(
@@ -576,13 +579,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
                     icon: Symbols.settings_rounded,
                     size: 38,
                     color: CsColors.ink70,
-                    tooltip: 'Settings',
+                    tooltip: 'Settings'.tr,
                     onPressed: () => context.push(AppRoutes.settings),
                   ),
                   SizedBox(width: cs(8)),
                   CsPressable(
                     key: HomeWalkthrough.profileKey,
-                    semanticLabel: 'Pilot File',
+                    semanticLabel: 'Pilot File'.tr,
                     onTap: () => context.push(AppRoutes.profile),
                     child: CsAvatarRing(
                       name: authState.displayName,
@@ -611,7 +614,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
         builder: (context, snap) {
           final level = _nextLevel(snap.data ?? const []);
           return Text(
-            '${level.toString().padLeft(2, '0')}  /  ${CampaignCatalog.biomeNameFor(level)}'.toUpperCase(),
+            '${level.toString().padLeft(2, '0')}  /  ${titleCaseName(CampaignCatalog.biomeNameFor(level)).tr}'.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: context.type.mono(12, color: CsColors.ink, weight: FontWeight.w700, em: .08),
@@ -736,10 +739,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
             child: SizedBox(
               width: context.cs(100),
               child: _HomeKey(
-                label: armed != null ? 'Armed' : 'Gear ${state.totalOwned.toString().padLeft(2, '0')}',
+                label: armed != null ? 'Armed' : 'Gear {n}'.trf({'n': state.totalOwned.toString().padLeft(2, '0')}),
                 semanticLabel: armed != null
-                    ? 'Tactical Gear, ${CsIcons.powerUpLabel(armed)} armed'
-                    : 'Tactical Gear, ${state.totalOwned} in stock',
+                    ? 'Tactical Gear, {name} armed'.trf({'name': CsIcons.powerUpLabel(armed).tr})
+                    : 'Tactical Gear, {n} in stock'.trf({'n': state.totalOwned}),
                 onTap: () => _openLoadoutSheet(theme, state),
               ),
             ),
@@ -777,7 +780,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
           itemName: 'Watched ad',
           metadata: const {'placement': 'home_free_coins'},
         );
-        RewardToast.show(amount: '+$amount CR');
+        RewardToast.show(amount: '+{n} CR'.trf({'n': amount}));
       },
     );
   }
@@ -795,44 +798,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
       HomeNavItem(
         key: HomeWalkthrough.dailyChallengesKey,
         icon: Symbols.task_alt_rounded,
-        label: 'Directives',
+        label: 'Directives'.tr,
         badge: dailyProgress,
         dot: unclaimed != null,
         semanticLabel: [
-          'Daily Directives',
-          if (dailyProgress != null) '${daily.completedCount} of ${daily.totalCount} complete',
-          if (unclaimed != null) 'reward ready',
+          'Daily Directives'.tr,
+          if (dailyProgress != null) '{done} of {total} complete'.trf({'done': daily.completedCount, 'total': daily.totalCount}),
+          if (unclaimed != null) 'reward ready'.tr,
         ].join(', '),
         onTap: () => context.push(AppRoutes.dailyChallenges),
       ),
       HomeNavItem(
         icon: Symbols.military_tech_rounded,
-        label: 'Frontline',
-        badge: 'T$passTier',
-        semanticLabel: 'Frontline, tier $passTier',
+        label: 'Frontline'.tr,
+        badge: 'T{n}'.trf({'n': passTier}),
+        semanticLabel: 'Frontline, tier {n}'.trf({'n': passTier}),
         onTap: () => context.push(AppRoutes.battlePass),
       ),
       HomeNavItem(
         icon: Symbols.trophy_rounded,
-        label: 'Cups',
-        semanticLabel: 'Sector Cups',
+        label: 'Cups'.tr,
+        semanticLabel: 'Sector Cups'.tr,
         onTap: () => context.push(AppRoutes.tournaments),
       ),
       HomeNavItem(
         icon: Symbols.leaderboard_rounded,
-        label: 'Ranks',
-        semanticLabel: 'Standings',
+        label: 'Ranks'.tr,
+        semanticLabel: 'Standings'.tr,
         onTap: () => context.push(AppRoutes.leaderboard),
       ),
       HomeNavItem(
         icon: Symbols.workspace_premium_rounded,
-        label: 'All access',
+        label: 'All access'.tr,
         onTap: () => context.push(AppRoutes.premiumBenefits),
       ),
       HomeNavItem(
         key: HomeWalkthrough.storeKey,
         icon: Symbols.storefront_rounded,
-        label: 'Armory',
+        label: 'Armory'.tr,
         onTap: () => context.push(AppRoutes.store),
       ),
     ];
@@ -916,7 +919,7 @@ class _HomeKey extends StatelessWidget {
     return CsPressable(
       onTap: onTap,
       haptic: CsHaptic.light,
-      semanticLabel: semanticLabel ?? label,
+      semanticLabel: semanticLabel ?? label.tr,
       child: Container(
         height: cs(58).clamp(48.0, 84.0),
         padding: EdgeInsets.symmetric(horizontal: cs(8)),
@@ -931,7 +934,7 @@ class _HomeKey extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(
-                loading ? 'LOADING' : label.toUpperCase(),
+                loading ? 'LOADING'.tr : label.tr.toUpperCase(),
                 maxLines: 1,
                 style: cs.type.display(primary ? 20 : 16,
                     weight: FontWeight.w700, em: .05, height: 1, color: fg),
@@ -1119,7 +1122,7 @@ class _GameModeFirstLaunchSheetState extends State<_GameModeFirstLaunchSheet> {
       ]),
       footer: SizedBox(
         height: cs(34),
-        child: Text(_selected.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
+        child: Text(_selected.description.tr, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
       ),
       cta: CsButton.primary(
         label: 'Lock in',
@@ -1140,7 +1143,7 @@ class _GameModeFirstLaunchSheetState extends State<_GameModeFirstLaunchSheet> {
         Icon(CsIcons.mode(mode), size: cs(20), color: on ? CsColors.onLight : CsColors.ink),
         SizedBox(height: cs(6)),
         Text(
-          mode.name.toUpperCase(),
+          mode.name.tr.toUpperCase(),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: cs.type.mono(11, color: on ? CsColors.onLight : CsColors.ink, weight: FontWeight.w600),
@@ -1194,14 +1197,14 @@ class _LoadoutSheet extends StatelessWidget {
               if (entries.isEmpty)
                 Padding(
                   padding: EdgeInsets.symmetric(vertical: cs(20)),
-                  child: Text('No gear in stock. Resupply at the Armory.',
+                  child: Text('No gear in stock. Resupply at the Armory.'.tr,
                       textAlign: TextAlign.center, style: t.body),
                 )
               else
                 for (final e in entries)
                   CsListRow(
                     title: CsIcons.powerUpLabel(e.key),
-                    subtitle: 'In stock · ${e.value}',
+                    subtitle: 'In stock · {n}'.trf({'n': e.value}),
                     leading: CsIconDisc(
                       CsIcons.powerUp(e.key),
                       color: state.armed == e.key ? CsColors.gold : CsColors.ink60,
@@ -1238,14 +1241,14 @@ class _PolicyNotice extends StatelessWidget {
       type: MaterialType.transparency,
       child: CsPressable(
         onTap: onTap,
-        semanticLabel: 'Read the Privacy Policy',
+        semanticLabel: 'Read the Privacy Policy'.tr,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: context.cs(12), vertical: context.cs(6)),
           child: Text.rich(
             TextSpan(style: t.micro, children: [
-              const TextSpan(text: 'BY PLAYING YOU AGREE TO OUR '),
+              TextSpan(text: '${'BY PLAYING YOU AGREE TO OUR'.tr} '),
               TextSpan(
-                text: 'PRIVACY POLICY',
+                text: 'PRIVACY POLICY'.tr,
                 style: t.micro.copyWith(color: CsColors.ink70, decoration: TextDecoration.underline),
               ),
             ]),

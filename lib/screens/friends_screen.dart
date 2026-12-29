@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/widgets/ads/banner_ad_widget.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:cosmo_strike_flutter_app/models/user_profile.dart';
@@ -54,7 +55,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
           size: 36,
           bordered: false,
           color: CsColors.ink60,
-          tooltip: 'Refresh',
+          tooltip: 'Refresh'.tr,
           onPressed: _loadData,
         ),
       ],
@@ -123,7 +124,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
       style: t.body.copyWith(color: CsColors.ink),
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: 'Pilot name or email',
+        hintText: 'Pilot name or email'.tr,
         prefixIcon: const Icon(Symbols.search_rounded, color: CsColors.ink45, size: 20),
         prefixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 32),
         suffixIcon: friendsState.searchQuery.isNotEmpty
@@ -132,7 +133,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
                 size: 30,
                 bordered: false,
                 color: CsColors.ink60,
-                tooltip: 'Clear search',
+                tooltip: 'Clear search'.tr,
                 onPressed: () {
                   _searchController.clear();
                   ref.read(friendsProvider.notifier).clearSearch();
@@ -167,16 +168,16 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
         ),
       ),
       Text(
-        state.friends.length == 1 ? 'WINGMATE' : 'WINGMATES',
+        (state.friends.length == 1 ? 'WINGMATE' : 'WINGMATES').tr,
         style: t.mono(12, em: 0.06, color: CsColors.ink60),
       ),
       SizedBox(height: cs(14)),
       if (received > 0)
         CsPressable(
           onTap: () => _setTab(_Tab.requests),
-          semanticLabel: '$received new requests',
+          semanticLabel: '{n} new requests'.trf({'n': received}),
           child: CsChip(
-            received == 1 ? '1 new request' : '$received new requests',
+            (received == 1 ? '1 new request' : '{n} new requests').trf({'n': received}),
             kind: CsChipKind.pink,
             icon: Symbols.mail_rounded,
             size: 10,
@@ -184,13 +185,13 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
         )
       else
         Text(
-          sent > 0 ? '$sent PENDING SENT' : 'NO PENDING REQUESTS',
+          (sent > 0 ? '{n} PENDING SENT' : 'NO PENDING REQUESTS').trf({'n': sent}),
           style: t.mono(10, color: CsColors.ink45),
         ),
       const Spacer(),
       SizedBox(height: cs(14)),
       Text(
-        'Find a pilot by name or email, then tap Add to send a request.',
+        'Find a pilot by name or email, then tap Add to send a request.'.tr,
         style: t.display(12, weight: FontWeight.w400, em: 0, height: 1.4, color: CsColors.ink45),
       ),
     ];
@@ -212,10 +213,10 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
         hasData = state.friends.isNotEmpty;
     }
     if (ts == null && !hasData) return null;
-    final label = ts == null ? 'No cache yet' : 'Updated ${_relativeAge(ts)}';
+    final label = ts == null ? 'No cache yet'.tr : 'Updated {time}'.trf({'time': _relativeAge(ts)});
     return Flexible(
       child: CsPressable(
-        semanticLabel: '$label. Tap to refresh',
+        semanticLabel: '{status}. Tap to refresh'.trf({'status': label}),
         onTap: () => ref.read(friendsProvider.notifier).refresh(),
         child: SizedBox(height: 44, child: Center(child: CsMeta(label))),
       ),
@@ -224,11 +225,11 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
 
   String _relativeAge(DateTime ts) {
     final diff = DateTime.now().difference(ts);
-    if (diff.inSeconds < 5) return 'just now';
-    if (diff.inSeconds < 60) return '${diff.inSeconds}s ago';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    return '${diff.inDays}d ago';
+    if (diff.inSeconds < 5) return 'just now'.tr;
+    if (diff.inSeconds < 60) return '{n}s ago'.trf({'n': diff.inSeconds});
+    if (diff.inMinutes < 60) return '{n}m ago'.trf({'n': diff.inMinutes});
+    if (diff.inHours < 24) return '{n}h ago'.trf({'n': diff.inHours});
+    return '{n}d ago'.trf({'n': diff.inDays});
   }
 
   Widget _buildFriendsList(FriendsState friendsState) {
@@ -278,7 +279,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
               size: 34,
               bordered: false,
               color: CsColors.pink,
-              tooltip: 'Remove wingmate',
+              tooltip: 'Remove wingmate'.tr,
               onPressed: () => _showRemoveFriendDialog(friend),
             ),
           ]),
@@ -304,13 +305,13 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
       padding: EdgeInsets.zero,
       children: [
         if (receivedRequests.isNotEmpty) ...[
-          CsLabel('Received (${receivedRequests.length})'),
+          CsLabel('Received ({n})'.trf({'n': receivedRequests.length})),
           SizedBox(height: cs(4)),
           for (final request in receivedRequests)
             CsListRow(
               leading: _Avatar(name: request.fromUserName, photoUrl: request.fromUserPhotoUrl),
               title: request.fromUserName,
-              below: _mono('SENT ${request.formattedDate}'.toUpperCase()),
+              below: _mono('SENT {time}'.trf({'time': request.formattedDate}).toUpperCase()),
               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                 CsButton.text(
                   label: 'Decline',
@@ -328,13 +329,13 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
           SizedBox(height: cs(22)),
         ],
         if (sentRequests.isNotEmpty) ...[
-          CsLabel('Sent (${sentRequests.length})'),
+          CsLabel('Sent ({n})'.trf({'n': sentRequests.length})),
           SizedBox(height: cs(4)),
           for (final request in sentRequests)
             CsListRow(
               leading: _Avatar(name: request.toUserName),
               title: request.toUserName,
-              below: _mono('SENT ${request.formattedDate}'.toUpperCase()),
+              below: _mono('SENT {time}'.trf({'time': request.formattedDate}).toUpperCase()),
               trailing: const CsChip('Pending', icon: Symbols.schedule_rounded),
             ),
         ],
@@ -400,17 +401,17 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
       leading: _Avatar(name: user.publicLabel, photoUrl: user.photoUrl),
       title: user.publicLabel,
       titleTrailing: Text(
-        user.status.displayName.toUpperCase(),
+        user.status.displayName.tr.toUpperCase(),
         maxLines: 1,
         style: t.mono(9, color: statusColor),
       ),
       subtitle: user.statusMessage,
       below: Text.rich(
         TextSpan(children: [
-          TextSpan(text: 'BEST ${_formatThousands(user.highScore)}', style: const TextStyle(color: CsColors.gold)),
+          TextSpan(text: 'BEST {n}'.trf({'n': _formatThousands(user.highScore)}), style: const TextStyle(color: CsColors.gold)),
           // Level, not games: the friends API doesn't send a games count,
           // so this always read "0 GAMES".
-          TextSpan(text: '  ·  LV ${user.level}'),
+          TextSpan(text: '  ·  ${'LV {n}'.trf({'n': user.level})}'),
         ]),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -533,7 +534,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
       context,
       eyebrow: 'Squadron',
       title: 'Remove wingmate?',
-      message: 'Drop ${friend.displayName} from your squadron?',
+      message: 'Drop {name} from your squadron?'.trf({'name': friend.displayName}),
       confirmLabel: 'Remove',
       destructive: true,
     );
@@ -543,7 +544,7 @@ class _FriendsScreenState extends ConsumerState<FriendsScreen> {
       getIt<AnalyticsFacade>().trackFriendRemoved();
     }
     if (success && mounted) {
-      showCsToast(context, '${friend.displayName} left your squadron.');
+      showCsToast(context, '{name} left your squadron.'.trf({'name': friend.displayName}));
     }
   }
 }

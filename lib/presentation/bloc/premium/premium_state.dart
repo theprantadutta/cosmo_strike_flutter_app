@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/models/premium_cosmetics.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart';
 
@@ -159,7 +160,8 @@ class PremiumState extends Equatable {
     }
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     final d = expiry.toLocal();
-    return 'Renews ${months[d.month - 1]} ${d.day}, ${d.year}';
+    return 'Renews {month} {day}, {year}'
+        .trf({'month': months[d.month - 1].tr, 'day': d.day, 'year': d.year});
   }
 
   /// Check if a theme is owned

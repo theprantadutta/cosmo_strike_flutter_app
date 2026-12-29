@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/models/control_settings.dart';
 import 'package:cosmo_strike_flutter_app/services/analytics/run_session.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
@@ -139,8 +140,9 @@ class _FlightPadState extends State<FlightPad> {
   Widget build(BuildContext context) {
     final side = widget.settings.padSize;
     final held = _touches.isNotEmpty;
+    final fireLabel = widget.settings.autoFire ? 'MSL'.tr : 'FIRE'.tr;
     return Semantics(
-      label: '${_scheme.label} steering',
+      label: '{controls} steering'.trf({'controls': _scheme.label.tr}),
       child: Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: _down,
@@ -163,7 +165,7 @@ class _FlightPadState extends State<FlightPad> {
                   scheme: _scheme,
                   direction: _scheme == ControlScheme.joystick ? stick : _dir,
                   keys: _keys,
-                  fireLabel: widget.settings.autoFire ? 'MSL' : 'FIRE',
+                  fireLabel: fireLabel,
                 ),
               ),
             ),
@@ -333,7 +335,7 @@ class _FireButtonState extends State<FireButton> {
     final held = _fingers.isNotEmpty;
     return Semantics(
       button: true,
-      label: 'Fire',
+      label: 'Fire'.tr,
       excludeSemantics: true,
       child: Listener(
         behavior: HitTestBehavior.opaque,
@@ -349,7 +351,7 @@ class _FireButtonState extends State<FireButton> {
             color: held ? CsColors.ink : CsColors.raised,
             border: Border.all(color: CsColors.ink, width: 1.5),
           ),
-          child: Text('FIRE',
+          child: Text('FIRE'.tr,
               style: cs.type.mono(14,
                   em: .06,
                   color: held ? CsColors.onLight : CsColors.ink,

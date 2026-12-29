@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart';
 
@@ -240,12 +241,15 @@ class _DailyBonusPopupState extends State<DailyBonusPopup> {
                 // Where the pilot is on the ladder; the title already
                 // names the Supply Drop.
                 Text(
-                  'DAY $currentDay OF ${status.weekRewards.isNotEmpty ? status.weekRewards.length : 7}',
+                  'DAY {n} OF {total}'.trf({
+                    'n': currentDay,
+                    'total': status.weekRewards.isNotEmpty ? status.weekRewards.length : 7,
+                  }),
                   style: t.mono(11, em: .16),
                 ),
                 SizedBox(height: cs(6)),
                 Text(
-                  status.canClaim ? 'Supply Drop inbound.' : 'Next drop tomorrow.',
+                  (status.canClaim ? 'Supply Drop inbound.' : 'Next drop tomorrow.').tr,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: t.display(24, em: -0.03, height: 1.05),
@@ -258,7 +262,7 @@ class _DailyBonusPopupState extends State<DailyBonusPopup> {
             Padding(
               padding: EdgeInsets.only(top: cs(12)),
               child: CsChip(
-                '${status.currentStreak}-day streak',
+                '{n}-day streak'.trf({'n': status.currentStreak}),
                 kind: CsChipKind.pink,
                 icon: Symbols.local_fire_department_rounded,
               ),
@@ -270,7 +274,7 @@ class _DailyBonusPopupState extends State<DailyBonusPopup> {
             size: 34,
             bordered: false,
             color: CsColors.ink60,
-            tooltip: 'Close',
+            tooltip: 'Close'.tr,
             onPressed: widget.onClose,
           ),
         ],
@@ -353,7 +357,7 @@ class _WeekRow extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('D$day', maxLines: 1, style: t.mono(9, color: isToday ? CsColors.ink : CsColors.ink45, em: 0.12)),
+            Text('D{n}'.trf({'n': day}), maxLines: 1, style: t.mono(9, color: isToday ? CsColors.ink : CsColors.ink45, em: 0.12)),
             SizedBox(height: cs(6)),
             glyph,
             SizedBox(height: cs(6)),

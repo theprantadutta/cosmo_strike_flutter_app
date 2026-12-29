@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/auth/auth_cubit.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/theme/theme_cubit.dart';
 import 'package:cosmo_strike_flutter_app/router/routes.dart';
@@ -37,13 +38,13 @@ class MenuScreen extends StatelessWidget {
         CsIconButton(
           icon: Symbols.share_rounded,
           bordered: false,
-          tooltip: 'Share the game',
+          tooltip: 'Share the game'.tr,
           onPressed: () => ShareService().shareApp(),
         ),
         CsIconButton(
           icon: Symbols.info_rounded,
           bordered: false,
-          tooltip: 'About',
+          tooltip: 'About'.tr,
           onPressed: () =>
               showCreditsDialog(context, context.read<ThemeCubit>().state.currentTheme),
         ),
@@ -116,7 +117,7 @@ class _MenuKeyState extends State<_MenuKey> {
           Center(
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(label, maxLines: 1, style: t.display(20, em: -.01, color: ink)),
+              child: Text(label.tr, maxLines: 1, style: t.display(20, em: -.01, color: ink)),
             ),
           ),
         ]),

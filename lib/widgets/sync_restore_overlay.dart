@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/services/sync/sync_engine.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 
@@ -161,9 +162,9 @@ class _SyncRestoreOverlayState extends State<SyncRestoreOverlay> {
                         SizedBox(height: cs(16)),
                         CsLabel(copy.eyebrow, color: isFailed ? CsColors.pink : CsColors.ink45),
                         SizedBox(height: cs(6)),
-                        Text(copy.title, style: t.display(26, em: -0.03, height: 1.05)),
+                        Text(copy.title.tr, style: t.display(26, em: -0.03, height: 1.05)),
                         SizedBox(height: cs(10)),
-                        Text(copy.body, style: t.body.copyWith(fontSize: cs(14))),
+                        Text(copy.body.tr, style: t.body.copyWith(fontSize: cs(14))),
                         if (copy.spinning) ...[
                           SizedBox(height: cs(22)),
                           LayoutBuilder(

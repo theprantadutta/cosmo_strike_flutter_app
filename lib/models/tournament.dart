@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart' show GameMode;
 
 enum TournamentType {
@@ -211,15 +212,15 @@ class Tournament {
   String get timeRemainingFormatted {
     final duration = timeRemaining;
     if (duration.isNegative || duration == Duration.zero) {
-      return status == TournamentStatus.upcoming ? 'Starting' : 'Ended';
+      return (status == TournamentStatus.upcoming ? 'Starting' : 'Ended').tr;
     }
 
     if (duration.inDays > 0) {
-      return '${duration.inDays}d ${duration.inHours % 24}h';
+      return '{n}d {n2}h'.trf({'n': duration.inDays, 'n2': duration.inHours % 24});
     } else if (duration.inHours > 0) {
-      return '${duration.inHours}h ${duration.inMinutes % 60}m';
+      return '{n}h {n2}m'.trf({'n': duration.inHours, 'n2': duration.inMinutes % 60});
     } else {
-      return '${duration.inMinutes}m ${duration.inSeconds % 60}s';
+      return '{n}m {n2}s'.trf({'n': duration.inMinutes, 'n2': duration.inSeconds % 60});
     }
   }
 

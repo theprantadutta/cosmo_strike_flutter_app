@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/auth/auth_cubit.dart';
@@ -324,7 +325,7 @@ class _LoadingScreenState extends State<LoadingScreen>
         stackTrace,
         reason: 'Loading screen init failed',
       );
-      _handleError('Initialization failed: $error');
+      _handleError('Initialization failed: {error}'.trf({'error': error}));
     }
   }
 

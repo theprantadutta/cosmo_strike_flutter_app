@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 
 enum UserStatus {
   online,
@@ -270,13 +271,13 @@ class FriendRequest {
     final difference = now.difference(createdAt);
 
     if (difference.inDays > 0) {
-      return '${difference.inDays}d ago';
+      return '{n}d ago'.trf({'n': difference.inDays});
     } else if (difference.inHours > 0) {
-      return '${difference.inHours}h ago';
+      return '{n}h ago'.trf({'n': difference.inHours});
     } else if (difference.inMinutes > 0) {
-      return '${difference.inMinutes}m ago';
+      return '{n}m ago'.trf({'n': difference.inMinutes});
     } else {
-      return 'Just now';
+      return 'Just now'.tr;
     }
   }
 }

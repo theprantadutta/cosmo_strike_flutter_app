@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter_inapp_purchase/flutter_inapp_purchase.dart' as iap;
 import 'package:material_ui/material_ui.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 
 import 'package:cosmo_strike_flutter_app/models/premium_cosmetics.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/premium/premium_cubit.dart' show PremiumContent;
@@ -49,17 +50,19 @@ class FreeTrial {
   final int count;
   final FreeTrialUnit unit;
 
-  String get _unitWord => switch (unit) {
-        FreeTrialUnit.day => 'day',
-        FreeTrialUnit.month => 'month',
-        FreeTrialUnit.year => 'year',
+  /// "7-day free trial".
+  String get label => switch (unit) {
+        FreeTrialUnit.day => '{n}-day free trial'.trf({'n': count}),
+        FreeTrialUnit.month => '{n}-month free trial'.trf({'n': count}),
+        FreeTrialUnit.year => '{n}-year free trial'.trf({'n': count}),
       };
 
-  /// "7-day free trial".
-  String get label => '$count-$_unitWord free trial';
-
   /// "7 days" / "1 month".
-  String get duration => '$count $_unitWord${count == 1 ? '' : 's'}';
+  String get duration => switch (unit) {
+        FreeTrialUnit.day => (count == 1 ? '1 day' : '{n} days').trf({'n': count}),
+        FreeTrialUnit.month => (count == 1 ? '1 month' : '{n} months').trf({'n': count}),
+        FreeTrialUnit.year => (count == 1 ? '1 year' : '{n} years').trf({'n': count}),
+      };
 
   static FreeTrial? _of(int n, String unit) {
     if (n <= 0) return null;
@@ -133,20 +136,20 @@ class StrikeCommandQuote {
   final String? badge;
 
   /// The line under the plan's price.
-  String get note => trial?.label ?? plan.billedLabel;
+  String get note => trial?.label ?? plan.billedLabel.tr;
 
   /// The renewal disclosure under the Subscribe button.
-  String get disclosure => trial != null
-      ? 'Free for ${trial!.duration}, then $price${plan.cadence} · cancel anytime'
-      : '$price${plan.cadence}, renews automatically · cancel anytime';
+  String get disclosure => _disclosure('$price${plan.cadence.tr}');
+
+  String _disclosure(String amount) => trial != null
+      ? 'Free for {time}, then {price} · cancel anytime'.trf({'time': trial!.duration, 'price': amount})
+      : '{price}, renews automatically · cancel anytime'.trf({'price': amount});
 
   /// [disclosure] as rendered: the price + cadence are glued (no-break
   /// spaces, a word joiner after "/") so "BDT 5,700.00/yr" never splits
   /// across lines.
-  String get disclosureDisplay {
-    final glued = '${price.replaceAll(' ', '\u00A0')}${plan.cadence.replaceAll('/', '/\u2060')}';
-    return disclosure.replaceFirst('$price${plan.cadence}', glued);
-  }
+  String get disclosureDisplay =>
+      _disclosure('${price.replaceAll(' ', '\u00A0')}${plan.cadence.tr.replaceAll('/', '/\u2060')}');
 
   /// Live quotes for both plans (fallback prices until the store loads).
   static List<StrikeCommandQuote> fromStore() {
@@ -158,7 +161,7 @@ class StrikeCommandQuote {
           plan: plan,
           price: purchases.getStorePriceOrDefault(plan.productId, plan.fallbackPrice),
           trial: FreeTrial.fromProduct(purchases.getProduct(plan.productId)),
-          badge: plan == StrikeCommandPlan.annual && pct != null ? 'Save $pct%' : null,
+          badge: plan == StrikeCommandPlan.annual && pct != null ? 'Save {pct}%'.trf({'pct': pct}) : null,
         ),
     ];
   }
@@ -276,7 +279,7 @@ class _PlanCard extends StatelessWidget {
           child: Text.rich(
             TextSpan(children: [
               TextSpan(text: quote.price, style: t.number(30, em: -0.03, height: 1.05)),
-              TextSpan(text: ' ${quote.plan.cadence}', style: t.mono(12, color: CsColors.ink45, em: 0.02)),
+              TextSpan(text: ' ${quote.plan.cadence.tr}', style: t.mono(12, color: CsColors.ink45, em: 0.02)),
             ]),
             maxLines: 1,
           ),
@@ -339,13 +342,13 @@ class StrikeCommandFooter extends StatelessWidget {
       style: fine,
       linkStyle: link,
       leading: [
-        if (status != null) Text('$status', style: fine.copyWith(color: CsColors.cyan)),
+        if (status != null) Text(status!.tr, style: fine.copyWith(color: CsColors.cyan)),
         CsPressable(
           onTap: restoring ? null : onRestore,
-          semanticLabel: 'Restore purchases',
+          semanticLabel: 'Restore purchases'.tr,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
-            child: Center(widthFactor: 1, child: Text(restoring ? 'Restoring…' : 'Restore purchases', style: link)),
+            child: Center(widthFactor: 1, child: Text((restoring ? 'Restoring…' : 'Restore purchases').tr, style: link)),
           ),
         ),
       ],
@@ -378,10 +381,10 @@ List<StrikeCommandFeature> strikeCommandFeatures() {
   final exhausts = ExhaustType.values.where((e) => e.isPremium).length;
   return [
     const StrikeCommandFeature('No ads', 'No banners, interstitials or ad breaks', icon: Symbols.block_rounded),
-    StrikeCommandFeature('All $sectors premium backlights', 'Every screen colour, for menus and flight',
+    StrikeCommandFeature('All {n} premium backlights'.trf({'n': sectors}), 'Every screen colour, for menus and flight',
         icon: Symbols.contrast_rounded),
-    StrikeCommandFeature('All $liveries premium liveries', 'Every hull pattern', icon: Symbols.rocket_rounded),
-    StrikeCommandFeature('All $exhausts premium exhausts', 'Every engine effect',
+    StrikeCommandFeature('All {n} premium liveries'.trf({'n': liveries}), 'Every hull pattern', icon: Symbols.rocket_rounded),
+    StrikeCommandFeature('All {n} premium exhausts'.trf({'n': exhausts}), 'Every engine effect',
         icon: Symbols.local_fire_department_rounded),
     const StrikeCommandFeature('1.5× credits', '50% more credits from every run', coin: true),
     const StrikeCommandFeature('Tactical Gear resupply', '5× Tactical Gear every billing cycle',
@@ -468,9 +471,9 @@ class _FeatureRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(f.title, style: t.rowTitle),
+              Text(f.title.tr, style: t.rowTitle),
               SizedBox(height: cs(2)),
-              Text(f.detail, style: t.body),
+              Text(f.detail.tr, style: t.body),
             ],
           ),
         ),

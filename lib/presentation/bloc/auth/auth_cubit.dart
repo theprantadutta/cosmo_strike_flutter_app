@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cosmo_strike_flutter_app/core/di/injection.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/coins/coins_cubit.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/game/game_settings_cubit.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/premium/premium_cubit.dart';
@@ -530,7 +531,7 @@ class AuthCubit extends Cubit<AuthState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: 'Could not delete your account: $e',
+          errorMessage: 'Could not delete your account: {error}'.trf({'error': e}),
         ),
       );
       return false;

@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:cosmo_strike_flutter_app/core/di/injection.dart';
+import 'package:cosmo_strike_flutter_app/l10n/server_text.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/models/battle_pass.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/premium/battle_pass_cubit.dart';
 import 'package:cosmo_strike_flutter_app/router/routes.dart';
@@ -74,8 +76,8 @@ class _BattlePassScreenState extends State<BattlePassScreen> {
       if (ok) {
         RewardToast.show(
           icon: Symbols.military_tech_rounded,
-          title: 'TIER $tier CLAIMED',
-          amount: reward.name.toUpperCase(),
+          title: 'TIER {n} CLAIMED'.trf({'n': tier}),
+          amount: serverText(reward.name).toUpperCase(),
         );
       }
     } finally {
@@ -138,7 +140,7 @@ class _BattlePassScreenState extends State<BattlePassScreen> {
         final cs = context.cs;
         final number = _seasonNumber(season);
         return CsScaffold(
-          title: number == null ? 'Frontline' : 'Frontline · Season ${number.toString().padLeft(2, '0')}',
+          title: number == null ? 'Frontline' : 'Frontline · Season {n}'.trf({'n': number.toString().padLeft(2, '0')}),
           trailing: [
             CsMeta(
               _daysRemainingText(season),
@@ -190,13 +192,13 @@ int? _seasonNumber(BattlePassSeason season) {
 }
 
 String _daysRemainingText(BattlePassSeason season) {
-  if (season.hasEnded) return 'Season ended';
+  if (season.hasEnded) return 'Season ended'.tr;
   final days = season.daysRemaining;
   if (days <= 0) {
     final hours = season.timeRemaining.inHours;
-    return hours <= 0 ? 'Ending soon' : '${hours}h left';
+    return hours <= 0 ? 'Ending soon'.tr : '{n}h left'.trf({'n': hours});
   }
-  return days == 1 ? '1 day left' : '$days days left';
+  return (days == 1 ? '1 day left' : '{n} days left').trf({'n': days});
 }
 
 IconData _rewardIcon(BattlePassReward r) => switch (r.type) {
@@ -214,16 +216,16 @@ IconData _rewardIcon(BattlePassReward r) => switch (r.type) {
 
 /// Short mono tile label ("80 CR", "LIVERY", "GEAR").
 String _rewardShort(BattlePassReward r) => switch (r.type) {
-      BattlePassRewardType.coins => '${r.quantity} CR',
-      BattlePassRewardType.xp => '${r.quantity} XP',
-      BattlePassRewardType.theme => 'BACKLIGHT',
-      BattlePassRewardType.skin => 'LIVERY',
-      BattlePassRewardType.trail => 'EXHAUST',
-      BattlePassRewardType.powerUp => r.quantity > 1 ? '${r.quantity}× GEAR' : 'GEAR',
-      BattlePassRewardType.tournamentEntry => 'CUP PASS',
-      BattlePassRewardType.title => 'TITLE',
-      BattlePassRewardType.avatar => 'AVATAR',
-      BattlePassRewardType.special => 'BADGE',
+      BattlePassRewardType.coins => '{n} CR'.trf({'n': r.quantity}),
+      BattlePassRewardType.xp => '{n} XP'.trf({'n': r.quantity}),
+      BattlePassRewardType.theme => 'BACKLIGHT'.tr,
+      BattlePassRewardType.skin => 'LIVERY'.tr,
+      BattlePassRewardType.trail => 'EXHAUST'.tr,
+      BattlePassRewardType.powerUp => r.quantity > 1 ? '{n}× GEAR'.trf({'n': r.quantity}) : 'GEAR'.tr,
+      BattlePassRewardType.tournamentEntry => 'CUP PASS'.tr,
+      BattlePassRewardType.title => 'TITLE'.tr,
+      BattlePassRewardType.avatar => 'AVATAR'.tr,
+      BattlePassRewardType.special => 'BADGE'.tr,
     };
 
 /// Next reward the player will earn — prefers premium when they own the pass,
@@ -271,12 +273,23 @@ class _Header extends StatelessWidget {
     final maxTier = season.levels.length;
     final complete = state.currentTier >= maxTier;
 
-    final words = season.name.trim().split(RegExp(r'\s+'));
-    final parts = words.length < 2
-        ? <String>[season.name]
+    final name = serverText(season.name).trim();
+    final words = name.split(RegExp(r'\s+'));
+    // Arabic stays in one piece: split parts would run left to right.
+    final parts = words.length < 2 || Tr.language == 'ar'
+        ? <String>[name]
         : <String>['${words.sublist(0, words.length - 1).join(' ')} ', words.last];
 
     final next = _findNext(state, season);
+    // The text around the reward's name, which has its own style.
+    final nextLine = next == null
+        ? const ['', '']
+        : (!next.isPremium
+                ? 'Next reward at Tier {n}: {reward}'
+                : state.isActive
+                    ? 'Next reward at Tier {n}: {reward} (All Access lane)'
+                    : 'Next reward at Tier {n}: {reward} (All Access lane, locked)')
+            .trf({'n': next.tier}).split('{reward}');
 
     final left = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -297,7 +310,7 @@ class _Header extends StatelessWidget {
               textBaseline: TextBaseline.alphabetic,
               children: [
                 // Spelled out: in Syne a bare "T0" reads as the word "To".
-                Text('Tier ', maxLines: 1, style: t.display(22, height: 1)),
+                Text('${'Tier'.tr} ', maxLines: 1, style: t.display(22, height: 1)),
                 // Rolls when a tier is earned.
                 CsOdometer(value: state.currentTier, format: (v) => '$v', style: t.number(22, height: 1)),
                 Text(' / $maxTier', maxLines: 1, style: t.mono(12, color: CsColors.ink45)),
@@ -316,11 +329,11 @@ class _Header extends StatelessWidget {
             ),
             SizedBox(width: cs(14)),
             if (complete)
-              Text('MAX TIER', maxLines: 1, style: t.mono(11, color: CsColors.mint, em: 0.06))
+              Text('MAX TIER'.tr, maxLines: 1, style: t.mono(11, color: CsColors.mint, em: 0.06))
             else
               CsOdometer(
                 value: state.currentXP,
-                format: (v) => '$v/${state.xpForNextTier} XP',
+                format: (v) => '{n}/{total} XP'.trf({'n': v, 'total': state.xpForNextTier}),
                 style: t.mono(11, color: CsColors.ink60, em: 0.06),
               ),
           ],
@@ -336,7 +349,7 @@ class _Header extends StatelessWidget {
               false,
               lockedBehindPro: next.isPremium && !state.isActive,
             ),
-            semanticLabel: 'Next reward details',
+            semanticLabel: 'Next reward details'.tr,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 32),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -344,19 +357,18 @@ class _Header extends StatelessWidget {
                   // Plain sentence: "Next reward at Tier 3: Surge XP (All Access lane)".
                   child: Text.rich(
                     TextSpan(children: [
-                      TextSpan(text: 'Next reward at Tier ${next.tier}: ', style: t.body),
+                      TextSpan(text: nextLine.first, style: t.body),
                       TextSpan(
-                        text: next.reward.name,
+                        text: serverText(next.reward.name),
                         style: t.body.copyWith(
                           color: next.isPremium ? CsColors.gold : CsColors.ink,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      if (next.isPremium)
-                        TextSpan(
-                          text: state.isActive ? ' (All Access lane)' : ' (All Access lane, locked)',
-                          style: t.body.copyWith(color: CsColors.gold),
-                        ),
+                      TextSpan(
+                        text: nextLine.last,
+                        style: next.isPremium ? t.body.copyWith(color: CsColors.gold) : t.body,
+                      ),
                     ]),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -415,15 +427,15 @@ class _PremiumCard extends StatelessWidget {
     final String title;
     final String sub;
     if (hasPremium) {
-      title = 'All Access lane active';
+      title = 'All Access lane active'.tr;
       sub = reachedPremium > 0
-          ? '$reachedPremium ${reachedPremium == 1 ? 'reward' : 'rewards'} to claim'
-          : (state.isValid ? 'All caught up' : 'Season closed');
+          ? (reachedPremium == 1 ? '1 reward to claim' : '{n} rewards to claim').trf({'n': reachedPremium})
+          : (state.isValid ? 'All caught up'.tr : 'Season closed'.tr);
     } else {
-      title = 'All Access lane locked';
+      title = 'All Access lane locked'.tr;
       sub = reachedPremium > 0
-          ? '$reachedPremium ${reachedPremium == 1 ? 'reward' : 'rewards'} waiting'
-          : '$totalPremium All Access rewards this season';
+          ? (reachedPremium == 1 ? '1 reward waiting' : '{n} rewards waiting').trf({'n': reachedPremium})
+          : '{n} All Access rewards this season'.trf({'n': totalPremium});
     }
 
     return Container(
@@ -506,8 +518,8 @@ class _AdXpButtonState extends State<_AdXpButton> {
         bp.flushXP();
         RewardToast.show(
           icon: Symbols.bolt_rounded,
-          title: 'XP BOOST',
-          amount: '+50 FRONTLINE XP',
+          title: 'XP BOOST'.tr,
+          amount: '+50 FRONTLINE XP'.tr,
         );
       },
     );
@@ -521,7 +533,7 @@ class _AdXpButtonState extends State<_AdXpButton> {
     final cs = context.cs;
     final enabled = ads.canShowCapped(AdService.capBattlePassXp);
     final remaining = ads.dailyRemaining(AdService.capBattlePassXp);
-    final note = enabled ? '$remaining left' : (remaining == 0 ? 'Tomorrow' : 'No ad yet');
+    final note = enabled ? '{n} left'.trf({'n': remaining}) : (remaining == 0 ? 'Tomorrow' : 'No ad yet').tr;
 
     return CsButton.secondary(
       label: 'Watch ad · +50 XP',
@@ -607,8 +619,14 @@ class _TierStrip extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        CsLabel('All', size: 10, color: CsColors.gold),
-                        CsLabel('Access', size: 10, color: CsColors.gold),
+                        // One word per line.
+                        for (final word in 'All Access'.tr.split(' '))
+                          Text(
+                            word.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.mono(10, color: CsColors.gold, em: 0.16),
+                          ),
                       ])),
             ),
           ],
@@ -632,7 +650,7 @@ class _TierStrip extends StatelessWidget {
                 SizedBox(
                   height: labelH,
                   child: Row(children: [
-                    Text('T${level.level}',
+                    Text('T{n}'.trf({'n': level.level}),
                         style: t.mono(10, color: isCurrent ? CsColors.ink : CsColors.ink45, em: 0.1)),
                     if (level.isMilestone) ...[
                       SizedBox(width: cs(4)),
@@ -640,7 +658,7 @@ class _TierStrip extends StatelessWidget {
                     ],
                     if (isCurrent) ...[
                       SizedBox(width: cs(6)),
-                      Text('NOW', style: t.mono(8, color: CsColors.violet, em: 0.14)),
+                      Text('NOW'.tr, style: t.mono(8, color: CsColors.violet, em: 0.14)),
                     ],
                   ]),
                 ),
@@ -704,7 +722,7 @@ class _TierStrip extends StatelessWidget {
         height: height,
         padding: EdgeInsets.zero,
         onTap: detail,
-        child: _TileLabel(icon: _rewardIcon(reward), iconColor: CsColors.ink45, label: 'CLAIMED', color: CsColors.mint),
+        child: _TileLabel(icon: _rewardIcon(reward), iconColor: CsColors.ink45, label: 'CLAIMED'.tr, color: CsColors.mint),
       );
     }
 
@@ -718,7 +736,7 @@ class _TierStrip extends StatelessWidget {
             ? const Center(child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: CsColors.onLight)))
             : _TileLabel(
                 icon: _rewardIcon(reward),
-                label: 'CLAIM · ${_rewardShort(reward)}',
+                label: 'CLAIM · {reward}'.trf({'reward': _rewardShort(reward)}),
                 color: CsColors.onLight,
               ),
       );
@@ -823,14 +841,18 @@ class _RewardDetailDialog extends StatelessWidget {
       maxWidth: 440,
       icon: _rewardIcon(reward),
       iconColor: accent,
-      eyebrow: 'Tier $tier · ${reward.isPremium ? 'All Access lane' : 'Frontline track'} · ${reward.type.displayName}',
-      title: reward.name,
-      message: reward.description.isNotEmpty ? reward.description : null,
+      eyebrow: 'Tier {n} · {lane} · {type}'.trf({
+        'n': tier,
+        'lane': (reward.isPremium ? 'All Access lane' : 'Frontline track').tr,
+        'type': reward.type.displayName.tr,
+      }),
+      title: serverText(reward.name),
+      message: reward.description.isNotEmpty ? serverText(reward.description) : null,
       content: Wrap(spacing: cs(8), runSpacing: cs(8), children: [
         if (unlocked && !lockedBehindPro)
           const CsChip('Unlocked', kind: CsChipKind.mint, icon: Symbols.check_circle_rounded)
         else if (!unlocked)
-          CsChip('Reach tier $tier to unlock', icon: Symbols.lock_rounded),
+          CsChip('Reach tier {n} to unlock'.trf({'n': tier}), icon: Symbols.lock_rounded),
         if (lockedBehindPro) const CsChip('All Access lane', kind: CsChipKind.gold, icon: Symbols.workspace_premium_rounded),
       ]),
       actions: [

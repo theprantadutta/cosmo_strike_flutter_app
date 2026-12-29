@@ -13,6 +13,7 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import '../l10n/tr.dart';
 import '../data/database/app_database.dart';
 import '../debug/demo_mode.dart';
 import '../game/components/power_up.dart';
@@ -39,6 +40,7 @@ import '../models/achievement.dart' show RunCommendationStats;
 import '../services/level_pack_service.dart';
 import '../services/achievement_service.dart';
 import '../utils/campaign_catalog.dart';
+import '../utils/title_case.dart';
 import '../services/ads/ad_service.dart';
 import '../services/analytics/analytics_facade.dart';
 import '../services/analytics/run_session.dart';
@@ -1157,7 +1159,7 @@ class _GameplayScreenState extends State<GameplayScreen>
       capKey: AdService.capFreePowerUp,
       onReward: () {
         _game.applyPowerUp(PowerUpKind.life);
-        RewardToast.show(title: 'HULL RESTORED', amount: '+1 SHIP');
+        RewardToast.show(title: 'HULL RESTORED', amount: '+1 SHIP'.tr);
       },
     );
     if (!shown && mounted) {
@@ -1681,7 +1683,7 @@ class _Hud extends StatelessWidget {
               SizedBox(width: cs(14)),
               CsIconButton(
                 icon: Symbols.pause_rounded,
-                tooltip: 'Pause',
+                tooltip: 'Pause'.tr,
                 onPressed: game.pauseGame,
               ),
             ],
@@ -1748,7 +1750,7 @@ class _ScoreBlock extends StatelessWidget {
         plate(Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('HULL', style: meta),
+            Text('HULL'.tr, style: meta),
             SizedBox(width: cs(10)),
             ValueListenableBuilder<double>(
               valueListenable: game.healthNotifier,
@@ -1780,7 +1782,7 @@ class _ScoreBlock extends StatelessWidget {
               ValueListenableBuilder<int>(
                 valueListenable: game.killsNotifier,
                 builder: (_, kills, _) =>
-                    Text('KILLS $kills', style: meta.copyWith(color: CsColors.ink70)),
+                    Text('KILLS {n}'.trf({'n': kills}), style: meta.copyWith(color: CsColors.ink70)),
               ),
               // Time Attack countdown, hidden in modes without a clock.
               ValueListenableBuilder<int>(
@@ -1790,7 +1792,7 @@ class _ScoreBlock extends StatelessWidget {
                   return Padding(
                     padding: EdgeInsets.only(left: cs(14)),
                     child: Text(
-                      'TIME ${secs ~/ 60}:${_two(secs % 60)}',
+                      'TIME {time}'.trf({'time': '${secs ~/ 60}:${_two(secs % 60)}'}),
                       style: meta.copyWith(color: secs <= 30 ? CsColors.pink : CsColors.ink),
                     ),
                   );
@@ -1830,7 +1832,7 @@ class _BossBar extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      game.level.boss.name.toUpperCase(),
+                      game.level.boss.name.tr.toUpperCase(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: style,
@@ -1919,7 +1921,7 @@ class _MissileChip extends StatelessWidget {
           final armed = ammo > 0;
           return Semantics(
             button: true,
-            label: armed ? 'Missile, $ammo ready' : 'Missile, empty',
+            label: armed ? 'Missile, {n} ready'.trf({'n': ammo}) : 'Missile, empty'.tr,
             child: HudPopOnRise(
               value: ammo,
               child: AnimatedOpacity(
@@ -1975,6 +1977,9 @@ class _OverdriveButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     final size = sizeFor(cs);
+    // Looked up here: the builders below run every frame while it is active.
+    final activeText = 'ACTIVE'.tr;
+    final activeSemantics = 'Overdrive active'.tr;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: game.activateOverdrive,
@@ -1990,26 +1995,26 @@ class _OverdriveButton extends StatelessWidget {
                 final Widget body;
                 final String semantics;
                 if (active > 0) {
-                  semantics = 'Overdrive active';
+                  semantics = activeSemantics;
                   body = CsRingProgress(
                     value: active,
                     size: size,
                     stroke: 3,
                     trackColor: CsColors.hairline,
                     fill: CsColors.raised,
-                    child: _label(cs, size, Symbols.bolt_rounded, 'ACTIVE', CsColors.gold),
+                    child: _label(cs, size, Symbols.bolt_rounded, activeText, CsColors.gold),
                   );
                 } else if (ready) {
-                  semantics = 'Overdrive ready, tap to fire';
+                  semantics = 'Overdrive ready, tap to fire'.tr;
                   body = CsPrismRing(
                     circle: true,
                     width: 3,
                     fill: CsColors.ink,
-                    child: _label(cs, size, Symbols.bolt_rounded, 'TAP', CsColors.onLight),
+                    child: _label(cs, size, Symbols.bolt_rounded, 'TAP'.tr, CsColors.onLight),
                   );
                 } else {
                   final pct = (meter * 100).round();
-                  semantics = 'Overdrive charging, $pct percent';
+                  semantics = 'Overdrive charging, {n} percent'.trf({'n': pct});
                   body = CsRingProgress(
                     value: meter,
                     size: size,
@@ -2070,9 +2075,9 @@ class _BossWarning extends StatelessWidget {
           children: [
             _hazardRule(cs),
             SizedBox(height: cs(12)),
-            Text('WARNING', style: t.display(44, em: 0.12, height: 1, color: CsColors.pink)),
+            Text('WARNING'.tr, style: t.display(44, em: 0.12, height: 1, color: CsColors.pink)),
             SizedBox(height: cs(8)),
-            Text(name.toUpperCase(), style: t.mono(13, em: 0.3, color: CsColors.ink)),
+            Text(name.tr.toUpperCase(), style: t.mono(13, em: 0.3, color: CsColors.ink)),
             SizedBox(height: cs(12)),
             _hazardRule(cs),
           ],
@@ -2206,7 +2211,7 @@ class _LevelIntroBannerState extends State<_LevelIntroBanner>
     final subtitle = ValueListenableBuilder<int>(
       valueListenable: game.levelNotifier,
       builder: (_, level, _) => CsLabel(
-        'Level ${_two(level)} · ${widget.runLabel}',
+        'Level {level} · {run}'.trf({'level': _two(level), 'run': widget.runLabel.tr}),
         color: CsColors.ink60,
         size: 12,
       ),
@@ -2216,7 +2221,7 @@ class _LevelIntroBannerState extends State<_LevelIntroBanner>
       builder: (_, name, _) => FittedBox(
         fit: BoxFit.scaleDown,
         child: Text(
-          name,
+          titleCaseName(name).tr.toUpperCase(),
           maxLines: 1,
           style: t.display(48, em: -0.04, height: 1),
         ),
@@ -2466,7 +2471,7 @@ class _Callout extends StatelessWidget {
             Container(width: cs(28), height: 2, color: CsColors.pink),
             SizedBox(height: cs(10)),
             Text(
-              text.toUpperCase(),
+              text.tr.toUpperCase(),
               maxLines: 1,
               style: cs.type.display(24, em: 0.08, height: 1),
             ),
@@ -2629,13 +2634,13 @@ class _ReviveOverlayState extends State<_ReviveOverlay>
         const CsLabel('Ship down', color: CsColors.pink),
         SizedBox(height: cs(6)),
         Text(
-          'Resume level ${widget.level}',
+          'Resume level {level}'.trf({'level': widget.level}),
           maxLines: 1,
           style: t.display(36, em: -0.03, height: 1.05),
         ),
         SizedBox(height: cs(10)),
         Text(
-          'SCORE ${widget.score}  ·  WAVE ${widget.wave}',
+          'SCORE {score}  ·  WAVE {wave}'.trf({'score': widget.score, 'wave': widget.wave}),
           maxLines: 1,
           style: t.mono(11, em: 0.12, color: CsColors.ink55),
         ),
@@ -2809,7 +2814,7 @@ class _TutorialBanner extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              prompt.title.toUpperCase(),
+                              prompt.title.tr.toUpperCase(),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: t.display(
@@ -2821,7 +2826,7 @@ class _TutorialBanner extends StatelessWidget {
                             ),
                             SizedBox(height: cs(4)),
                             Text(
-                              prompt.body,
+                              prompt.body.tr,
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: t.body.copyWith(color: CsColors.ink70),
@@ -2879,12 +2884,12 @@ class _Flourish extends StatelessWidget {
           children: [
             Icon(icon, size: cs(40), color: CsColors.gold),
             SizedBox(height: cs(8)),
-            Text(title, maxLines: 1, style: t.display(34, height: 1)),
+            Text(title.tr, maxLines: 1, style: t.display(34, height: 1)),
             SizedBox(height: cs(8)),
             if (coins != null)
               CsCoins(coins!, prefix: '+', suffix: ' CR', size: 12)
             else if (caption != null)
-              Text(caption!, style: t.mono(12, em: 0.14, color: CsColors.gold)),
+              Text(caption!.tr, style: t.mono(12, em: 0.14, color: CsColors.gold)),
           ],
         ),
       ),

@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart' show IconData, Icons;
 
+import '../l10n/tr.dart';
 import '../models/control_settings.dart';
 import 'components/bullets.dart';
 import 'components/enemy.dart';
@@ -159,9 +160,12 @@ class TutorialDirector extends Component
           title: 'WEAPONS HOT',
           body: game.autoFire
               ? 'Your cannon fires automatically — line up with the '
-                  'scout drones and destroy all $_droneGoal!'
-              : '${game.controls == ControlScheme.keypad ? 'Hold 5' : 'Hold FIRE'}'
-                  ' to shoot — destroy all $_droneGoal scout drones!',
+                  'scout drones and destroy all {n}!'
+                  .trf({'n': _droneGoal})
+              : (game.controls == ControlScheme.keypad
+                      ? 'Hold 5 to shoot — destroy all {n} scout drones!'
+                      : 'Hold FIRE to shoot — destroy all {n} scout drones!')
+                  .trf({'n': _droneGoal}),
           icon: Icons.gps_fixed,
         );
         _killBaseline = game.enemiesKilled;
@@ -249,7 +253,7 @@ class TutorialDirector extends Component
     if (last != null) _steerDistance += pos.distanceTo(last);
     _lastShipPos = pos.clone();
     if (_steerDistance >= _steerGoal) {
-      _advance(_TutorialBeat.destroy, cheer: 'NICE FLYING!');
+      _advance(_TutorialBeat.destroy, cheer: 'NICE FLYING!'.tr);
     }
   }
 
@@ -283,7 +287,7 @@ class TutorialDirector extends Component
     final kills = game.enemiesKilled - _killBaseline;
     if (kills >= _droneGoal) {
       _sweepSpawned();
-      _advance(_TutorialBeat.missile, cheer: 'TARGETS DOWN!');
+      _advance(_TutorialBeat.missile, cheer: 'TARGETS DOWN!'.tr);
       return;
     }
     // Refill escapees so the beat can never strand the player waiting
@@ -305,7 +309,7 @@ class TutorialDirector extends Component
 
   void _updateMissile() {
     if (game.missilesFired - _missileBaseline >= 1) {
-      _advance(_TutorialBeat.dodge, cheer: 'DIRECT HIT!');
+      _advance(_TutorialBeat.dodge, cheer: 'DIRECT HIT!'.tr);
       return;
     }
     // Keep a target on screen (and the tube loaded) for as long as the
@@ -329,7 +333,7 @@ class TutorialDirector extends Component
     final grazed = game.combo.grazeCount - _grazeBaseline >= 1;
     if (grazed || _dodgeClock >= _dodgeWindow) {
       game.pools.clearEnemyBullets();
-      _advance(_TutorialBeat.combo, cheer: 'NICE DODGE!');
+      _advance(_TutorialBeat.combo, cheer: 'NICE DODGE!'.tr);
     }
   }
 
@@ -357,7 +361,7 @@ class TutorialDirector extends Component
   void _updateCombo() {
     if (game.combo.multiplier >= _comboTargetMultiplier) {
       _sweepSpawned();
-      _advance(_TutorialBeat.powerUp, cheer: 'COMBO ×${game.combo.multiplier}!');
+      _advance(_TutorialBeat.powerUp, cheer: 'COMBO ×{n}!'.trf({'n': game.combo.multiplier}));
       return;
     }
     // Keep the sky busy so the kill chain never starves between the 3s
@@ -384,7 +388,7 @@ class TutorialDirector extends Component
   void _updatePowerUp() {
     if (game.powerUpsCollected - _powerUpBaseline >= 1) {
       _drop = null;
-      _advance(_TutorialBeat.counterFire, cheer: 'POWERED UP!');
+      _advance(_TutorialBeat.counterFire, cheer: 'POWERED UP!'.tr);
       return;
     }
     // The orb drifts left and self-removes once it leaves the screen —
@@ -431,7 +435,7 @@ class TutorialDirector extends Component
     _sweepSpawned();
     game.pools.scorePopup(
       game.player.position + Vector2(0, -52),
-      'PILOT CERTIFIED!',
+      'PILOT CERTIFIED!'.tr,
       color: CosmoPalette.gold,
       scale: 1.5,
       duration: 1.6,
