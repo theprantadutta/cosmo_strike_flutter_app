@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'dart:async';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -170,6 +171,9 @@ void main() async {
   _installGlobalErrorHandlers();
 
   AppLogger.lifecycle('Space Shooter Classic starting up...');
+
+  // Before the first text on screen; one small bundled file.
+  await Tr.initialize().timeout(const Duration(seconds: 2), onTimeout: () {});
 
   // Something to look at from the first moment. The real app takes over the
   // same picture as soon as it can be built.
@@ -609,6 +613,8 @@ class _StartupRecoveryAppState extends State<_StartupRecoveryApp> {
       // The app is on package:material_ui; its own delegates are required or
       // the one screen that must never fail would throw on first build.
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      locale: Tr.locale,
+      supportedLocales: Tr.locales,
       home: Builder(
         builder: (context) {
           final cs = context.cs;
@@ -812,6 +818,8 @@ class _CosmoStrikeAppState extends State<CosmoStrikeApp>
               // The app is on package:material_ui (Flutter 3.50 split), so its
               // own Material/Cupertino localization delegates are required.
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              locale: Tr.locale,
+              supportedLocales: Tr.locales,
               // One look for every screen; the chosen display (ThemeCubit)
               // recolours all of it through LcdPalette.
               theme: buildCosmoTheme(),
@@ -830,7 +838,12 @@ class _CosmoStrikeAppState extends State<CosmoStrikeApp>
                     data: mq.copyWith(
                       textScaler: mq.textScaler.clamp(minScaleFactor: 1.0, maxScaleFactor: 1.15),
                     ),
-                    child: LaunchSplash.over(child ?? const SizedBox.shrink()),
+                    // Arabic keeps the same layout: the flight controls and HUD
+                    // have fixed sides. The letters still run right to left.
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: LaunchSplash.over(child ?? const SizedBox.shrink()),
+                    ),
                   ),
                 );
               },

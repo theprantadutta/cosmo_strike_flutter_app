@@ -1,3 +1,5 @@
+import 'package:cosmo_strike_flutter_app/theme/lcd_repaint.dart';
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
@@ -469,6 +471,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       case 3:
         return [
           _buildThemeSelector(theme),
+          _SettingRow(
+            icon: Symbols.translate_rounded,
+            title: 'Language',
+            subtitle: Tr.languages[Tr.language],
+            onTap: _pickLanguage,
+          ),
           _buildSwitchRow(
             icon: Symbols.auto_awesome_rounded,
             title: 'Exhaust Effects',
@@ -707,6 +715,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
       onTap: onTap,
       trailing: trailing ??
           Icon(Symbols.chevron_right_rounded, size: context.cs(20), color: CsColors.ink45),
+    );
+  }
+
+  /// Shows each language in its own words, so a player who landed in the wrong
+  /// one can still find theirs.
+  void _pickLanguage() {
+    showCsDialog<void>(
+      context,
+      builder: (dialogContext) {
+        final cs = dialogContext.cs;
+        CsButton option(String? code, String label) {
+          Future<void> pick() async {
+            Navigator.of(dialogContext).pop();
+            await Tr.choose(code);
+            LcdRepaint.all();
+          }
+
+          return Tr.choice == code
+              ? CsButton.primary(label: label, onPressed: pick)
+              : CsButton.secondary(label: label, onPressed: pick);
+        }
+
+        return CsDialog(
+          title: 'Language',
+          content: Wrap(
+            spacing: cs(8),
+            runSpacing: cs(8),
+            children: [
+              option(null, 'Same as device'),
+              for (final l in Tr.languages.entries) option(l.key, l.value),
+            ],
+          ),
+        );
+      },
     );
   }
 

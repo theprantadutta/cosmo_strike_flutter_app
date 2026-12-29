@@ -4,6 +4,7 @@
 // landscape phone). Screens never read these raw sizes directly for layout —
 // they go through `context.cs` (CsLayout), which scales them to the device so
 // small phones, iPhones, tablets and iPads all get the same composition.
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -303,6 +304,10 @@ class CsType {
   const CsType(this.s);
   final double s;
 
+  /// Hindi and Arabic letters reach above and below the Latin line.
+  static double? _lineHeight(double? h) =>
+      Tr.joinedScript && h != null && h < 1.25 ? 1.25 : h;
+
   TextStyle display(
     double size, {
     FontWeight weight = FontWeight.w800,
@@ -314,8 +319,8 @@ class CsType {
         fontFamily: CsFonts.display,
         fontSize: size * s,
         fontWeight: weight,
-        letterSpacing: size * s * em,
-        height: height,
+        letterSpacing: Tr.joinedScript ? 0 : size * s * em,
+        height: _lineHeight(height),
         color: color,
       );
 
@@ -330,9 +335,9 @@ class CsType {
         fontFamily: CsFonts.mono,
         fontSize: size * s,
         fontWeight: weight,
-        letterSpacing: size * s * em,
+        letterSpacing: Tr.joinedScript ? 0 : size * s * em,
         color: color,
-        height: height,
+        height: _lineHeight(height),
       );
 
   /// THE numeric style: every score, stat value and big counter goes through
@@ -348,7 +353,7 @@ class CsType {
         fontFamily: CsFonts.mono,
         fontSize: size * s,
         fontWeight: weight,
-        letterSpacing: size * s * em,
+        letterSpacing: Tr.joinedScript ? 0 : size * s * em,
         height: height,
         color: color,
         fontFeatures: const [FontFeature.tabularFigures()],

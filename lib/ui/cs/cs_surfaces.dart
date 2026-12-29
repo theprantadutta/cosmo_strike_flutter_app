@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/cosmo_theme.dart';
@@ -90,7 +91,7 @@ class CsTopBar extends StatelessWidget {
             child: title == null
                 ? const SizedBox.shrink()
                 : Text(
-                    title!.toUpperCase(),
+                    title!.tr.toUpperCase(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t.mono(18, color: CsColors.ink, weight: FontWeight.w700, em: .05),
@@ -119,7 +120,7 @@ class CsMeta extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     final label = Text(
-      text.toUpperCase(),
+      text.tr.toUpperCase(),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: cs.type.mono(size, color: color),
@@ -143,7 +144,7 @@ class CsLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text.toUpperCase(),
+        text.tr.toUpperCase(),
         maxLines: maxLines,
         overflow: TextOverflow.ellipsis,
         style: context.type.mono(size, color: color, em: 0.16),

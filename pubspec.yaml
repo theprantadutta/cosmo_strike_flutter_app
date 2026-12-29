@@ -149,6 +149,7 @@ flutter:
 
   assets:
     - assets/audio/
+    - assets/l10n/
     - assets/game/ui/
     # Gameplay sprites (Flutter asset dirs are not recursive — list each).
     - assets/game/player/

@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -281,7 +282,7 @@ class CsButton extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              label.toUpperCase(),
+              label.tr.toUpperCase(),
               style: textStyle,
               maxLines: 1,
             ),

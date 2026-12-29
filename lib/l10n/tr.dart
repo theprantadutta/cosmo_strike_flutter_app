@@ -1,0 +1,115 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
+import 'dart:convert';
+import 'dart:ui' show Locale, PlatformDispatcher;
+
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../utils/logger.dart';
+
+/// The app's languages. The English text itself is the key:
+/// `'Try again'.tr`, or `'Tier {n}'.trf({'n': tier})` when a value goes in.
+///
+/// * One JSON file per language in `assets/l10n/`, bundled, so it works offline.
+///   A text without a translation shows in English.
+/// * The shared Cs widgets (CsLabel, CsButton, CsChip...) translate what they
+///   are given; a raw `Text` needs `.tr` where it is shown. Keep models,
+///   storage, analytics and API values in English.
+/// * Never cut a sentence into pieces: use one text with `{name}` holes.
+class Tr {
+  Tr._();
+
+  /// Code -> the language's own name, as shown in Settings.
+  static const languages = <String, String>{
+    'en': 'English',
+    'de': 'Deutsch',
+    'es': 'Español',
+    'pt': 'Português',
+    'id': 'Bahasa Indonesia',
+    'tr': 'Türkçe',
+    'vi': 'Tiếng Việt',
+    'ru': 'Русский',
+    'hi': 'हिन्दी',
+    'ar': 'العربية',
+  };
+
+  static const _prefKey = 'app_language';
+
+  /// The language on screen.
+  static String get language => _language;
+  static String _language = 'en';
+
+  /// What the player picked in Settings; null follows the device.
+  static String? get choice => _choice;
+  static String? _choice;
+
+  static Map<String, String> _texts = const {};
+
+  /// Letters that join up or stack: letter-spacing breaks them, and they need
+  /// a taller line than the Latin type scale gives.
+  static bool get joinedScript => _language == 'hi' || _language == 'ar';
+
+  static Locale get locale => Locale(_language);
+  static List<Locale> get locales => [for (final code in languages.keys) Locale(code)];
+
+  /// Reads the saved choice and loads the matching file. Never throws: any
+  /// failure leaves the app in English.
+  static Future<void> initialize() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(_prefKey);
+      _choice = languages.containsKey(saved) ? saved : null;
+      await load(_choice ?? deviceLanguage(PlatformDispatcher.instance.locales));
+    } catch (e) {
+      AppLogger.warning('Language not loaded, staying in English: $e');
+    }
+  }
+
+  /// Saves the player's choice (null = follow the device) and loads it. The
+  /// caller repaints the app.
+  static Future<void> choose(String? code) async {
+    _choice = code;
+    final prefs = await SharedPreferences.getInstance();
+    if (code == null) {
+      await prefs.remove(_prefKey);
+    } else {
+      await prefs.setString(_prefKey, code);
+    }
+    await load(code ?? deviceLanguage(PlatformDispatcher.instance.locales));
+  }
+
+  /// The player's first device language that we have, else English.
+  static String deviceLanguage(List<Locale> locales) {
+    for (final l in locales) {
+      // Android still reports Indonesian under its old code on some versions.
+      final code = l.languageCode == 'in' ? 'id' : l.languageCode;
+      if (languages.containsKey(code)) return code;
+    }
+    return 'en';
+  }
+
+  static Future<void> load(String code, {AssetBundle? bundle}) async {
+    if (code == 'en') {
+      _texts = const {};
+      _language = 'en';
+      return;
+    }
+    final raw = await (bundle ?? rootBundle).loadString('assets/l10n/$code.json');
+    final texts = (jsonDecode(raw) as Map<String, dynamic>).cast<String, String>();
+    // The layout stays left to right, so each Arabic text is marked as its own
+    // right-to-left piece; otherwise its full stop lands on the wrong side.
+    _texts = code == 'ar' ? texts.map((k, v) => MapEntry(k, '\u2067$v\u2069')) : texts;
+    _language = code;
+  }
+
+  static String of(String text) => _texts[text] ?? text;
+}
+
+extension TrText on String {
+  /// This English text in the player's language.
+  String get tr => Tr.of(this);
+
+  /// Same, with values: `'Tier {n}'.trf({'n': 3})`. Values are not translated.
+  String trf(Map<String, Object?> values) => Tr.of(this).replaceAllMapped(
+      RegExp(r'\{(\w+)\}'), (m) => values.containsKey(m[1]) ? '${values[m[1]]}' : m[0]!);
+}

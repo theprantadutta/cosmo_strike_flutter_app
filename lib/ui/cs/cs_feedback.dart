@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -75,16 +76,16 @@ class CsDialog extends StatelessWidget {
                             SizedBox(height: cs(12)),
                           ],
                           if (eyebrow != null) ...[
-                            Text(eyebrow!.toUpperCase(), style: t.mono(11, em: .16)),
+                            Text(eyebrow!.tr.toUpperCase(), style: t.mono(11, em: .16)),
                             SizedBox(height: cs(6)),
                           ],
                           if (titleWidget != null)
                             titleWidget!
                           else if (title != null)
-                            Text(title!, style: t.display(26, em: -0.03, height: 1.05)),
+                            Text(title!.tr, style: t.display(26, em: -0.03, height: 1.05)),
                           if (message != null) ...[
                             SizedBox(height: cs(10)),
-                            Text(message!, style: t.body.copyWith(fontSize: cs(14))),
+                            Text(message!.tr, style: t.body.copyWith(fontSize: cs(14))),
                           ],
                           if (content != null) ...[SizedBox(height: cs(16)), content!],
                         ],
@@ -347,7 +348,7 @@ class _CsToastState extends State<_CsToast> with SingleTickerProviderStateMixin 
                         SizedBox(width: cs(10)),
                         Flexible(
                           child: Text(
-                            widget.message,
+                            widget.message.tr,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: cs.type.mono(12, color: CsColors.ink, em: 0.04),
@@ -424,7 +425,7 @@ class CsLoadingState extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         const CsLoadingLine(),
         SizedBox(height: cs(14)),
-        Text(label.toUpperCase(), style: cs.type.mono(10, em: .2, color: CsColors.ink45)),
+        Text(label.tr.toUpperCase(), style: cs.type.mono(10, em: .2, color: CsColors.ink45)),
       ]),
     );
   }
@@ -484,10 +485,10 @@ class CsEmptyState extends StatelessWidget {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             art ?? Icon(icon, size: cs(compact ? 26 : 34), color: iconColor),
             SizedBox(height: cs(12)),
-            Text(title, textAlign: TextAlign.center, style: t.display(compact ? 18 : 22, em: -0.02)),
+            Text(title.tr, textAlign: TextAlign.center, style: t.display(compact ? 18 : 22, em: -0.02)),
             if (message != null) ...[
               SizedBox(height: cs(8)),
-              Text(message!, textAlign: TextAlign.center, style: t.body),
+              Text(message!.tr, textAlign: TextAlign.center, style: t.body),
             ],
             if (action != null) ...[SizedBox(height: cs(18)), action!],
           ]),

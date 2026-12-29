@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +61,7 @@ class CsStatGrid extends StatelessWidget {
               Expanded(
                 child: j < slice.length
                     ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                        Text(slice[j].label.toUpperCase(),
+                        Text(slice[j].label.tr.toUpperCase(),
                             maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(labelSize, color: CsColors.ink60)),
                         SizedBox(height: cs(4)),
                         // Stretch gives the FittedBox the cell width, so long
@@ -301,7 +302,7 @@ class CsChip extends StatelessWidget {
     };
     final text = Row(mainAxisSize: MainAxisSize.min, children: [
       if (icon != null) ...[Icon(icon, size: cs(size + 3), color: fg), SizedBox(width: cs(4))],
-      Text(label.toUpperCase(), maxLines: 1, style: cs.type.mono(size, color: fg, em: 0.14, height: 1.1)),
+      Text(label.tr.toUpperCase(), maxLines: 1, style: cs.type.mono(size, color: fg, em: 0.14, height: 1.1)),
     ]);
     final pad = EdgeInsets.symmetric(horizontal: cs(7), vertical: cs(3.5));
     if (kind == CsChipKind.prism) {
@@ -366,7 +367,7 @@ class CsToggleChip extends StatelessWidget {
               Icon(value ? icon : (offIcon ?? icon), size: cs(18), color: c),
               SizedBox(width: cs(8)),
               Text(
-                (value ? label : (offLabel ?? '$label off')).toUpperCase(),
+                (value ? label.tr : (offLabel?.tr ?? '{label} off'.trf({'label': label.tr}))).toUpperCase(),
                 style: cs.type.mono(11, color: c ?? CsColors.ink45, em: 0.1),
               ),
             ],
@@ -610,7 +611,7 @@ class _CsSegmentedState<T> extends State<CsSegmented<T>> with SingleTickerProvid
               duration: reduce ? CsMotion.instant : CsMotion.base,
               curve: reduce ? Curves.linear : CsMotion.standard,
               style: base.copyWith(color: on ? CsColors.onLight : CsColors.ink60),
-              child: Text(e.value.toUpperCase(), maxLines: 1),
+              child: Text(e.value.tr.toUpperCase(), maxLines: 1),
             ),
           ),
         ),
@@ -710,7 +711,7 @@ class CsNavKey extends StatelessWidget {
           if (leading != null) ...[leading!, SizedBox(width: cs(12))]
           else if (icon != null) ...[Icon(icon, size: cs(19), color: ink), SizedBox(width: cs(12))],
           Expanded(
-            child: Text(label,
+            child: Text(label.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: cs.type.display(15, weight: FontWeight.w700, em: 0, color: ink)),
@@ -775,13 +776,13 @@ class CsListRow extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
               Flexible(
-                child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
+                child: Text(title.tr, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.rowTitle),
               ),
               if (titleTrailing != null) ...[SizedBox(width: cs(8)), titleTrailing!],
             ]),
             if (subtitle != null) ...[
               SizedBox(height: cs(3)),
-              Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
+              Text(subtitle!.tr, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.body),
             ],
             if (below != null) ...[SizedBox(height: cs(8)), below!],
           ]),
@@ -918,10 +919,10 @@ class CsHeadline extends StatelessWidget {
             WidgetSpan(
               alignment: PlaceholderAlignment.baseline,
               baseline: TextBaseline.alphabetic,
-              child: CsPrismText(parts[i], style: st),
+              child: CsPrismText(parts[i].tr, style: st),
             )
           else
-            TextSpan(text: parts[i], style: st),
+            TextSpan(text: parts[i].tr, style: st),
       ]),
       maxLines: maxLines,
       textAlign: textAlign,
