@@ -1,16 +1,23 @@
 # Google Play listing
 
 **The text lives in `play_listing.json`** (name, short and full description in
-English + 9 languages). Edit it there, then from `../cosmo-strike-dotnet-api`:
+English + 9 languages). Edit it there first, then **type it into Play Console by hand
+through Claude in Chrome. No scripts, no API, no "Import a file", no Managed
+publishing** (owner, 2026-12-29). Keywords per country: `KEYWORDS.md`.
 
-```
-dotnet run update-play-listing.cs               # show live vs ours, sends nothing
-dotnet run update-play-listing.cs -- --check    # full rehearsal, then discarded
-dotnet run update-play-listing.cs -- --apply    # saved in Play Console, not sent for review
-dotnet run create-play-products.cs -- --names-only --apply   # product names only, no prices
-```
+1. Grow users → Store presence → Store listings → Default store listing. Per language:
+   three texts, then 8 phone, 8 seven-inch and 8 ten-inch pictures, then Save as draft.
+2. Upload pictures one at a time and in order. Wait 15 s after the first and 8-10 s after
+   the others, or Play silently drops one (nearly always the second). Check "8 of 8".
+3. After about four languages reload in a new tab: the page gets heavy and freezes.
+4. New language: language menu → Manage languages.
+5. Next → AI asset declaration → Save. Then Publishing overview → submit, together with
+   the release.
 
-Ask the owner before `--apply`. Product renames go live at once, without review.
+Product names and descriptions (Monetize with Play) are typed by hand too; the texts are
+in `create-play-products.cs` in the API repo. They go live at once, without review. Keep
+descriptions at 50 characters or more, or Google won't promote the product.
+
 **Release order:** the new listing must go live together with the first Space
 Shooter Classic build. Before that, the store would show a game people don't get.
 
@@ -29,10 +36,11 @@ Shooter Classic build. Before that, the store would show a game people don't get
 `docs/store/SCREENSHOTS.md` says how to take and render them. **Every language has
 its own screenshots, with the game itself in that language** (owner, Dec 2026):
 never a translated headline over an English screen. Icon and feature graphic are
-shared. AI asset declaration: "Don't label assets" (owner's choice, 2026-12-11).
+shared. AI asset declaration: "Don't label assets"
+(owner's choice, 2026-12-11 and 2026-12-24).
 
-Promo video: none. The script removes the old one (youtube NKdrEPGd8HQ), which
-shows the pre-redesign game. Put a new one in `play_listing.json` as `"_video"`.
+Promo video: none. The old one (youtube NKdrEPGd8HQ) showed the pre-redesign game and
+was taken out of the listing.
 
 ## App icon
 **Current, from the retro redesign:** the "Twin Engine" logo,
