@@ -15,27 +15,12 @@ class HomeWalkthrough {
   /// Hangar nav item (permanent upgrades and ship frames).
   static final cosmeticsKey = GlobalKey();
 
-  /// Get the list of walkthrough steps
+  /// Get the list of walkthrough steps. The tour runs after the first run, so
+  /// it does not explain the Launch key.
   /// Call this after the keys have been assigned to their widgets
   static List<WalkthroughStep> getSteps() {
     return [
-      // Step 1: Welcome and the launch bay. The bay fills the right column,
-      // so the tooltip goes to its LEFT (above/below have no room in the
-      // short landscape viewport).
-      WalkthroughStep(
-        id: 'home_play',
-        title: 'Launch bay',
-        message:
-            'Tap to launch. Fly the campaign: break formations, graze '
-            'enemy fire to charge Overdrive, and drop each boss.',
-        targetKey: playButtonKey,
-        position: TooltipPosition.left,
-        icon: Symbols.rocket_launch_rounded,
-        spotlightPadding: 8,
-        spotlightBorderRadius: 24,
-      ),
-
-      // Step 2: Credits display (top bar, centre).
+      // Step 1: Credits display (top bar, centre).
       WalkthroughStep(
         id: 'home_coins',
         title: 'Credits',
@@ -49,7 +34,7 @@ class HomeWalkthrough {
         spotlightBorderRadius: 20,
       ),
 
-      // Step 3: Daily Directives (bottom nav, first item).
+      // Step 2: Daily Directives (bottom nav, first item).
       WalkthroughStep(
         id: 'home_daily',
         title: 'Daily Directives',
@@ -63,7 +48,7 @@ class HomeWalkthrough {
         spotlightBorderRadius: 18,
       ),
 
-      // Step 4: Armory (bottom nav, last item).
+      // Step 3: Armory (bottom nav, last item).
       WalkthroughStep(
         id: 'home_store',
         title: 'Armory',
@@ -77,7 +62,7 @@ class HomeWalkthrough {
         spotlightBorderRadius: 14,
       ),
 
-      // Step 5: Hangar (bottom nav).
+      // Step 4: Hangar (bottom nav).
       WalkthroughStep(
         id: 'home_cosmetics',
         title: 'Hangar',
@@ -91,7 +76,7 @@ class HomeWalkthrough {
         spotlightBorderRadius: 14,
       ),
 
-      // Step 6: Profile (top bar, right cluster).
+      // Step 5: Profile (top bar, right cluster).
       WalkthroughStep(
         id: 'home_profile',
         title: 'Pilot File',
@@ -105,7 +90,7 @@ class HomeWalkthrough {
         spotlightBorderRadius: 20,
       ),
 
-      // Step 7: Settings (top bar, right cluster).
+      // Step 6: Settings (top bar, right cluster).
       WalkthroughStep(
         id: 'home_settings',
         title: 'Settings',
@@ -117,7 +102,6 @@ class HomeWalkthrough {
         icon: Symbols.settings_rounded,
         spotlightPadding: 8,
         spotlightBorderRadius: 20,
-        actionLabel: 'Launch',
       ),
     ];
   }

@@ -122,7 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
 
   /// Home's interruptions, strictly one at a time: Play update offer
   /// (Android, not before the first run; ends the queue for that visit) ->
-  /// walkthrough (first visit; ends the queue for that visit) -> daily
+  /// walkthrough (after the first run; ends the queue for that visit) -> daily
   /// bonus -> controls picker (after the first run) -> game-mode picker (after the first run) -> notification
   /// soft-ask (after onboarding). Each step is a no-op once done, so re-running on every
   /// return to Home is cheap.
@@ -133,6 +133,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
       return;
     }
     if (_queueRunning || !mounted || !_onTop) return;
+    // Nothing at all in front of the very first launch: real players started
+    // the tour, never flew and never came back (Dec 2026).
+    if (FirstRunService.instance.isFirstGame) return;
     _queueRunning = true;
     try {
       if (await _maybeShowUpdateOffer()) return;

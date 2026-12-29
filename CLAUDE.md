@@ -60,8 +60,10 @@ put sign-in, privacy, notifications or setup choices in front of the first run.
   an OLDER version hit the blocking `PrivacyConsentScreen`
   (`PrivacyPolicy.needsReconsent`). Read-only `/privacy-policy` from Settings.
 - **Home prompt queue** (`home_screen._runPromptQueue`, re-runs on return via
-  `appRouteObserver`): Play update offer (Android, ends the queue) →
-  walkthrough (first visit, ends the queue) → daily bonus → controls picker
+  `appRouteObserver`): **nothing before the first run** (Dec 2026: real players
+  opened the old first-visit tour, never flew and never came back). Then Play
+  update offer (Android, ends the queue) → walkthrough (after run 1, ends the
+  queue) → daily bonus → controls picker
   (once, after run 1) → game-mode picker
   (after run 1) → notification soft-ask (after onboarding). One at a time —
   never stack dialogs.
@@ -149,7 +151,15 @@ word lists from Snake Classic.
   only, guests included). `max_level` is the highest level *reached* on a day,
   not cleared. Tell the owner how many played, the furthest level, and who is
   within 7 levels of the end. Rule: no packs past level 24 unless someone passes
-  level 20. Baseline 2026-12-25: 30 installs, 9 played, furthest level 4.
+  level 20. Baseline 2026-12-29: 49 installs, 9 played, furthest level 4.
+- **Most "installs" are robots, not players** (checked 2026-12-29): store test
+  machines open the app 1-11 times in a few minutes, never fly, and show a new
+  country each time. In GA4 they are one device model, `IN2025` (26 of 45 new
+  users in Dec 2026; 0 runs). `retention-query.cs` counts them apart ("people or
+  robots"). Real installs: Play Console → Grow users (11 in the same 28 days,
+  from 4.7K impressions, so the store listing is what loses people).
+  Crashlytics issues in `ProxyBillingActivity` / `HsdpShimActivity` are the same
+  robots opening Google's own screens directly; ignore them.
 - **Ratings:** `ReviewService.maybeAskForReview(trigger)` is the only
   automatic prompt, fired by `RunSession` at a level clear (or a new best
   reached at a level clear) and at a campaign victory that isn't a new best.
