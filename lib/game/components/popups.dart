@@ -1,3 +1,4 @@
+import '../../debug/demo_mode.dart';
 import 'dart:math' as math;
 
 import 'package:flame/components.dart';
@@ -43,18 +44,20 @@ class ScorePopup extends PositionComponent
     _riseSpeed = riseSpeed;
     _life = duration;
     position.setFrom(at);
-    _paint = TextPaint(
-      // Always the theme's full ink; [color] only marks intent.
-      style: TextStyle(
-        fontFamily: 'JetBrainsMono',
-        color: LcdPalette.current.ink,
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
-        letterSpacing: Tr.joinedScript ? 0 : 1,
-      ),
-    );
+    _paint = _style();
     active = true;
   }
+
+  TextPaint _style() => TextPaint(
+        // Always the theme's full ink; `color` only marks intent.
+        style: TextStyle(
+          fontFamily: 'JetBrainsMono',
+          color: LcdPalette.current.ink,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          letterSpacing: Tr.joinedScript ? 0 : 1,
+        ),
+      );
 
   void hide() {
     active = false;
@@ -79,7 +82,7 @@ class ScorePopup extends PositionComponent
   void render(Canvas canvas) {
     // Text is drawn over the LCD, not through it: dots would eat it.
     if (!active || game.lcdPass) return;
-    final paint = _paint;
+    final paint = DemoMode.shotTour ? _style() : _paint;
     if (paint == null) return;
     // Quick pop-in over the first 0.12 s, gentle shrink over the last 0.15 s.
     final age = _duration - _life;
@@ -88,7 +91,7 @@ class ScorePopup extends PositionComponent
     final s = _baseScale * (0.7 + 0.3 * popIn) * (0.65 + 0.35 * fadeOut);
     canvas.save();
     canvas.scale(s, s);
-    paint.render(canvas, _text, Vector2.zero(), anchor: Anchor.center);
+    paint.render(canvas, DemoMode.shotTour ? _text.tr : _text, Vector2.zero(), anchor: Anchor.center);
     canvas.restore();
   }
 }

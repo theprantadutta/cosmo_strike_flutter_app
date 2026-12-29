@@ -1,0 +1,113 @@
+// ignore_for_file: avoid_print
+import 'package:flutter/widgets.dart';
+
+import '../l10n/tr.dart';
+import '../router/app_router.dart';
+import '../router/routes.dart';
+import '../screens/flight_controls_screen.dart';
+import '../theme/lcd_palette.dart';
+import '../theme/lcd_repaint.dart';
+
+/// Store screenshots in every language, hands-free. BUILD time only, like
+/// `DemoMode`; never ship it. `tools/marketing/capture_tour.py` runs beside it
+/// and saves a picture for every `[SHOT] language/name` line.
+///
+/// * `COSMO_SHOT_TOUR=menus`: walks the menu screens.
+/// * `COSMO_SHOT_TOUR=flight` (with `COSMO_AUTOPILOT=true`): stops the
+///   self-flying run every few seconds and shows that same moment in every
+///   language, so all languages get the same picture.
+///
+/// Language and backlight are only shown, never saved.
+abstract final class ShotTour {
+  static const String _kind = String.fromEnvironment('COSMO_SHOT_TOUR');
+  static const bool enabled = _kind != '';
+  static const bool menus = _kind == 'menus';
+  static const bool flight = _kind == 'flight';
+
+  /// Comma-separated codes; all by default.
+  static const String _only = String.fromEnvironment('COSMO_SHOT_LANGUAGES');
+  static List<String> get _languages =>
+      _only.isEmpty ? Tr.languages.keys.toList() : _only.split(',');
+
+  /// Overrides the player's backlight while the tour runs.
+  static LcdPalette? palette;
+
+  static const _hold = Duration(milliseconds: 2400);
+  static const _backlights = {
+    'handset': 'prismNoir',
+    'afterburn': 'neonGrid',
+    'graphite': 'monochrome',
+    'contrast': 'highContrast',
+    'crimson': 'crimson',
+    'abyss': 'abyss',
+    'ion': 'ion',
+    'aurora': 'aurora',
+    'solar': 'solar',
+  };
+
+  /// Raw name -> (backlight, route). The names are those of render_marketing.py.
+  static const _screens = <String, (String, String)>{
+    '06_controls': ('handset', 'controls'),
+    '07_hangar': ('afterburn', AppRoutes.hangar),
+    '09_liveries': ('afterburn', '${AppRoutes.store}?tab=2'),
+    '10_campaign': ('handset', AppRoutes.levelSelect),
+    '11_directives': ('afterburn', AppRoutes.dailyChallenges),
+    '12_standings': ('handset', AppRoutes.leaderboard),
+    'check_settings': ('handset', AppRoutes.settings),
+    'check_profile': ('handset', AppRoutes.profile),
+    'check_statistics': ('handset', AppRoutes.statistics),
+    'check_menu': ('handset', AppRoutes.menu),
+    'check_frontline': ('handset', AppRoutes.battlePass),
+    'check_guide': ('handset', AppRoutes.instructions),
+    'check_all_access': ('handset', AppRoutes.premiumBenefits),
+  };
+
+  static bool _running = false;
+
+  static Future<void> _show(String language, String backlight) async {
+    await Tr.load(language);
+    palette = LcdPalette.byId(_backlights[backlight]!);
+    LcdPalette.use(palette!);
+    LcdRepaint.all();
+  }
+
+  static Future<void> _shoot(String name) async {
+    print('[SHOT] ${Tr.language}/$name');
+    await Future<void>.delayed(_hold);
+  }
+
+  static Future<void> runMenus(BuildContext home) async {
+    if (_running) return;
+    _running = true;
+    await Future<void>.delayed(const Duration(seconds: 6));
+    for (final language in _languages) {
+      for (final light in _backlights.keys) {
+        await _show(language, light);
+        await Future<void>.delayed(const Duration(milliseconds: 900));
+        await _shoot('home_$light');
+      }
+      for (final MapEntry(key: name, value: (light, route)) in _screens.entries) {
+        await _show(language, light);
+        if (!home.mounted) return;
+        // The future ends when the screen closes, so it is not awaited.
+        // ignore: unawaited_futures
+        route == 'controls' ? FlightControlsScreen.open(home) : appRouter.push(route);
+        await Future<void>.delayed(const Duration(milliseconds: 3200));
+        await _shoot(name);
+        if (!home.mounted) return;
+        Navigator.of(home).popUntil((r) => r.isFirst);
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+      }
+    }
+    print('[SHOT] done');
+  }
+
+  /// The moment on screen now, in every language.
+  static Future<void> cycle(String name, String backlight) async {
+    for (final language in _languages) {
+      await _show(language, backlight);
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await _shoot('${name}_$backlight');
+    }
+  }
+}

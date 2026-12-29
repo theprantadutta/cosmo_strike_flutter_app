@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/debug/shot_tour.dart';
 import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'dart:async';
 
@@ -805,7 +806,8 @@ class _CosmoStrikeAppState extends State<CosmoStrikeApp>
         ],
         child: BlocBuilder<ThemeCubit, ThemeState>(
           builder: (context, themeState) {
-            final display = LcdPalette.byId(themeState.currentTheme.wireId);
+            final display = (ShotTour.enabled ? ShotTour.palette : null) ??
+                LcdPalette.byId(themeState.currentTheme.wireId);
             if (!identical(display, LcdPalette.current)) {
               LcdPalette.use(display);
               WidgetsBinding.instance

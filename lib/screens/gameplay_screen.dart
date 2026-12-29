@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/debug/shot_tour.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -350,6 +351,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     if (!DemoMode.enabled) _game.add(_recorder);
     _controls.addListener(_onControlsChanged);
     if (DemoMode.enabled) _game.phaseNotifier.addListener(_demoOnPhase);
+    if (ShotTour.flight) unawaited(_shotTour());
     RunSession.begin(mode: _mode, startLevel: widget.startLevel, controlScheme: _controls.value.scheme.name, previousBest: _prevBestScore, phase: _game.phaseNotifier, score: _game.scoreNotifier);
     if (_tutorialRun) {
       _game.onTutorialStep = (beat, completed) {
@@ -920,13 +922,26 @@ class _GameplayScreenState extends State<GameplayScreen>
     } catch (_) {}
   }
 
+  /// Stops the self-flying run every few seconds for the screenshot tour.
+  Future<void> _shotTour() async {
+    for (var n = 0; mounted; n++) {
+      await Future<void>.delayed(const Duration(milliseconds: 4300));
+      if (!mounted) return;
+      if (_game.phase != GamePhase.playing) continue;
+      _game.pauseEngine();
+      await ShotTour.cycle('flight_${n.toString().padLeft(2, '0')}', n.isEven ? 'afterburn' : 'handset');
+      _game.resumeEngine();
+    }
+  }
+
   /// Demo mode drives the between-level flow itself: auto-pick the first
   /// upgrade (no ads), and after the run ends start over so the loop
   /// covers every level indefinitely.
   void _demoOnPhase() {
     final phase = _game.phaseNotifier.value;
     if (phase == GamePhase.levelClear) {
-      Future.delayed(const Duration(seconds: DemoMode.clearHoldSeconds), () {
+      Future.delayed(const Duration(seconds: DemoMode.clearHoldSeconds), () async {
+        if (ShotTour.flight) await ShotTour.cycle('08_level_clear', 'handset');
         if (!mounted || _game.phase != GamePhase.levelClear) return;
         final options = _game.rollDraft();
         if (options.isNotEmpty) _game.takeUpgrade(options.first.id);

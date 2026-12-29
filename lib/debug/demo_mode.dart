@@ -30,4 +30,7 @@ abstract final class DemoMode {
   /// `--dart-define=COSMO_PERF_LOG=true` for hand-played profiling.
   static const bool perfLog =
       enabled || bool.fromEnvironment('COSMO_PERF_LOG');
+
+  /// Any store screenshot tour is running (see `ShotTour`).
+  static const bool shotTour = String.fromEnvironment('COSMO_SHOT_TOUR') != '';
 }

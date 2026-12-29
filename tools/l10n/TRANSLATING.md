@@ -1,7 +1,7 @@
 # Translating the game
 
-Source: `keys.json` (English text -> file it comes from). Output:
-`assets/l10n/<code>.json`, the same keys, translated values, UTF-8.
+Texts come numbered from `merge.py split` (see its header); `merge.py merge` builds
+`assets/l10n/<code>.json`.
 
 The game is a retro phone-LCD space shooter. Write as a native game writer would:
 short, warm, informal (du / tú / você / kamu / sen / bạn / ты / तुम / أنت). Not word for word.

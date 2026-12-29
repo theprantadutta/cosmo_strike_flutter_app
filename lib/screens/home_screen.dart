@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/debug/shot_tour.dart';
 import 'package:cosmo_strike_flutter_app/utils/title_case.dart';
 import 'dart:math' as math;
 
@@ -134,6 +135,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
       context.push(AppRoutes.playLoading, extra: DemoMode.startLevel);
       return;
     }
+    if (ShotTour.menus) return ShotTour.runMenus(context);
     if (_queueRunning || !mounted || !_onTop) return;
     // Nothing at all in front of the very first launch: real players started
     // the tour, never flew and never came back (Dec 2026).

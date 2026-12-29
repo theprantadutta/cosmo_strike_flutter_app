@@ -1,3 +1,4 @@
+import '../debug/demo_mode.dart';
 import 'dart:convert';
 import 'dart:ui' show Locale, PlatformDispatcher;
 
@@ -101,10 +102,27 @@ class Tr {
     // The layout stays left to right, so each Arabic text is marked as its own
     // right-to-left piece; otherwise its full stop lands on the wrong side.
     _texts = code == 'ar' ? texts.map((k, v) => MapEntry(k, '\u2067$v\u2069')) : texts;
+    if (DemoMode.shotTour) _english = texts.keys.toSet();
     _language = code;
   }
 
-  static String of(String text) => _texts[text] ?? text;
+  static String of(String text) {
+    if (DemoMode.shotTour) return _tourOf(text);
+    return _texts[text] ?? text;
+  }
+
+  // Screenshot tour only: the language changes while a moment is on screen, so
+  // a text already translated is traced back to its English and done again.
+  static final Map<String, (String, Map<String, Object?>)> _madeFrom = {};
+  static Set<String> _english = const {};
+
+  static String _tourOf(String text) {
+    final made = _madeFrom[text];
+    if (made != null && !_english.contains(text)) return made.$1.trf(made.$2);
+    final out = _texts[text] ?? text;
+    if (out != text) _madeFrom[out] = (text, const {});
+    return out;
+  }
 }
 
 extension TrText on String {
@@ -112,6 +130,15 @@ extension TrText on String {
   String get tr => Tr.of(this);
 
   /// Same, with values: `'Tier {n}'.trf({'n': 3})`. Values are not translated.
-  String trf(Map<String, Object?> values) => Tr.of(this).replaceAllMapped(
-      RegExp(r'\{(\w+)\}'), (m) => values.containsKey(m[1]) ? '${values[m[1]]}' : m[0]!);
+  String trf(Map<String, Object?> values) {
+    final out = Tr.of(this).replaceAllMapped(_hole, (m) {
+      if (!values.containsKey(m[1])) return m[0]!;
+      final value = '${values[m[1]]}';
+      return DemoMode.shotTour ? value.tr : value;
+    });
+    if (DemoMode.shotTour && values.isNotEmpty) Tr._madeFrom[out] = (this, values);
+    return out;
+  }
+
+  static final RegExp _hole = RegExp(r'\{(\w+)\}');
 }

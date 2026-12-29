@@ -1,3 +1,4 @@
+import '../../debug/demo_mode.dart';
 import 'dart:math' as math;
 
 import 'package:flame/collisions.dart';
@@ -181,7 +182,9 @@ class PowerUp extends PositionComponent
     ..isAntiAlias = false
     ..color = const Color(0xFFFFFFFF);
 
-  late final TextPaint _tag = TextPaint(
+  late final TextPaint _tag = _tagStyle();
+
+  static TextPaint _tagStyle() => TextPaint(
     style: TextStyle(
       fontFamily: 'JetBrainsMono',
       color: LcdPalette.current.ink,
@@ -199,7 +202,7 @@ class PowerUp extends PositionComponent
     if (_age < 0.25) return;
     // Above the badge when the ground is right below.
     final low = position.y > game.playfieldBottom - 70;
-    _tag.render(canvas, _tagText,
+    (DemoMode.shotTour ? _tagStyle() : _tag).render(canvas, DemoMode.shotTour ? '+${kind.tag.tr}' : _tagText,
         Vector2(size.x / 2, low ? -28 : size.y + 28),
         anchor: Anchor.center);
   }
