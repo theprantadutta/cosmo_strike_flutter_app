@@ -146,7 +146,10 @@ extension TrText on String {
       final value = '${values[m[1]]}';
       return DemoMode.shotTour ? value.tr : value;
     });
-    if (DemoMode.shotTour && values.isNotEmpty) Tr._madeFrom[out] = (this, values);
+    // A text that is only its value ("{n}" -> "10") would trace back to itself.
+    if (DemoMode.shotTour && values.isNotEmpty && !values.values.any((v) => '$v' == out)) {
+      Tr._madeFrom[out] = (this, values);
+    }
     return out;
   }
 

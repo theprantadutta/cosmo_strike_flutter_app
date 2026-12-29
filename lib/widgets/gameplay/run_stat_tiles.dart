@@ -287,12 +287,7 @@ class RunStatGrid extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                slice[j].label.tr.caps,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: t.mono(labelSize, color: CsColors.ink60),
-                              ),
+                              CsFitLabel(slice[j].label.tr.caps, style: t.mono(labelSize, color: CsColors.ink60)),
                               SizedBox(height: cs(3)),
                               Padding(
                                 padding: EdgeInsets.only(right: cs(10)),

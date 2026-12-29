@@ -24,6 +24,31 @@ class CsStat {
   final bool roll;
 }
 
+/// One-line label over a value in a grid. A long word (German, Russian) gets
+/// smaller instead of being cut off or touching its neighbour; the line keeps
+/// its height, so the values below stay on one line.
+class CsFitLabel extends StatelessWidget {
+  const CsFitLabel(this.text, {super.key, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        ExcludeSemantics(child: Text('', style: style)),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(right: context.cs(10)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(text, maxLines: 1, style: style),
+            ),
+          ),
+        ),
+      ]);
+}
+
 /// Grid of stats separated by hairlines (top border + a hairline under each
 /// row), e.g. the 3×2 pause grid and the 4×2 game-over grid.
 class CsStatGrid extends StatelessWidget {
@@ -61,8 +86,7 @@ class CsStatGrid extends StatelessWidget {
               Expanded(
                 child: j < slice.length
                     ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                        Text(slice[j].label.tr.caps,
-                            maxLines: 1, overflow: TextOverflow.ellipsis, style: t.mono(labelSize, color: CsColors.ink60)),
+                        CsFitLabel(slice[j].label.tr.caps, style: t.mono(labelSize, color: CsColors.ink60)),
                         SizedBox(height: cs(4)),
                         // Stretch gives the FittedBox the cell width, so long
                         // values (1,000,000+, "STABLE") scale down instead of
