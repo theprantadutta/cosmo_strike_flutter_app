@@ -43,7 +43,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
             CsHeadline(const ['Your data, ', 'plainly.'], prismIndex: 1, maxLines: 3, style: t.title),
             SizedBox(height: cs(14)),
             Text(
-              'What Cosmo Strike collects, why, and the choices you have. '
+              'What Space Shooter Classic collects, why, and the choices you have. '
               'Questions: prantadutta1997@gmail.com',
               style: t.body,
             ),

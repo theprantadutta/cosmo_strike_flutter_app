@@ -49,12 +49,12 @@ class _FirstTimeAuthScreenState extends State<FirstTimeAuthScreen> {
     } catch (e) {
       // Fallback if file can't be loaded
       setState(() {
-        _privacyPolicyContent = '''# Privacy Policy for Cosmo Strike
+        _privacyPolicyContent = '''# Privacy Policy for Space Shooter Classic
 
 **Effective Date: January 17, 2025**
 
 ## Introduction
-Cosmo Strike respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application.
+Space Shooter Classic respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our mobile application.
 
 ## Information We Collect
 We collect various types of information to provide and improve our services, including:
@@ -79,7 +79,7 @@ You have the right to access, update, or delete your personal information. Conta
 ## Contact Information
 For questions about this Privacy Policy, please contact us at: prantadutta1997@gmail.com
 
-By using Cosmo Strike, you acknowledge that you have read, understood, and agree to this Privacy Policy.
+By using Space Shooter Classic, you acknowledge that you have read, understood, and agree to this Privacy Policy.
 ''';
       });
     }
@@ -408,7 +408,7 @@ class _AuthIntro extends StatelessWidget {
   final String body;
 
   /// Break the headline only at its explicit newlines and scale it down to
-  /// fit, so a name like "Cosmo Strike" is never wrapped or ellipsized.
+  /// fit, so a name like "Space Shooter Classic" is never wrapped or ellipsized.
   final bool keepLines;
 
   @override
