@@ -184,6 +184,25 @@ void main() {
     expect((await t.storedDays()).single.acked, isTrue);
   });
 
+  test('play time added while an upload is on its way stays pending', () async {
+    final t = make();
+    await t.noteForeground();
+    late Future<void> added;
+    respond = (_) {
+      added = t.playTimeSoFar(level: 2, seconds: 40);
+      return http.Response(
+        jsonEncode({'accepted_days': 1, 'accepted_dates': ['2026-11-23']}),
+        200,
+      );
+    };
+    expect(await t.flush(), isTrue);
+    await added;
+    final day = (await t.storedDays()).single;
+    expect(day.secondsPlayed, 40);
+    expect(day.runsFinished, 0);
+    expect(day.acked, isFalse);
+  });
+
   test('acknowledged rows older than 3 days are pruned', () async {
     SharedPreferences.setMockInitialValues({
       TelemetryService.kDays: jsonEncode([

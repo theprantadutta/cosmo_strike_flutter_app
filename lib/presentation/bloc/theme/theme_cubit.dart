@@ -46,6 +46,7 @@ class ThemeCubit extends Cubit<ThemeState> {
           trailSystemEnabled: trailEnabled,
         ),
       );
+      unawaited(_analytics.setBacklight(savedTheme.name));
     } catch (e) {
       // On error, use defaults and mark as ready
       emit(state.copyWith(status: ThemeStatus.ready));
@@ -62,6 +63,7 @@ class ThemeCubit extends Cubit<ThemeState> {
     // column carries the real choice (and enqueues the outbox push).
     unawaited(_storageService.saveSelectedTheme(theme));
     _analytics.trackThemeSelected(theme.name);
+    unawaited(_analytics.setBacklight(theme.name));
 
     // Push the choice to the backend so it survives reinstall/device-switch.
     // Premium themes are the typical case worth syncing, but we sync all

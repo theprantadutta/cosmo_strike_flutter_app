@@ -1,3 +1,5 @@
+import 'package:get_it/get_it.dart';
+import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -640,6 +642,10 @@ class CoinsCubit extends Cubit<CoinsState> {
     AppLogger.info('Updated coin earning multiplier to ${multiplier}x');
   }
 
+  AnalyticsFacade? get _analytics => GetIt.I.isRegistered<AnalyticsFacade>()
+      ? GetIt.I<AnalyticsFacade>()
+      : null;
+
   /// Earn coins from a specific source
   Future<bool> earnCoins(
     CoinEarningSource source, {
@@ -729,6 +735,8 @@ class CoinsCubit extends Cubit<CoinsState> {
       return false;
     }
 
+    _analytics?.trackCreditsEarned(amount: amount, source: source.name);
+
     // Synchronous state refresh from Drift — keeps the
     // "earnedBefore / earnedAfter" pattern in GameCubit working
     // regardless of when the watch stream fires.
@@ -785,6 +793,10 @@ class CoinsCubit extends Cubit<CoinsState> {
         return false;
       }
 
+      _analytics?.trackCreditsSpent(
+        amount: amount,
+        spentOn: itemName ?? category.name,
+      );
       await _refreshBalanceFromDrift();
 
       AppLogger.info(

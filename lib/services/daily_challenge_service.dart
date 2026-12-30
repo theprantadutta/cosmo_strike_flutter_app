@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
@@ -583,6 +585,9 @@ class DailyChallengeService extends ChangeNotifier {
       );
       _challenges[i] = updated;
       changed.add(updated);
+      if (isNowCompleted && GetIt.I.isRegistered<AnalyticsFacade>()) {
+        unawaited(GetIt.I<AnalyticsFacade>().trackDirectiveCompleted(type.name));
+      }
     }
 
     _completedCount = _challenges.where((c) => c.isCompleted).length;

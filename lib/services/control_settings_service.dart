@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'package:get_it/get_it.dart';
+import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -50,11 +53,19 @@ class ControlSettingsService extends ValueNotifier<ControlSettings> {
       AppLogger.error('Control settings load failed', e);
     }
     value = next;
+    _report();
+  }
+
+  void _report() {
+    if (GetIt.I.isRegistered<AnalyticsFacade>()) {
+      unawaited(GetIt.I<AnalyticsFacade>().setControls(value.scheme.name));
+    }
   }
 
   Future<void> save(ControlSettings next) async {
     value = next;
     _chosen = true;
+    _report();
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_key, jsonEncode(next.toJson()));

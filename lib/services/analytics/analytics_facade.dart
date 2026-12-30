@@ -116,12 +116,6 @@ class AnalyticsFacade implements AnalyticsClient {
   );
 
   @override
-  Future<void> trackGamePaused() async => _fire((c) => c.trackGamePaused());
-
-  @override
-  Future<void> trackGameResumed() async => _fire((c) => c.trackGameResumed());
-
-  @override
   Future<void> trackGameOver({
     required int score,
     required int durationSeconds,
@@ -165,23 +159,6 @@ class AnalyticsFacade implements AnalyticsClient {
   Future<void> trackPowerUpUsed(String powerUpType) async =>
       _fire((c) => c.trackPowerUpUsed(powerUpType));
 
-  // ==================== Multiplayer ====================
-
-  @override
-  Future<void> trackMultiplayerQueueJoined() async =>
-      _fire((c) => c.trackMultiplayerQueueJoined());
-
-  @override
-  Future<void> trackMultiplayerGameStarted() async =>
-      _fire((c) => c.trackMultiplayerGameStarted());
-
-  @override
-  Future<void> trackMultiplayerGameEnded({
-    required int score,
-    required String result,
-  }) async =>
-      _fire((c) => c.trackMultiplayerGameEnded(score: score, result: result));
-
   // ==================== Progression ====================
 
   @override
@@ -194,10 +171,6 @@ class AnalyticsFacade implements AnalyticsClient {
       achievementName: achievementName,
     ),
   );
-
-  @override
-  Future<void> trackDailyChallengeCompleted(String challengeId) async =>
-      _fire((c) => c.trackDailyChallengeCompleted(challengeId));
 
   @override
   Future<void> trackDailyChallengeRewardClaimed() async =>
@@ -349,9 +322,6 @@ class AnalyticsFacade implements AnalyticsClient {
   @override
   Future<void> trackReplayViewed() async => _fire((c) => c.trackReplayViewed());
 
-  @override
-  Future<void> trackReplayShared() async => _fire((c) => c.trackReplayShared());
-
   // ==================== Engagement ====================
 
   @override
@@ -480,7 +450,7 @@ class AnalyticsFacade implements AnalyticsClient {
   });
 
   /// First steer/tap of an install's very first run. [controlScheme] is
-  /// the selected scheme (`drag` / `dpad`); [input] what was touched
+  /// the selected scheme (`drag` / `dpad` / `joystick` / `keypad`); [input] what was touched
   /// (`drag` / `dpad` / `tap`).
   Future<void> trackFirstInput({
     required int secondsSinceRunStart,
@@ -536,6 +506,113 @@ class AnalyticsFacade implements AnalyticsClient {
         'stage': stage,
         'result': ?result,
       });
+
+  /// A campaign level began. GA4's recommended event name.
+  Future<void> trackLevelStart({
+    required int level,
+    required String gameMode,
+    required int runNumber,
+  }) => trackEvent('level_start', {
+    'level': level,
+    'game_mode': gameMode,
+    'run_number': runNumber,
+  });
+
+  /// A campaign level ended. [endTrigger]: `cleared`, or how the run ended on
+  /// it ([EndTrigger]).
+  Future<void> trackLevelEnd({
+    required int level,
+    required bool cleared,
+    required String endTrigger,
+    required int levelSeconds,
+    required int wave,
+    required bool noHit,
+    required String gameMode,
+    required int runNumber,
+  }) => trackEvent('level_end', {
+    'level': level,
+    'success': cleared ? 1 : 0,
+    'end_trigger': endTrigger,
+    'level_seconds': levelSeconds,
+    'wave': wave,
+    'no_hit': noHit ? 1 : 0,
+    'game_mode': gameMode,
+    'run_number': runNumber,
+  });
+
+  /// The player lost a ship. [cause] is what landed the last hit
+  /// (`HitCause` name).
+  Future<void> trackShipLost({
+    required int level,
+    required int wave,
+    required String cause,
+    required bool bossFight,
+    required String gameMode,
+    required int runNumber,
+  }) => trackEvent('ship_lost', {
+    'level': level,
+    'wave': wave,
+    'cause': cause,
+    'boss_fight': bossFight ? 1 : 0,
+    'game_mode': gameMode,
+    'run_number': runNumber,
+  });
+
+  /// The app left the foreground in the middle of a run.
+  Future<void> trackRunBackgrounded({
+    required int runNumber,
+    required int score,
+    required int level,
+    required int durationSeconds,
+    required String gameMode,
+  }) => trackEvent('run_backgrounded', {
+    'run_number': runNumber,
+    'score': score,
+    'stage_reached': level,
+    'duration_seconds': durationSeconds,
+    'game_mode': gameMode,
+  });
+
+  /// Credits paid out. [source] is the `CoinEarningSource` name.
+  Future<void> trackCreditsEarned({
+    required int amount,
+    required String source,
+  }) => trackEvent('earn_virtual_currency', {
+    'virtual_currency_name': 'credits',
+    'value': amount,
+    'source': source,
+  });
+
+  /// Credits spent. [spentOn] is the item, or its category.
+  Future<void> trackCreditsSpent({
+    required int amount,
+    required String spentOn,
+  }) => trackEvent('spend_virtual_currency', {
+    'virtual_currency_name': 'credits',
+    'value': amount,
+    'spent_on': AnalyticsParams.clip(spentOn),
+  });
+
+  /// A daily directive was completed. [challengeType]: `ChallengeType` name.
+  Future<void> trackDirectiveCompleted(String challengeType) =>
+      trackEvent('daily_challenge_completed', {'challenge_type': challengeType});
+
+  /// The player opened the share sheet for the game.
+  Future<void> trackAppShared() => trackEvent('app_shared', const {});
+
+  /// User property `game_language` (the language the game is shown in).
+  Future<void> setGameLanguage(String code) =>
+      setUserProperty('game_language', code);
+
+  /// User property `controls` (`ControlScheme` name).
+  Future<void> setControls(String scheme) => setUserProperty('controls', scheme);
+
+  /// User property `backlight` (the equipped colour theme).
+  Future<void> setBacklight(String theme) => setUserProperty('backlight', theme);
+
+  /// User property `furthest_level` (highest campaign level cleared, 0 = none).
+  Future<void> setFurthestLevel(int level) =>
+      setUserProperty('furthest_level', '$level');
 
   /// User property `install_week` (ISO year-week of the install).
   Future<void> setInstallWeek(DateTime installedAt) =>

@@ -1,3 +1,5 @@
+import 'package:cosmo_strike_flutter_app/models/level_run_result.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cosmo_strike_flutter_app/game/cosmo_strike_game.dart';
 import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dart';
 import 'package:cosmo_strike_flutter_app/services/analytics/analytics_params.dart';
@@ -225,6 +227,97 @@ void main() {
           'comeback_reminder');
       expect(AnalyticsParams.pushType({'route': 'home'}), 'home');
       expect(AnalyticsParams.pushType(null, fallback: 'local'), 'local');
+    });
+  });
+
+  group('levels', () {
+    LevelRunResult level(int id, {bool cleared = false}) => LevelRunResult(
+      stageId: id,
+      cleared: cleared,
+      score: 500,
+      timeSeconds: 60,
+      waveReached: 4,
+      noHit: false,
+    );
+
+    GameResult runWith(List<LevelRunResult> levels, {int duration = 100}) =>
+        GameResult(
+          score: 900,
+          stageReached: levels.last.stageId,
+          waveReached: 4,
+          enemiesKilled: 10,
+          bossesKilled: 1,
+          durationSeconds: duration,
+          cleared: false,
+          startLevel: 1,
+          levelsCleared: 1,
+          missilesFired: 0,
+          revivesUsed: 0,
+          levelResults: levels,
+        );
+
+    test('each level sends one start and one end', () {
+      final phase = ValueNotifier(GamePhase.levelIntro);
+      final s = begin(phase: phase);
+      phase.value = GamePhase.playing;
+      phase.value = GamePhase.paused;
+      phase.value = GamePhase.playing;
+      s.recordLevelCleared(level(1, cleared: true));
+      phase.value = GamePhase.levelClear;
+      phase.value = GamePhase.levelIntro;
+      phase.value = GamePhase.playing;
+      s.recordEnd(runWith([level(1, cleared: true), level(2)]));
+
+      expect([for (final e in client.named('level_start')) e['level']], [1, 2]);
+      final ends = client.named('level_end');
+      expect([for (final e in ends) e['level']], [1, 2]);
+      expect([for (final e in ends) e['success']], [1, 0]);
+      expect([for (final e in ends) e['end_trigger']], ['cleared', 'death']);
+    });
+
+    test('quitting from the level-clear screen adds no failed level', () {
+      final s = begin();
+      s.recordLevelCleared(level(1, cleared: true));
+      s.recordQuit(runWith([level(1, cleared: true)]));
+      expect(client.named('level_end'), hasLength(1));
+    });
+
+    test('ship_lost says what hit the player and where', () {
+      begin().recordShipLost(level: 3, wave: 5, cause: 'laser', bossFight: true);
+      final e = client.named('ship_lost').single;
+      expect(e, containsPair('cause', 'laser'));
+      expect(e, containsPair('boss_fight', 1));
+      expect(e, containsPair('level', 3));
+    });
+
+    test('leaving mid-run saves the play time once, the end adds the rest',
+        () async {
+      SharedPreferences.setMockInitialValues({});
+      final t = TelemetryService(
+        enabled: true,
+        autoFlush: false,
+        appInfo: () async => (appVersion: '4.0.1', build: 34),
+      );
+      final s = RunSession.begin(
+        mode: GameMode.sortie,
+        startLevel: 1,
+        controlScheme: 'drag',
+        runNumber: 1,
+        analytics: facade,
+        telemetry: t,
+      );
+      s.recordBackgrounded(runWith([level(1)], duration: 40));
+      s.recordBackgrounded(runWith([level(1)], duration: 40));
+      expect(client.named('run_backgrounded'), hasLength(1));
+      expect(client.named('run_backgrounded').single['duration_seconds'], 40);
+      await pumpEventQueue();
+      expect((await t.storedDays()).single.secondsPlayed, 40);
+      expect((await t.storedDays()).single.runsFinished, 0);
+
+      s.recordEnd(runWith([level(1)], duration: 100));
+      await pumpEventQueue();
+      expect((await t.storedDays()).single.secondsPlayed, 100);
+      expect((await t.storedDays()).single.runsFinished, 1);
     });
   });
 }

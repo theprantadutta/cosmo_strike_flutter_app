@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -53,6 +54,9 @@ class HangarService extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       _selected = prefs.getString(_shipPrefKey) ?? ShipFrame.striker.id;
       _loaded = true;
+      if (getIt.isRegistered<AnalyticsFacade>()) {
+        unawaited(getIt<AnalyticsFacade>().setFurthestLevel(_highestCleared));
+      }
       notifyListeners();
     } catch (e) {
       AppLogger.error('Hangar load failed', e);

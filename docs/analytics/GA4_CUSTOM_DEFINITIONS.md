@@ -1,6 +1,6 @@
 # GA4 custom definitions to register
 
-**Status: all registered on 2026-11-23** in property 539679562 (16 event
+**Status: the lists below up to "Added 2026-12-30" were registered on 2026-11-23** in property 539679562 (16 event
 dimensions, 5 user dimensions, 5 event metrics). Reports only show data from
 that date on. Add any new parameter here first, then register it the same way.
 
@@ -28,10 +28,10 @@ Code: `lib/services/analytics/` (`AnalyticsFacade` typed wrappers,
 | `onboarding` | 1 when the run was one of the install's first 3 runs, else 0. | `game_over`, `game_abandoned` |
 | `victory` | 1 when the whole campaign was cleared. | `game_over` |
 | `outcome` | How the revive offer ended: `ad` / `coins` / `free` / `declined` / `timeout` / `skipped_onboarding`. (Also used by `onboarding_run_ended` and `rewarded_result`.) | `revive_offer` |
-| `control_scheme` | Steering scheme selected for the run: `drag` / `dpad`. | `first_input` |
+| `control_scheme` | Steering scheme selected for the run (`ControlScheme` name: `drag` / `dpad` / `joystick` / `keypad`). | `first_input` |
 | `input` | What the first touch was: `drag` / `dpad` / `tap`. | `first_input` |
 | `push_type` | Tapped notification's payload `type` (e.g. `comeback_reminder`, server push types); falls back to `action`, `route`, then `fcm` / `local`. | `push_opened` |
-| `source` | Notification channel: `fcm` (push) or `local` (scheduled on device). | `push_opened` |
+| `source` | Notification channel: `fcm` (push) or `local` (scheduled on device). On `earn_virtual_currency`: the `CoinEarningSource` name. | `push_opened`, `earn_virtual_currency` |
 | `cold_start` | 1 when the tap launched the app from a killed state (local notifications only for now). | `push_opened` |
 | `placement` | Where a notification permission ask happened: `home_soft_ask`, `settings`, `new_best` (game-over ask, once wired). (Also used by `rewarded_result`.) | `notification_permission` |
 | `result` | Step of the permission ask: `soft_shown` / `soft_declined` / `already_enabled` / `granted` / `denied` / `settings_opened`. On `play_update`: Play's `AppUpdateResult` (`success` / `userDeniedUpdate` / `inAppUpdateFailed`) or `error` for `immediate_result`, `home` for `auto_completed`. | `notification_permission`, `play_update` |
@@ -65,3 +65,74 @@ dimensions too if they are not yet.
 `revive_offer`, `first_input`, `push_opened`, `notification_permission`,
 `next_goal_shown`, `next_goal_tapped`, `game_abandoned`, `play_update`. Mark none of them as
 key events except, optionally, `push_opened`.
+
+## Added 2026-12-30
+
+"From" says which builds send it: *live* = already sent by 4.0.0, *next* =
+only from the first build after 4.0.0 (33).
+
+### Event-scoped dimensions
+
+| Parameter | Description | Sent on | From |
+|---|---|---|---|
+| `level` | Campaign level; on `level_up` the pilot rank. | `level_start`, `level_end`, `ship_lost`, `level_up` | next |
+| `success` | 1 = level cleared, 0 = the run ended on it. | `level_end` | next |
+| `wave` | Wave of the level reached. | `level_end`, `ship_lost` | next |
+| `cause` | What landed the last hit (`HitCause`): `shot` / `mortar` / `laser` / `ram` / `bossRam` / `terrain`. | `ship_lost` | next |
+| `boss_fight` | 1 when a boss was on screen. | `ship_lost` | next |
+| `no_hit` | 1 when the level was cleared without a hit. | `level_end` | next |
+| `challenge_type` | `ChallengeType` name of the completed directive. | `daily_challenge_completed` | next |
+| `spent_on` | Item (or category) credits went to. | `spend_virtual_currency` | next |
+| `setting_value` | New value of a setting (4.0.0 sent it as `value`). | `setting_changed` | next |
+| `achievement_id` | Achievement unlocked. | `unlock_achievement` | next |
+| `setting_name` | Which setting changed. | `setting_changed` | live |
+| `start_level` | Level the run started on. | `game_started` | live |
+| `step` | First-run step. | `onboarding_step_shown`, `onboarding_step_completed` | live |
+| `eased` | 1 when the first-run help was on. | `onboarding_run_ended` | live |
+| `power_up_type` | Power-up used. | `power_up_used` | live |
+| `tab_name` | Store tab. | `store_tab_viewed` | live |
+| `product_id` | Store product. | `purchase_*` | live |
+| `error_code` | Why a purchase failed. | `purchase_failed` | live |
+| `theme_name` | Backlight theme. | `theme_selected` | live |
+| `cosmetic_type`, `cosmetic_id` | Cosmetic equipped. | `cosmetic_equipped` | live |
+| `ad_format` | Ad format. | `ad_load`, `ad_revenue` | live |
+| `type` | Leaderboard opened. | `leaderboard_viewed` | live |
+
+`end_trigger` is also sent on `level_end`, where it can be `cleared`.
+
+### Event-scoped metrics
+
+| Parameter | Unit | Description | Sent on | From |
+|---|---|---|---|---|
+| `level_seconds` | Seconds | Time spent in the level. | `level_end` | next |
+| `enemies_killed` | Standard | Kills in the run. | `game_over` | live |
+| `max_combo` | Standard | Longest kill chain. | `game_over` | live |
+| `level_reached` | Standard | Level a first run ended on. | `onboarding_run_ended` | live |
+| `seconds_since_install` | Seconds | Install to first / second run. | `first_game_started`, `second_game_started` | live |
+| `seconds_since_first_game` | Seconds | First run to second run. | `second_game_started` | live |
+| `requests`, `filled`, `failed` | Standard | Ad requests and how they went. | `ad_load` | live |
+
+`value` (credits earned / spent, ad revenue) is GA4's built-in "Event value".
+
+### User-scoped dimensions (all from the next build)
+
+| User property | Description |
+|---|---|
+| `game_language` | Language the game is shown in. |
+| `controls` | Chosen `ControlScheme`. |
+| `backlight` | Equipped colour theme. |
+| `furthest_level` | Highest campaign level cleared (0 = none). |
+
+`is_premium` is now also set to `false`; up to 4.0.0 it was only ever `true`.
+
+### Which report answers what
+
+- **Which level is too hard:** `level_end` by `level` and `success`.
+- **What kills players:** `ship_lost` by `level`, `cause`, `boss_fight`.
+- **Where first-timers leave:** `onboarding_step_shown` by `step`, then
+  `level_end` with `run_number` = 1.
+- **Is the credit economy balanced:** `earn_virtual_currency` by `source`
+  against `spend_virtual_currency` by `spent_on`.
+
+Dropped because nothing ever sent them: `game_paused`, `game_resumed`,
+`multiplayer_*`, `replay_shared`.

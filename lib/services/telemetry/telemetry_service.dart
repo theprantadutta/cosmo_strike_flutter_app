@@ -279,6 +279,20 @@ class TelemetryService {
     });
   }
 
+  /// The app was left mid-run: keep [seconds] of play without counting the
+  /// run as finished, and send it now (the process may not survive).
+  Future<void> playTimeSoFar({int? level, required int seconds}) async {
+    if (!enabled) return;
+    await _update((d) {
+      if (seconds > 0) d.secondsPlayed += seconds;
+      if (level != null && level > d.maxLevel) d.maxLevel = level;
+    });
+    if (!autoFlush) return;
+    // An upload already on its way was built without these seconds.
+    await _flushing;
+    unawaited(flush());
+  }
+
   Future<void> _update(void Function(TelemetryDay day) change) async {
     try {
       final info = _info ??= await _appInfo();
@@ -293,6 +307,7 @@ class TelemetryService {
         );
         day.tzOffsetMinutes = now.timeZoneOffset.inMinutes;
         change(day);
+        day.acked = false; // the server has not seen this change yet
         await _persist();
       });
     } catch (e) {
@@ -332,6 +347,7 @@ class TelemetryService {
       final due = await dueDays();
       for (var i = 0; i < due.length; i += maxDaysPerRequest) {
         final chunk = due.sublist(i, math.min(i + maxDaysPerRequest, due.length));
+        final sent = {for (final d in chunk) d.localDate: jsonEncode(d.toWire())};
         final result = await _post(chunk);
         if (result == null) {
           _failures++;
@@ -343,7 +359,11 @@ class TelemetryService {
         await _locked(() async {
           final days = await _loadDays();
           for (final date in result) {
-            days[date]?.acked = true;
+            // Still pending if it grew while the upload was on its way.
+            final day = days[date];
+            if (day != null && jsonEncode(day.toWire()) == sent[date]) {
+              day.acked = true;
+            }
           }
           _prune(days);
           await _persist();

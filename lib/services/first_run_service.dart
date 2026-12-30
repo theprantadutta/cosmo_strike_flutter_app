@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'dart:async';
 
 import 'package:get_it/get_it.dart';
@@ -56,6 +57,7 @@ class FirstRunService {
     final analytics = GetIt.I<AnalyticsFacade>();
     if (installed != null) unawaited(analytics.setInstallWeek(installed));
     unawaited(analytics.setOnboardingDone(hasCompletedOnboarding));
+    unawaited(analytics.setGameLanguage(Tr.language));
   }
 
   int get gamesStarted => _gamesStarted;

@@ -248,7 +248,7 @@ class BossBeam extends PositionComponent
         p.position.x > _headX &&
         (p.position.y - rowY).abs() < _halfBand + p.size.y * 0.35) {
       _damageCd = 0.45;
-      game.onPlayerHit(0.4);
+      game.onPlayerHit(0.4, cause: HitCause.laser);
     }
   }
 

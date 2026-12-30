@@ -116,16 +116,6 @@ class FirebaseAnalyticsClient implements AnalyticsClient {
   }
 
   @override
-  Future<void> trackGamePaused() {
-    return _analytics.logEvent(name: 'game_paused');
-  }
-
-  @override
-  Future<void> trackGameResumed() {
-    return _analytics.logEvent(name: 'game_resumed');
-  }
-
-  @override
   Future<void> trackGameOver({
     required int score,
     required int durationSeconds,
@@ -171,40 +161,11 @@ class FirebaseAnalyticsClient implements AnalyticsClient {
   }
 
   @override
-  Future<void> trackMultiplayerQueueJoined() {
-    return _analytics.logEvent(name: 'multiplayer_queue_joined');
-  }
-
-  @override
-  Future<void> trackMultiplayerGameStarted() {
-    return _analytics.logEvent(name: 'multiplayer_game_started');
-  }
-
-  @override
-  Future<void> trackMultiplayerGameEnded({
-    required int score,
-    required String result,
-  }) {
-    return _analytics.logEvent(
-      name: 'multiplayer_game_ended',
-      parameters: {'score': score, 'result': result},
-    );
-  }
-
-  @override
   Future<void> trackAchievementUnlocked({
     required String achievementId,
     required String achievementName,
   }) {
     return _analytics.logUnlockAchievement(id: achievementId);
-  }
-
-  @override
-  Future<void> trackDailyChallengeCompleted(String challengeId) {
-    return _analytics.logEvent(
-      name: 'daily_challenge_completed',
-      parameters: {'challenge_id': challengeId},
-    );
   }
 
   @override
@@ -312,7 +273,7 @@ class FirebaseAnalyticsClient implements AnalyticsClient {
   }) {
     return _analytics.logEvent(
       name: 'setting_changed',
-      parameters: {'setting_name': settingName, 'value': value},
+      parameters: {'setting_name': settingName, 'setting_value': value},
     );
   }
 
@@ -348,11 +309,6 @@ class FirebaseAnalyticsClient implements AnalyticsClient {
   @override
   Future<void> trackReplayViewed() {
     return _analytics.logEvent(name: 'replay_viewed');
-  }
-
-  @override
-  Future<void> trackReplayShared() {
-    return _analytics.logEvent(name: 'replay_shared');
   }
 
   @override

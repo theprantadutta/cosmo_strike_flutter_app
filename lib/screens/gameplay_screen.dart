@@ -325,6 +325,14 @@ class _GameplayScreenState extends State<GameplayScreen>
     _game = CosmoStrikeGame(
       onGameOver: DemoMode.enabled ? null : _handleGameOver,
       onLevelCleared: DemoMode.enabled ? null : _handleLevelCleared,
+      onShipLost: DemoMode.enabled
+          ? null
+          : (cause, {required bossFight}) => RunSession.current?.recordShipLost(
+              level: _game.levelIndex,
+              wave: _game.wave,
+              cause: cause.name,
+              bossFight: bossFight,
+            ),
       warmLevelArt: GetIt.I<LevelPackService>().warmArt,
       autopilot: DemoMode.enabled,
       mode: _mode,
@@ -475,13 +483,9 @@ class _GameplayScreenState extends State<GameplayScreen>
     unawaited(_recordRunScore());
     final partial = _game.buildPartialResult();
     _mergeStageProgress(partial.levelResults);
+    RunSession.current?.recordBackgrounded(partial);
     if (partial.score <= 0) return;
     _checkpointed = true;
-    unawaited(GetIt.I<AnalyticsFacade>().trackEvent('run_backgrounded', {
-      'run_number': RunSession.current?.runNumber ?? FirstRunService.instance.gamesStarted,
-      'score': partial.score,
-      'stage_reached': _game.levelIndex,
-    }));
     unawaited(
       RunCheckpoint.stash(
         entityKey: _checkpointKey,
@@ -530,6 +534,7 @@ class _GameplayScreenState extends State<GameplayScreen>
   /// Crash-safe incremental persistence: each level clear merges into
   /// Drift (and enqueues sync) the moment the boss falls.
   void _handleLevelCleared(LevelRunResult result) {
+    RunSession.current?.recordLevelCleared(result);
     _persistedClears.add(result.stageId);
     unawaited(HangarService.instance.load()); // new ship frames may unlock
     // The run total so far is a real score the moment a level is cleared —

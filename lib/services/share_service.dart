@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'package:get_it/get_it.dart';
+import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../l10n/tr.dart';
@@ -25,6 +28,9 @@ class ShareService {
   /// Show the native share sheet. Fire-and-forget safe — swallows the
   /// platform "share dismissed" path and any errors so callers never crash.
   Future<void> shareApp() async {
+    if (GetIt.I.isRegistered<AnalyticsFacade>()) {
+      unawaited(GetIt.I<AnalyticsFacade>().trackAppShared());
+    }
     try {
       await SharePlus.instance.share(
         ShareParams(

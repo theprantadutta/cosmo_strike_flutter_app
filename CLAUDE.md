@@ -134,7 +134,10 @@ word lists from Snake Classic.
   `push_opened` (`PushOpenTracker`, FCM + local incl. cold-start launches);
   `notification_permission` (`NotificationSettingsOpener.requestOrOpen(
   placement: ...)`); `next_goal_shown/tapped`. User properties
-  `install_week` / `onboarding_done` (set from `FirstRunService`).
+  `install_week` / `onboarding_done` / `game_language` (set from
+  `FirstRunService`), `controls`, `backlight`, `furthest_level`. Levels:
+  `level_start` / `level_end` / `ship_lost` (with the `HitCause`). Leaving
+  mid-run saves the play time so far (`RunSession.recordBackgrounded`).
   **Register every new param in GA4** — list and descriptions:
   `docs/analytics/GA4_CUSTOM_DEFINITIONS.md`.
 - **Backend telemetry** (`lib/services/telemetry/telemetry_service.dart`,

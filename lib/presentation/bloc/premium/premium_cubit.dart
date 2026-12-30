@@ -141,6 +141,7 @@ class PremiumCubit extends Cubit<PremiumState> {
       // early-returned, and a stale tier=pro would persist locally
       // even though the backend had revoked.
 
+      _analytics.setUserProperties(isPremium: state.hasPremium);
       AppLogger.info('PremiumCubit initialized. Premium: ${state.hasPremium}');
     } catch (e) {
       AppLogger.error('Error initializing PremiumCubit', e);
@@ -285,7 +286,6 @@ class PremiumCubit extends Cubit<PremiumState> {
     _storageService.setPremiumExpirationDate(expiry.toIso8601String());
     _coinsCubit?.updatePremiumMultiplier(true, state.hasBattlePass);
     _analytics.trackPremiumSubscriptionStarted();
-    _analytics.setUserProperties(isPremium: true);
 
     // The Pro purchase server-side now grants a premium power-up bundle
     // + free tournament tier entries (VerifyPurchaseCommandHandler). Kick
@@ -889,6 +889,9 @@ class PremiumCubit extends Cubit<PremiumState> {
     super.onChange(change);
     final prev = change.currentState;
     final next = change.nextState;
+    if (prev.hasPremium != next.hasPremium) {
+      _analytics.setUserProperties(isPremium: next.hasPremium);
+    }
     if (prev.hasPremium != next.hasPremium ||
         prev.hasBattlePass != next.hasBattlePass) {
       _coinsCubit?.updatePremiumMultiplier(next.hasPremium, next.hasBattlePass);

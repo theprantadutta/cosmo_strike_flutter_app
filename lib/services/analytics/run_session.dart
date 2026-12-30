@@ -4,11 +4,17 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../game/cosmo_strike_game.dart' show GamePhase, GameResult;
+import '../../models/level_run_result.dart';
 import '../../utils/constants.dart' show GameMode;
 import '../first_run_service.dart';
 import '../review_service.dart';
 import '../telemetry/telemetry_service.dart';
 import 'analytics_facade.dart';
+
+/// `end_trigger` of a `level_end` that didn't end the run.
+abstract final class LevelEndTrigger {
+  static const String cleared = 'cleared';
+}
 
 /// Measurement for one run, so gameplay_screen only needs one-line hooks:
 ///
@@ -21,6 +27,10 @@ import 'analytics_facade.dart';
 /// - `recordReviveOffer` from the revive handlers → `revive_offer`.
 /// - `recordEnd(result)` at game over → `end_trigger` for `game_over`
 ///   (picked up by AnalyticsFacade.trackGameOver) + telemetry `runs_finished`.
+/// - `recordLevelCleared` / `recordShipLost` from the game callbacks →
+///   `level_end` / `ship_lost`; `level_start` comes from the phase.
+/// - `recordBackgrounded(partial)` when the app is left mid-run →
+///   `run_backgrounded` + the play time so far.
 /// - `recordQuit(partial)` on quit → `game_abandoned` + telemetry `runs_finished`.
 class RunSession {
   RunSession._({
@@ -58,7 +68,7 @@ class RunSession {
   /// Lifetime run number on this install, 1 = first run ever.
   final int runNumber;
 
-  /// Selected steering scheme: `drag` or `dpad`.
+  /// Selected steering scheme (`ControlScheme` name).
   final String controlScheme;
   final int previousBest;
 
@@ -78,6 +88,12 @@ class RunSession {
   bool _reviveTracked = false;
   bool _ended = false;
   String? _endTrigger;
+
+  late int _level = startLevel;
+  bool _nextLevelDue = false;
+
+  /// Play time already handed to telemetry when the app was left mid-run.
+  int _secondsSaved = 0;
 
   /// One of the install's first [FirstRunService.onboardingGameCount] runs.
   bool get onboarding => runNumber <= FirstRunService.onboardingGameCount;
@@ -127,6 +143,7 @@ class RunSession {
     AnalyticsFacade.runContext = contextForAnalytics;
     session._phase?.addListener(session._onPhase);
     unawaited(session._telemetry?.runStarted(level: startLevel));
+    session._trackLevelStart();
     return session;
   }
 
@@ -170,6 +187,76 @@ class RunSession {
     );
   }
 
+  void _trackLevelStart() => unawaited(
+    _analytics?.trackLevelStart(
+      level: _level,
+      gameMode: gameMode,
+      runNumber: runNumber,
+    ),
+  );
+
+  /// A level's boss fell (the run may go on).
+  void recordLevelCleared(LevelRunResult level) =>
+      _trackLevelEnd(level, LevelEndTrigger.cleared);
+
+  void _trackLevelEnd(LevelRunResult level, String trigger) => unawaited(
+    _analytics?.trackLevelEnd(
+      level: level.stageId,
+      cleared: level.cleared,
+      endTrigger: trigger,
+      levelSeconds: level.timeSeconds,
+      wave: level.waveReached,
+      noHit: level.noHit,
+      gameMode: gameMode,
+      runNumber: runNumber,
+    ),
+  );
+
+  /// The level the run ended on, unless it was cleared (already sent).
+  void _trackUnfinishedLevel(GameResult result) {
+    final last = result.levelResults.lastOrNull;
+    if (last != null && !last.cleared) _trackLevelEnd(last, _endTrigger!);
+  }
+
+  void recordShipLost({
+    required int level,
+    required int wave,
+    required String cause,
+    required bool bossFight,
+  }) => unawaited(
+    _analytics?.trackShipLost(
+      level: level,
+      wave: wave,
+      cause: cause,
+      bossFight: bossFight,
+      gameMode: gameMode,
+      runNumber: runNumber,
+    ),
+  );
+
+  /// The app left the foreground mid-run and may never come back: the play
+  /// time so far is saved now, and the end of the run only adds the rest.
+  void recordBackgrounded(GameResult partial) {
+    if (_ended) return;
+    final seconds = _unsavedSeconds(partial);
+    if (seconds <= 0) return; // nothing new (paused and hidden both report)
+    _secondsSaved = partial.durationSeconds;
+    unawaited(
+      _telemetry?.playTimeSoFar(level: partial.stageReached, seconds: seconds),
+    );
+    unawaited(
+      _analytics?.trackRunBackgrounded(
+        runNumber: runNumber,
+        score: partial.score,
+        level: partial.stageReached,
+        durationSeconds: partial.durationSeconds,
+        gameMode: gameMode,
+      ),
+    );
+  }
+
+  int _unsavedSeconds(GameResult r) => r.durationSeconds - _secondsSaved;
+
   /// The run reached game over (death, time-out or victory).
   void recordEnd(GameResult result) {
     if (_ended) return;
@@ -183,9 +270,10 @@ class RunSession {
     unawaited(
       _telemetry?.runFinished(
         level: result.stageReached,
-        seconds: result.durationSeconds,
+        seconds: _unsavedSeconds(result),
       ),
     );
+    _trackUnfinishedLevel(result);
     // Victory is a positive end with no death. Skipped on a new best: the
     // deferred sign-in prompt owns that game-over moment.
     if (result.cleared && result.score <= previousBest) {
@@ -220,9 +308,10 @@ class RunSession {
     unawaited(
       _telemetry?.runFinished(
         level: partial.stageReached,
-        seconds: partial.durationSeconds,
+        seconds: _unsavedSeconds(partial),
       ),
     );
+    _trackUnfinishedLevel(partial);
   }
 
   /// `end_trigger` for a finished run.
@@ -251,7 +340,14 @@ class RunSession {
           recordReviveOffer(ReviveOutcome.declined);
         }
       case GamePhase.levelClear:
+        _nextLevelDue = true;
         _askReviewAtLevelClear();
+      case GamePhase.playing:
+        if (_nextLevelDue) {
+          _nextLevelDue = false;
+          _level++;
+          _trackLevelStart();
+        }
       default:
         break;
     }

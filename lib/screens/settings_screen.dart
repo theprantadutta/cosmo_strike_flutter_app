@@ -729,6 +729,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Future<void> pick() async {
             Navigator.of(dialogContext).pop();
             await Tr.choose(code);
+            await _analytics.setGameLanguage(Tr.language);
             LcdRepaint.all();
           }
 

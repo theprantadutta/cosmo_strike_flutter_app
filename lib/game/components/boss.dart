@@ -553,7 +553,7 @@ class Boss extends PositionComponent
   void onCollisionStart(Set<Vector2> intersectionPoints, PositionComponent other) {
     super.onCollisionStart(intersectionPoints, other);
     if (other is PlayerShip) {
-      game.onPlayerHit(0.5);
+      game.onPlayerHit(0.5, cause: HitCause.bossRam);
     }
   }
 }

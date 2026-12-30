@@ -84,16 +84,6 @@ class LoggerAnalyticsClient implements AnalyticsClient {
   }
 
   @override
-  Future<void> trackGamePaused() async {
-    AppLogger.info('$_tag game_paused');
-  }
-
-  @override
-  Future<void> trackGameResumed() async {
-    AppLogger.info('$_tag game_resumed');
-  }
-
-  @override
   Future<void> trackGameOver({
     required int score,
     required int durationSeconds,
@@ -126,26 +116,6 @@ class LoggerAnalyticsClient implements AnalyticsClient {
   }
 
   @override
-  Future<void> trackMultiplayerQueueJoined() async {
-    AppLogger.info('$_tag multiplayer_queue_joined');
-  }
-
-  @override
-  Future<void> trackMultiplayerGameStarted() async {
-    AppLogger.info('$_tag multiplayer_game_started');
-  }
-
-  @override
-  Future<void> trackMultiplayerGameEnded({
-    required int score,
-    required String result,
-  }) async {
-    AppLogger.info(
-      '$_tag multiplayer_game_ended: score=$score, result=$result',
-    );
-  }
-
-  @override
   Future<void> trackAchievementUnlocked({
     required String achievementId,
     required String achievementName,
@@ -153,11 +123,6 @@ class LoggerAnalyticsClient implements AnalyticsClient {
     AppLogger.info(
       '$_tag achievement_unlocked: id=$achievementId, name=$achievementName',
     );
-  }
-
-  @override
-  Future<void> trackDailyChallengeCompleted(String challengeId) async {
-    AppLogger.info('$_tag daily_challenge_completed: $challengeId');
   }
 
   @override
@@ -275,11 +240,6 @@ class LoggerAnalyticsClient implements AnalyticsClient {
   @override
   Future<void> trackReplayViewed() async {
     AppLogger.info('$_tag replay_viewed');
-  }
-
-  @override
-  Future<void> trackReplayShared() async {
-    AppLogger.info('$_tag replay_shared');
   }
 
   @override

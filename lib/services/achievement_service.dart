@@ -1,3 +1,4 @@
+import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -546,6 +547,14 @@ class AchievementService extends ChangeNotifier {
     if (!_shownGameOverIds.contains(achievement.id)) {
       _shownGameOverIds.add(achievement.id);
       _lastGameUnlocks.add(_achievements[index]);
+      if (GetIt.I.isRegistered<AnalyticsFacade>()) {
+        unawaited(
+          GetIt.I<AnalyticsFacade>().trackAchievementUnlocked(
+            achievementId: achievement.id,
+            achievementName: achievement.title,
+          ),
+        );
+      }
     }
   }
 

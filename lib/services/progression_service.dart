@@ -1,3 +1,5 @@
+import 'package:get_it/get_it.dart';
+import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -109,6 +111,9 @@ class ProgressionService extends ChangeNotifier {
       if (_progress.level > oldLevel) {
         _pendingLevelUp = _progress.level;
         _levelUps.add(_progress.level);
+        if (GetIt.I.isRegistered<AnalyticsFacade>()) {
+          unawaited(GetIt.I<AnalyticsFacade>().trackLevelUp(_progress.level));
+        }
         AppLogger.info(
           'Player leveled up: $oldLevel -> ${_progress.level} '
           '(total XP ${_progress.totalXp})',

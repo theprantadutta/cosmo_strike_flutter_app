@@ -413,7 +413,7 @@ class EnemyBullet extends PositionComponent
     final near = position.distanceTo(p.position) < blastRadius + 8;
     game.add(explosionBig(position.clone()));
     GameAudio.enemyDown();
-    if (near && !p.ghosted && !p.down) game.onPlayerHit(damage);
+    if (near && !p.ghosted && !p.down) game.onPlayerHit(damage, cause: HitCause.mortar);
     deactivate();
   }
 

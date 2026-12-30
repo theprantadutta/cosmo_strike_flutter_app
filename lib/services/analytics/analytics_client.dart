@@ -42,8 +42,6 @@ abstract class AnalyticsClient {
     required String gameMode,
     required int startLevel,
   });
-  Future<void> trackGamePaused();
-  Future<void> trackGameResumed();
   Future<void> trackGameOver({
     required int score,
     required int durationSeconds,
@@ -60,14 +58,6 @@ abstract class AnalyticsClient {
   Future<void> trackLevelUp(int level);
   Future<void> trackPowerUpUsed(String powerUpType);
 
-  // ==================== Multiplayer ====================
-
-  Future<void> trackMultiplayerQueueJoined();
-  Future<void> trackMultiplayerGameStarted();
-  Future<void> trackMultiplayerGameEnded({
-    required int score,
-    required String result,
-  });
 
   // ==================== Progression ====================
 
@@ -75,7 +65,6 @@ abstract class AnalyticsClient {
     required String achievementId,
     required String achievementName,
   });
-  Future<void> trackDailyChallengeCompleted(String challengeId);
   Future<void> trackDailyChallengeRewardClaimed();
   Future<void> trackBattlePassTierReached(int tier);
   Future<void> trackBattlePassRewardClaimed({
@@ -166,7 +155,6 @@ abstract class AnalyticsClient {
     required String tier,
   });
   Future<void> trackReplayViewed();
-  Future<void> trackReplayShared();
 
   // ==================== Engagement ====================
 

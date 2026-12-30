@@ -53,6 +53,9 @@ enum GamePhase {
   gameOver,
 }
 
+/// What damaged the player (sent with `ship_lost`).
+enum HitCause { shot, mortar, laser, ram, bossRam, terrain }
+
 /// Immutable summary of a finished run, handed to the gameplay screen so it
 /// can persist campaign progress + submit the score to the backend.
 class GameResult {
@@ -126,6 +129,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   CosmoStrikeGame({
     this.onGameOver,
     this.onLevelCleared,
+    this.onShipLost,
     this.autoFire = true,
     this.mode = GameMode.sortie,
     this.startLevel = 1,
@@ -206,6 +210,9 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   /// Called the moment a level's boss falls, with that level's result —
   /// the screen persists it immediately (crash-safe incremental save).
   final void Function(LevelRunResult result)? onLevelCleared;
+
+  /// A ship went down to [cause] (measurement only).
+  final void Function(HitCause cause, {required bool bossFight})? onShipLost;
 
   bool autoFire;
 
@@ -1222,7 +1229,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
   }
 
   /// Player took a hit (bullet / contact damage in health units).
-  void onPlayerHit(double damage) {
+  void onPlayerHit(double damage, {HitCause cause = HitCause.shot}) {
     if (phase != GamePhase.playing || player.down) return;
     if (player.isInvulnerable || player.ghosted) return;
     if (demoInvincible) {
@@ -1280,7 +1287,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     if (mode.oneHitRun) {
       player.health = 0;
       healthNotifier.value = 0;
-      _loseLife();
+      _loseLife(cause);
       return;
     }
     player.health -= damage *
@@ -1293,7 +1300,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     }
     healthNotifier.value = player.health.clamp(0, 1).toDouble();
     if (player.health <= 0) {
-      _loseLife();
+      _loseLife(cause);
     } else {
       if (!comboBroken) {
         // Below the hull bar: graze popups own the space above the ship.
@@ -1335,7 +1342,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     if (player.isInvulnerable) return;
 
     pools.hitSpark(player.position);
-    onPlayerHit(0.34);
+    onPlayerHit(0.34, cause: HitCause.terrain);
     // The hit ended the run or cost the ship.
     if (phase != GamePhase.playing || player.down) return;
 
@@ -1351,7 +1358,8 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     player.grantInvuln(1.0);
   }
 
-  void _loseLife() {
+  void _loseLife(HitCause cause) {
+    onShipLost?.call(cause, bossFight: children.whereType<Boss>().isNotEmpty);
     spawnExplosion(player.position, CosmoExplosionKind.player);
     shake(intensity: 10, duration: 0.4);
     // Losing a ship is the heaviest beat outside a boss kill — freeze,

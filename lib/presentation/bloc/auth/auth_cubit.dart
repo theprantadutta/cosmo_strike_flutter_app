@@ -542,6 +542,7 @@ class AuthCubit extends Cubit<AuthState> {
   Future<bool> updateUsername(String newUsername) async {
     try {
       final result = await _userService.updateUsername(newUsername);
+      if (result) unawaited(_analytics.trackUsernameSet());
       return result;
     } catch (e) {
       emit(state.copyWith(errorMessage: e.toString()));

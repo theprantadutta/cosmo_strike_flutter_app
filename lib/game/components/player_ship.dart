@@ -655,7 +655,7 @@ class PlayerShip extends PositionComponent
     if (other is EnemyShip) {
       // Ghost mode: pass straight through hostiles.
       if (ghosted) return;
-      if (_invuln <= 0) game.onPlayerHit(other.contactDamage);
+      if (_invuln <= 0) game.onPlayerHit(other.contactDamage, cause: HitCause.ram);
       other.takeDamage(2);
     }
   }
