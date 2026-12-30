@@ -1,22 +1,23 @@
-# Mac handoff: Space Shooter Classic 4.0.0 on iOS
+# Mac handoff: Space Shooter Classic 4.0.1 on iOS
 
-Written on Windows, 2026-12-29. Work from top to bottom. The game was **Cosmo
+Written on Windows, 2026-12-29, updated 2026-12-30: **release 4.0.1 on iOS and skip
+4.0.0** (it has less analytics, see section 1). Work from top to bottom. The game was **Cosmo
 Strike** until 4.0.0. Read `CLAUDE.md` first; the parts used here are linked. How the
 autopilot, screenshot tour, seeding and keyword search work: `docs/TOOLBOX.md`.
 
 **Your jobs**
-1. Get 4.0.0 running on the iPhone and iPad simulators and check it (sections 2-3).
+1. Get 4.0.1 running on the iPhone and iPad simulators and check it (sections 2-3).
 2. Take new iPhone and iPad screenshots **on the simulators**, in every language (4).
 3. Update the marketing and support pages with those iOS pictures (5).
 4. Update App Store Connect by hand in Chrome and submit, with the owner's OK (6).
 
 ## 1. What changed and where things stand
 
-| | State on 2026-12-29 |
+| | State on 2026-12-30 |
 |---|---|
-| Google Play | 4.0.0 (33) and the new listing in 10 languages were sent for review together. Ask the owner, or look in Play Console, whether they are live |
+| Google Play | 4.0.0 (33) and the new listing in 10 languages are **live** since 2026-12-29. 4.0.1 (34) was built on 2026-12-30 for the owner to upload; look in Play Console for its state |
 | Play products | All 33 products and both subscriptions have their new names and descriptions, live |
-| App Store | **Cosmo Strike 3.7.3**, live since 2026-12-26, old look. Nothing of 4.0.0 was ever built or run on iOS |
+| App Store | **Cosmo Strike 3.7.3**, live since 2026-12-26, old look. Nothing of 4.0.0 or 4.0.1 was ever built or run on iOS |
 | Legal pages | Text updated in the `privacy-project` repo (section 7) |
 | Marketing + support pages | **Still say Cosmo Strike. Yours to do** |
 
@@ -30,6 +31,13 @@ New in the app since 3.7.3, all shared Dart code unless noted:
 - Levels 13+ download from the API. Nothing before the first run (no tour).
 - Subscription renamed **All Access** (was Strike Command); Sectors are now
   **Backlights**; liveries and exhausts have new names (`docs/retro/PRODUCTS.md`).
+
+New in 4.0.1, nothing players notice except the privacy screen:
+- Analytics: `level_start`, `level_end`, `ship_lost`, credits earned and spent, player
+  properties, and `screen_view` for every screen (before, only the loading screen). All
+  new names are already registered in GA4: `docs/analytics/GA4_CUSTOM_DEFINITIONS.md`.
+- Play time is saved when the app is left mid-run, and counted once.
+- Privacy policy 2.2 is inside: players who accepted an older one accept once more.
 
 **Never change:** bundle ID `com.pranta.cosmostrike`, product IDs, prices, saved IDs,
 API contracts, the domain `cosmostrike.pranta.dev`, class names.
@@ -82,6 +90,13 @@ build looks for a server on the desk.
 - Arabic (right-to-left texts), Hindi, Russian, German: no cut-off text.
 - Purchases work without signing in (guideline 5.1.1(v), rejected for it once).
   Terms of Use and Privacy links show under every subscription offer.
+- **Analytics:** a debug build prints every event as `[Analytics] ...` in the `flutter run`
+  output and sends none to Firebase. Clear a level, lose a ship, open a few screens, then
+  leave a run with the Home gesture and come back. Each must show once: `level_start`,
+  `level_end`, `ship_lost`, `screen_view` per screen, `run_backgrounded`. Checked on an
+  Android phone on 2026-12-30, except `screen_view`, which was fixed after that and is
+  only covered by `test/screen_view_test.dart`. Never checked on iOS, where leaving the
+  app reports its states in its own order.
 - Levels 13+ appear once within 7 levels and still play in airplane mode.
 - On a real iPhone and iPad: 60 fps, sign-in with Google and Apple, sandbox purchase,
   ads, notifications, App Tracking prompt. Mark each as a test device first
@@ -204,7 +219,7 @@ rename (only the ID counts). Terms can now point at
 too. Test both links first.
 
 **Timing:** the pages serve both stores. Players on iOS still see the old game until
-4.0.0 is live there, so ask the owner whether to deploy at once or with the iOS release.
+4.0.1 is live there, so ask the owner whether to deploy at once or with the iOS release.
 After deploying, open `/`, `/marketing`, `/support` and `/app-ads.txt`.
 
 ## 6. App Store Connect
@@ -213,11 +228,12 @@ App ID 6824382793. Texts are drafted, **show them to the owner first**:
 - `docs/store/app_store_listing.json`: name, subtitle, keywords in 10 languages.
 - `docs/store/play_listing.json`: descriptions. Change the "Google Play" sentence at the
   end; Apple rejects mentions of other stores.
-- What's New: `docs/store/release_notes_4.0.0.txt`.
+- What's New: `docs/store/release_notes_4.0.0.txt`. Still right for 4.0.1: iOS players
+  come from 3.7.3.
 - `docs/store/app_store_listing_3.7.3.json`: the Mac's previous listing. Outdated names,
   but its Apple subscription wording is ready to reuse in every language except German.
 
-1. **Version 4.0.0**, build 33 (`pubspec.yaml`), or a higher build if 33 is taken:
+1. **Version 4.0.1**, build 34 (`pubspec.yaml`), or a higher build if 34 is taken:
 
        flutter build ipa --release --export-options-plist=ios/ExportOptions.plist
 
@@ -245,7 +261,8 @@ App ID 6824382793. Texts are drafted, **show them to the owner first**:
    and that no account is needed. This helps against another 4.3(a) rejection.
 9. Ask the owner, then submit version, texts and purchases together.
 
-**After it is live:** retry the Liftoff store link
+**After it is live:** check in GA4 (stream iOS) that `level_end`, `ship_lost` and
+`screen_view` arrive; new events can take a day to show in reports. Then retry the Liftoff store link
 (App ID 6af9ac699c293d5e925b297e); check app-ads.txt in AdMob; update this file and
 the "Releasing" part of `CLAUDE.md`.
 
@@ -260,8 +277,8 @@ privacy link; the URL did not change.
   that repo; check the page says "Space Shooter Classic".
 - The app bundles the same privacy text as `PRIVACY.md`, version in
   `lib/utils/privacy_policy.dart`. **Keep all three identical.** Build 33 on Google Play
-  still has 2.1 inside; the next build of either store shows 2.2 and asks players who
-  accepted an older one to accept again.
+  still has 2.1 inside; from 4.0.1 (34) on it is 2.2, and players who accepted an older
+  one are asked to accept again.
 - **App Privacy answers** in App Store Connect, from the audited code: name, email,
   user ID, device ID, purchases, gameplay content, product interaction, advertising
   data, coarse country and time zone only, crash and performance data. Linked to the user

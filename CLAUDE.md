@@ -396,10 +396,10 @@ labels or screenshots, update those pages too: they only make claims the
 app really backs. The backend must be redeployed on the VPS for page
 changes to go live.
 
-### macOS: START HERE (updated 2026-12-29)
-**Read `docs/MACOS_HANDOFF.md` and follow it from top to bottom**: iOS check of 4.0.0,
+### macOS: START HERE (updated 2026-12-30)
+**Read `docs/MACOS_HANDOFF.md` and follow it from top to bottom**: iOS check of 4.0.1,
 screenshots on the iPhone and iPad simulators in ten languages, the marketing and
-support pages, App Store Connect. The App Store has 3.7.3 (old look); nothing of 4.0.0 was
+support pages, App Store Connect. The App Store has 3.7.3 (old look); nothing of 4.x was
 ever run on iOS.
 
 **Owner's rules that aren't in the code:** never create git tags; commit or push
