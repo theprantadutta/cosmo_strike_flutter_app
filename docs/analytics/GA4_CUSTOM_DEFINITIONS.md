@@ -136,3 +136,6 @@ only from the first build after 4.0.0 (33).
 
 Dropped because nothing ever sent them: `game_paused`, `game_resumed`,
 `multiplayer_*`, `replay_shared`.
+
+`screen_view` was only sent for the loading screen up to 4.0.0 (the other pages had
+no name). From the next build it is sent for every screen.

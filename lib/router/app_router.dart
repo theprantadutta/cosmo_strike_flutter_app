@@ -43,6 +43,8 @@ import 'package:cosmo_strike_flutter_app/screens/tournaments_screen.dart';
 CustomTransitionPage<void> _zoomPage(GoRouterState state, Widget child) {
   return CustomTransitionPage(
     key: state.pageKey,
+    // AnalyticsRouteObserver sends screen_view by this name.
+    name: state.name,
     child: child,
     transitionDuration: CsMotion.screen,
     reverseTransitionDuration: CsMotion.screen,
@@ -64,6 +66,8 @@ CustomTransitionPage<void> _zoomPage(GoRouterState state, Widget child) {
 CustomTransitionPage<void> _scalePage(GoRouterState state, Widget child) {
   return CustomTransitionPage(
     key: state.pageKey,
+    // AnalyticsRouteObserver sends screen_view by this name.
+    name: state.name,
     child: child,
     transitionDuration: CsMotion.slow,
     reverseTransitionDuration: CsMotion.slow,
@@ -75,6 +79,9 @@ CustomTransitionPage<void> _scalePage(GoRouterState state, Widget child) {
     },
   );
 }
+
+@visibleForTesting
+const screenPages = [_zoomPage, _scalePage];
 
 /// Late-initialized global GoRouter instance.
 late final GoRouter appRouter;
