@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:cosmo_strike_flutter_app/data/database/app_database.dart';
 import 'package:cosmo_strike_flutter_app/models/level_run_result.dart';
+import 'package:cosmo_strike_flutter_app/presentation/bloc/power_up/power_up_cubit.dart';
 import 'package:cosmo_strike_flutter_app/screens/level_select_screen.dart';
 import 'package:cosmo_strike_flutter_app/services/level_pack_service.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
@@ -11,6 +12,7 @@ import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
@@ -95,7 +97,7 @@ void main() {
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             debugShowCheckedModeBanner: false,
             theme: buildCosmoTheme(),
-            home: const LevelSelectScreen(),
+            home: BlocProvider(create: (_) => PowerUpCubit(), child: const LevelSelectScreen()),
           ),
         ));
         for (var i = 0; i < 6; i++) {

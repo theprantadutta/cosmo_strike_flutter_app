@@ -2,19 +2,22 @@ import 'dart:math';
 
 import 'package:cosmo_strike_flutter_app/models/daily_challenge.dart';
 
-/// Client-side Daily Directives for pilots without a backend account.
+/// Client-side Daily Directives, for whenever the backend's set for the day is
+/// not on the device: guests (the backend serves only accounts), offline, a
+/// slow server or an empty answer.
 ///
-/// The backend generates the day's catalog (Hangfire job, one directive per
-/// difficulty) and serves it only to authenticated users, so the silent local
-/// guest every install starts as never received any. This mirrors the
-/// backend's template pool and picks one directive per difficulty, seeded by
+/// This mirrors the backend's template pool (Hangfire job, one directive per
+/// difficulty) and picks one directive per difficulty, seeded by
 /// the LOCAL calendar day so the set is stable across launches and rolls over
 /// at local midnight (matching the hub's "RESETS IN" countdown).
 ///
 /// Ids are prefixed [idPrefix] so the service can tell a local set from a
-/// backend one: once the pilot signs in, the backend catalog replaces it.
+/// backend one: the backend set replaces it unless it already has progress.
 /// The backend's claim mirror accepts any challenge id, so a local set's
-/// progress/claims still push fine after sign-in.
+/// progress/claims still push fine.
+///
+/// The id says which directive it is (`local_<day>_<difficulty>`, plus `_s<n>`
+/// after the n-th swap), so [byId] can rebuild it.
 class LocalDirectives {
   LocalDirectives._();
 
@@ -72,27 +75,75 @@ class LocalDirectives {
 
   /// The directives for [day]'s local calendar date: one easy, one medium,
   /// one hard, deterministic for that date.
-  static List<DailyChallenge> forDay(DateTime day) {
-    final key = _dayKey(day);
+  static List<DailyChallenge> forDay(DateTime day) => [
+        for (final difficulty in ChallengeDifficulty.values)
+          _build(day, difficulty, 0),
+      ];
+
+  static final _id =
+      RegExp(r'^local_(\d{4})-(\d\d)-(\d\d)_([a-z]+?)(?:_s(\d+))?$');
+
+  static ({DateTime day, ChallengeDifficulty difficulty, int swap})? _parse(
+      String id) {
+    final m = _id.firstMatch(id);
+    final difficulty = ChallengeDifficulty.values.asNameMap()[m?[4]];
+    if (m == null || difficulty == null) return null;
+    return (
+      day: DateTime(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!)),
+      difficulty: difficulty,
+      swap: int.parse(m[5] ?? '0'),
+    );
+  }
+
+  /// Which of the day's three places a local [id] fills, or null when it isn't
+  /// a local directive of [day].
+  static ChallengeDifficulty? slotOf(String id, DateTime day) {
+    final p = _parse(id);
+    return p != null && _dayKey(p.day) == _dayKey(day) ? p.difficulty : null;
+  }
+
+  /// How often this place was swapped (0 = the directive of the day).
+  static int swapsOf(String id) => _parse(id)?.swap ?? 0;
+
+  /// The untouched directive behind a local [id].
+  static DailyChallenge? byId(String id) {
+    final p = _parse(id);
+    return p == null ? null : _build(p.day, p.difficulty, p.swap);
+  }
+
+  /// What a swap of [id] gives: same day and difficulty (so the same reward),
+  /// not seen in this place today. Null once the pool is used up.
+  static DailyChallenge? swapFor(String id) {
+    final p = _parse(id);
+    if (p == null || p.swap + 1 >= _pool(p.difficulty).length) return null;
+    return _build(p.day, p.difficulty, p.swap + 1);
+  }
+
+  static List<_Template> _pool(ChallengeDifficulty difficulty) =>
+      [for (final t in _templates) if (t.difficulty == difficulty) t];
+
+  static DailyChallenge _build(
+      DateTime day, ChallengeDifficulty difficulty, int swap) {
     final rng = Random(day.year * 10000 + day.month * 100 + day.day);
-    final out = <DailyChallenge>[];
-    for (final difficulty in ChallengeDifficulty.values) {
-      final pool =
-          _templates.where((t) => t.difficulty == difficulty).toList();
-      final t = pool[rng.nextInt(pool.length)];
-      out.add(DailyChallenge(
-        id: '$idPrefix${key}_${difficulty.name}',
-        title: t.title,
-        description: t.description,
-        type: t.type,
-        difficulty: difficulty,
-        targetValue: t.target,
-        coinReward: t.coins,
-        xpReward: t.xp,
-        requiredGameMode: t.mode,
-      ));
+    var pick = 0;
+    // One draw per difficulty, in order, so each day's set stays what it was.
+    for (final d in ChallengeDifficulty.values) {
+      pick = rng.nextInt(_pool(d).length);
+      if (d == difficulty) break;
     }
-    return out;
+    final pool = _pool(difficulty);
+    final t = pool[(pick + swap) % pool.length];
+    return DailyChallenge(
+      id: '$idPrefix${_dayKey(day)}_${difficulty.name}${swap > 0 ? '_s$swap' : ''}',
+      title: t.title,
+      description: t.description,
+      type: t.type,
+      difficulty: difficulty,
+      targetValue: t.target,
+      coinReward: t.coins,
+      xpReward: t.xp,
+      requiredGameMode: t.mode,
+    );
   }
 }
 

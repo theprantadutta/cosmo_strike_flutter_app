@@ -449,3 +449,53 @@ class DoorMarker extends PositionComponent
     }
   }
 }
+
+/// The way shots will take that bounce between ceiling and ground.
+class BouncePathMarker extends PositionComponent
+    with HasGameReference<CosmoStrikeGame> {
+  BouncePathMarker({
+    required Vector2 origin,
+    required this.angles,
+    this.life = 1,
+  })  : _origin = origin.clone(),
+        super(priority: 4);
+
+  final Vector2 _origin;
+  final List<double> angles;
+  final double life;
+  double _age = 0;
+  final Paint _paint = Paint()
+    ..color = _warnColor
+    ..strokeWidth = 4;
+
+  @override
+  void update(double dt) {
+    _age += dt * game.enemyTimeScale;
+    if (_age >= life) removeFromParent();
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final top = game.playfieldTop + 10, bottom = game.playfieldBottom - 10;
+    final span = math.max(1.0, bottom - top);
+    final reach = game.size.x * 1.4 * math.min(1, _age / 0.45);
+    final run = (_age * 12).floor() % 6 * 6.0;
+    // Folds the straight line back into the field.
+    double fold(double y) {
+      final d = (y - top) % (2 * span);
+      return top + (d <= span ? d : 2 * span - d);
+    }
+
+    for (final a in angles) {
+      final c = math.cos(a), s = math.sin(a);
+      for (var d = 24 + run; d < reach; d += 36) {
+        final x = _origin.x + c * d;
+        if (x < 0) break;
+        canvas.drawRect(
+            Rect.fromCenter(
+                center: Offset(x, fold(_origin.y + s * d)), width: 8, height: 8),
+            _paint);
+      }
+    }
+  }
+}

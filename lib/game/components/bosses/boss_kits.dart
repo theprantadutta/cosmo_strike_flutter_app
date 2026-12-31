@@ -3,12 +3,12 @@ import '../../levels/level_def.dart';
 import 'boss_attacks.dart';
 import 'boss_brain.dart';
 
-/// The five boss fight kits. Each is a 3-phase scripted rhythm with a
-/// signature mechanic — no two bosses share a brain anymore. Numbers
-/// (hp, bullet speed, cadence) still ramp per level via BossDef.
+/// The five boss fight kits: three phases with a signature attack each and at
+/// least four attacks to a phase, dealt like cards (see [BossPhase.attacks]).
+/// Numbers (hp, bullet speed, cadence) ramp per level via BossDef.
 
-/// DREADNOUGHT (Asteroid Belt): a gun platform. Rakes the field row by
-/// row, then learns the charge beam — read the band, leave the band.
+/// DREADNOUGHT (Asteroid Belt): a gun platform. Rakes the field row by row,
+/// then learns the charge beam.
 class DreadnoughtBrain extends BossBrain {
   const DreadnoughtBrain();
 
@@ -16,33 +16,40 @@ class DreadnoughtBrain extends BossBrain {
   List<BossPhase> get phases => const [
         BossPhase(
           untilHpFrac: 0.66,
-          attacks: [TurretSweepAttack(), AimedBurstAttack()],
+          attacks: [
+            TurretSweepAttack(),
+            AimedBurstAttack(),
+            SplitShellAttack(),
+            SlalomAttack(gates: 2),
+          ],
         ),
         BossPhase(
           untilHpFrac: 0.33,
           intervalScale: 0.9,
           attacks: [
             BeamRowAttack(),
+            RicochetAttack(salvos: 1),
             TurretSweepAttack(),
-            AimedBurstAttack(),
+            KeypadAttack(keys: 4),
           ],
         ),
         BossPhase(
           untilHpFrac: 0,
-          intervalScale: 0.72,
+          intervalScale: 0.75,
           movement: BossMovement.sweepVertical,
           attacks: [
+            SlalomAttack(),
             BeamRowAttack(),
-            AimedBurstAttack(),
-            TurretSweepAttack(rows: 8),
+            AimedFanAttack(),
+            RicochetAttack(),
+            TurretSweepAttack(rows: 7),
           ],
         ),
       ];
 }
 
-/// WAR MACHINE (Neon Ruins): artillery. Mortars arc onto marked ground; at
-/// half health it raises shield-generator pods you break under fire, and the
-/// finale brings out the twin crossfire beams. Every attack telegraphs.
+/// WAR MACHINE (Neon Ruins): artillery. Mortars and split shells; at half
+/// health it hides behind shield generators, then brings the twin lasers.
 class WarMachineBrain extends BossBrain {
   const WarMachineBrain();
 
@@ -50,33 +57,41 @@ class WarMachineBrain extends BossBrain {
   List<BossPhase> get phases => const [
         BossPhase(
           untilHpFrac: 0.66,
-          attacks: [MortarLobAttack(count: 3), AimedBurstAttack()],
+          attacks: [
+            MortarLobAttack(count: 3),
+            AimedBurstAttack(),
+            KeypadAttack(keys: 4),
+            SplitShellAttack(),
+          ],
         ),
-        // Pods up — but the boss keeps fighting: mortars + an aimed scatter
-        // cone you must dodge WHILE breaking the shield generators.
         BossPhase(
           untilHpFrac: 0.33,
           intervalScale: 0.9,
           podCount: 2,
           invulnerableWhilePods: true,
-          attacks: [MortarLobAttack(count: 4), AimedFanAttack()],
+          attacks: [
+            AimedFanAttack(),
+            MortarLobAttack(count: 4),
+            HuntersAttack(),
+            SlalomAttack(gates: 2),
+          ],
         ),
-        // Escalation: twin crossfire beams (hold the centre lane) layered
-        // over heavier mortar barrages and the cone.
         BossPhase(
           untilHpFrac: 0,
           intervalScale: 0.75,
           attacks: [
-            MortarLobAttack(count: 5),
             CrossfireBeamsAttack(),
-            AimedFanAttack(),
+            MortarLobAttack(count: 4),
+            RicochetAttack(),
+            KeypadAttack(),
+            SplitShellAttack(shells: 2, pieces: 4),
           ],
         ),
       ];
 }
 
-/// HIVE QUEEN (Hive Nebula): organic. Pulse rings + larva escorts, then
-/// the telegraphed burrow-dash that rakes your row.
+/// HIVE QUEEN (Hive Nebula): organic. Pulses, hunters and larva escorts, then
+/// she rams.
 class HiveQueenBrain extends BossBrain {
   const HiveQueenBrain();
 
@@ -93,30 +108,41 @@ class HiveQueenBrain extends BossBrain {
   List<BossPhase> get phases => const [
         BossPhase(
           untilHpFrac: 0.66,
-          attacks: [PulseRingAttack(), AimedBurstAttack()],
+          attacks: [
+            PulseRingAttack(),
+            HuntersAttack(),
+            AimedBurstAttack(),
+            TunnelAttack(),
+          ],
         ),
         BossPhase(
           untilHpFrac: 0.33,
           intervalScale: 0.9,
           addWave: _larva,
-          attacks: [DashSweepAttack(), PulseRingAttack()],
+          attacks: [
+            DashSweepAttack(),
+            EchoRingAttack(count: 11),
+            WhipStreamAttack(),
+            SplitShellAttack(),
+          ],
         ),
         BossPhase(
           untilHpFrac: 0,
           intervalScale: 0.78,
           addWave: _larva,
           attacks: [
+            TunnelAttack(),
             DashSweepAttack(),
-            PulseRingAttack(count: 16),
-            AimedBurstAttack(),
+            PulseRingAttack(count: 14),
+            HuntersAttack(count: 4),
+            KeypadAttack(),
           ],
         ),
       ];
 }
 
-/// LEVIATHAN (Crystal Expanse): the wall. Its signature curtain keeps
-/// the safe gap telegraphed green; later phases narrow it, add dive
-/// sweeps, and finally double the curtain.
+/// LEVIATHAN (Crystal Expanse): the wall. Its curtain always leaves a marked
+/// gap; later it dives, drops shards and doubles the curtain.
 class LeviathanBrain extends BossBrain {
   const LeviathanBrain();
 
@@ -124,30 +150,41 @@ class LeviathanBrain extends BossBrain {
   List<BossPhase> get phases => const [
         BossPhase(
           untilHpFrac: 0.66,
-          attacks: [BulletWallAttack(gapHalf: 60), AimedBurstAttack()],
+          attacks: [
+            BulletWallAttack(gapHalf: 60),
+            AimedBurstAttack(),
+            SlalomAttack(),
+            ShardRainAttack(waves: 1),
+          ],
         ),
         BossPhase(
           untilHpFrac: 0.33,
           intervalScale: 0.9,
           movement: BossMovement.sweepVertical,
-          attacks: [BulletWallAttack(gapHalf: 50), DashSweepAttack()],
+          attacks: [
+            DashSweepAttack(),
+            BulletWallAttack(gapHalf: 52),
+            RicochetAttack(),
+            BeamRowAttack(),
+          ],
         ),
         BossPhase(
           untilHpFrac: 0,
           intervalScale: 0.8,
           movement: BossMovement.sweepVertical,
           attacks: [
-            BulletWallAttack(gapHalf: 46, walls: 2),
-            AimedBurstAttack(),
+            BulletWallAttack(gapHalf: 52, walls: 2),
+            TunnelAttack(),
             DashSweepAttack(),
+            GridBeamsAttack(),
+            AimedFanAttack(),
           ],
         ),
       ];
 }
 
 /// MOTHERSHIP (the finale): starts untouchable behind four escort pods;
-/// expose the core, survive the scripts, then outrun the rotating-gap
-/// desperation radials.
+/// expose the core, then everything it has.
 class MothershipBrain extends BossBrain {
   const MothershipBrain();
 
@@ -162,36 +199,40 @@ class MothershipBrain extends BossBrain {
 
   @override
   List<BossPhase> get phases => const [
-        // Pods up, but already an active fight: aimed bursts + a telegraphed
-        // scatter cone while you break the four escort pods.
         BossPhase(
           untilHpFrac: 0.66,
           podCount: 4,
           invulnerableWhilePods: true,
-          attacks: [AimedBurstAttack(), AimedFanAttack()],
+          attacks: [
+            AimedFanAttack(),
+            KeypadAttack(),
+            AimedBurstAttack(),
+            SlalomAttack(),
+          ],
         ),
-        // Core exposed: the flagship's rotating spiral barrage arrives,
-        // mixed with the cone and arcing mortars; drone escorts pressure.
         BossPhase(
           untilHpFrac: 0.33,
           intervalScale: 0.88,
           addWave: _drones,
           attacks: [
-            AimedFanAttack(),
             SpiralBarrageAttack(),
-            MortarLobAttack(count: 3),
+            MortarLobAttack(count: 4),
+            CrossfireBeamsAttack(),
+            SplitShellAttack(shells: 2, pieces: 4),
+            RicochetAttack(),
           ],
         ),
-        // Desperation finale: rotating-gap radials and the spiral together —
-        // track the moving safe wedge and weave the spinning arms.
         BossPhase(
           untilHpFrac: 0,
           intervalScale: 0.72,
           addWave: _drones,
           attacks: [
             RotatingGapRadialAttack(),
+            GridBeamsAttack(),
             SpiralBarrageAttack(),
-            AimedBurstAttack(),
+            TunnelAttack(),
+            HuntersAttack(count: 4),
+            EchoRingAttack(count: 11),
           ],
         ),
       ];

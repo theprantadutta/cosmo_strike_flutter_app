@@ -4,7 +4,6 @@ import 'dart:ui';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:cosmo_strike_flutter_app/models/daily_challenge.dart';
-import 'package:cosmo_strike_flutter_app/services/app_data_cache.dart';
 import 'package:cosmo_strike_flutter_app/services/daily_challenge_service.dart';
 import 'package:cosmo_strike_flutter_app/providers/providers.dart';
 
@@ -61,16 +60,13 @@ class DailyChallengesState {
 class DailyChallengesNotifier extends StateNotifier<DailyChallengesState> {
   final Ref _ref;
   final DailyChallengeService _service;
-  final AppDataCache _appCache;
   Timer? _ttlTimer;
   VoidCallback? _serviceListener;
-  String? _lastRefreshDate;
 
   static const _ttl = Duration(minutes: 30);
 
   DailyChallengesNotifier(this._ref)
     : _service = DailyChallengeService(),
-      _appCache = AppDataCache(),
       super(const DailyChallengesState(isLoading: true)) {
     _initialize();
   }
@@ -80,25 +76,9 @@ class DailyChallengesNotifier extends StateNotifier<DailyChallengesState> {
     _serviceListener = _onServiceChanged;
     _service.addListener(_serviceListener!);
 
-    // Check cache first - use preloaded data if available
-    if (_appCache.isLocalDataLoaded &&
-        _appCache.dailyChallenges != null &&
-        _appCache.dailyChallenges!.isNotEmpty) {
-      // Use cached data immediately - no loading state!
-      final challenges = _appCache.dailyChallenges!;
-      state = DailyChallengesState(
-        challenges: challenges,
-        completedCount: challenges.where((c) => c.isCompleted).length,
-        totalCount: challenges.length,
-        allCompleted: challenges.every((c) => c.isCompleted),
-        isLoading: false,
-      );
-      // Refresh in background (silent, no loading indicator)
-      _refreshInBackground();
-    } else {
-      // No cache - load normally
-      _loadData();
-    }
+    // Usually preloaded before Home: show it straight away.
+    if (_service.hasToday) state = _fromService();
+    refreshQuietly();
 
     // Set up TTL-based refresh
     _startTtlTimer();
@@ -109,26 +89,16 @@ class DailyChallengesNotifier extends StateNotifier<DailyChallengesState> {
       final isNowOnline = next.value == true;
       if (wasOffline && isNowOnline) {
         // Stagger connectivity-restore refreshes to avoid API stampede
-        Future.delayed(const Duration(seconds: 4), () => refresh());
+        Future.delayed(const Duration(seconds: 4), refreshQuietly);
       }
     });
   }
 
-  Future<void> _refreshInBackground() async {
-    // Silent refresh - don't set isLoading
-    try {
-      // Check if new day started
-      final today = DateTime.now().toIso8601String().split('T')[0];
-      if (_lastRefreshDate != null && _lastRefreshDate != today) {
-        await _service.clearCache();
-      }
-
-      await _service.refreshChallenges();
-      _lastRefreshDate = today;
-      _syncStateFromService();
-    } catch (_) {
-      // Ignore errors in background refresh
-    }
+  /// Today's set from Drift at once, then the backend's if there is one.
+  /// No loading indicator.
+  Future<void> refreshQuietly() async {
+    if (!_service.hasToday) await _service.initialize();
+    await _service.refreshChallenges();
   }
 
   void _onServiceChanged() {
@@ -136,90 +106,35 @@ class DailyChallengesNotifier extends StateNotifier<DailyChallengesState> {
   }
 
   void _syncStateFromService() {
-    state = state.copyWith(
-      challenges: _service.challenges,
-      completedCount: _service.completedCount,
-      totalCount: _service.totalCount,
-      allCompleted: _service.allCompleted,
-      bonusCoins: _service.bonusCoins,
-      isBonusClaimed: _service.isBonusClaimed,
-      isLoading: false, // Never propagate loading from background refresh
-      hasUnclaimedRewards: _service.hasUnclaimedRewards,
-    );
+    if (mounted) state = _fromService();
   }
+
+  DailyChallengesState _fromService() => DailyChallengesState(
+        challenges: _service.challenges,
+        completedCount: _service.completedCount,
+        totalCount: _service.totalCount,
+        allCompleted: _service.allCompleted,
+        bonusCoins: _service.bonusCoins,
+        isBonusClaimed: _service.isBonusClaimed,
+        // Only until Drift answers; the network never holds the set back.
+        isLoading: _service.challenges.isEmpty && !_service.loadFailed,
+        hasUnclaimedRewards: _service.hasUnclaimedRewards,
+        error: _service.loadFailed ? 'Local database failed' : null,
+      );
 
   void _startTtlTimer() {
     _ttlTimer?.cancel();
-    _ttlTimer = Timer.periodic(_ttl, (_) async {
-      // Detect a midnight rollover during a long-open session so the screen
-      // doesn't keep showing yesterday's challenges. refresh() also re-checks
-      // the day, but clearing here forces a clean fetch even while offline.
-      final today = DateTime.now().toIso8601String().split('T')[0];
-      if (_lastRefreshDate != null && _lastRefreshDate != today) {
-        await _service.clearCache();
-        _syncStateFromService();
-      }
-      final isOnline = _ref.read(isOnlineSyncProvider);
-      if (isOnline) {
-        refresh();
-      }
-    });
+    // Also rolls a long-open session over to the new day, offline too.
+    _ttlTimer = Timer.periodic(_ttl, (_) => refreshQuietly());
   }
 
-  Future<void> _loadData() async {
-    state = state.copyWith(isLoading: true, error: null);
-    try {
-      // initialize() hydrates from local Drift cache and FIRES a
-      // network refresh in the background — but doesn't await it. On a
-      // fresh install or after a stale-cache eviction, this means the
-      // service holds an empty list right after initialize returns and
-      // the screen renders its empty state.
-      //
-      // Await refreshChallenges() explicitly so this code path returns
-      // with real network data (or a real error). The 8s timeout is
-      // generous enough for cold-start networks but bounded so the
-      // loading state doesn't hang forever.
-      await _service.initialize();
-      try {
-        await _service
-            .refreshChallenges()
-            .timeout(const Duration(seconds: 8));
-      } catch (_) {
-        // refresh failed — keep going with whatever the local cache had.
-        // _syncStateFromService below picks up cached challenges or an
-        // empty list, and the UI can still pull-to-refresh.
-      }
-      _lastRefreshDate = DateTime.now().toIso8601String().split('T')[0];
-      _syncStateFromService();
-      state = state.copyWith(isLoading: false);
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Failed to load daily challenges',
-      );
-    }
-  }
-
-  /// Refresh challenges from the server
-  /// Automatically detects day changes and clears cache if needed
+  /// Refresh from the hub's button or a pull: shows the loading indicator.
   Future<void> refresh() async {
-    // Check if new day started - if so, clear cache to get fresh challenges
-    final today = DateTime.now().toIso8601String().split('T')[0];
-    if (_lastRefreshDate != null && _lastRefreshDate != today) {
-      // New day detected - clear cache to force full refresh
-      await _service.clearCache();
-    }
-
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true);
     try {
       await _service.refreshChallenges();
-      _lastRefreshDate = today;
+    } finally {
       _syncStateFromService();
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: 'Failed to refresh daily challenges',
-      );
     }
   }
 

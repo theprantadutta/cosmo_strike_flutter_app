@@ -173,7 +173,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
       );
     }
 
-    return ListView.builder(
+    return CsScrollHint(child: ListView.builder(
       padding: EdgeInsets.zero,
       itemCount: activeTournaments.length,
       itemBuilder: (context, index) {
@@ -183,7 +183,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
           _EventRow(tournament: tournament, onTap: () => _openTournamentDetail(tournament)),
         );
       },
-    );
+    ));
   }
 
   Widget _buildTournamentHistory(List<Tournament> historyTournaments) {
@@ -195,7 +195,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
       );
     }
 
-    return ListView.builder(
+    return CsScrollHint(child: ListView.builder(
       padding: EdgeInsets.zero,
       itemCount: historyTournaments.length,
       itemBuilder: (context, index) {
@@ -209,7 +209,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
           ),
         );
       },
-    );
+    ));
   }
 
   Widget _buildUserStats(Map<String, dynamic> userStats) {
@@ -235,7 +235,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
           ]),
         );
 
-    return SingleChildScrollView(
+    return CsScrollHint(child: SingleChildScrollView(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const CsLabel('Cup overview'),
         SizedBox(height: cs(8)),
@@ -256,7 +256,7 @@ class _TournamentsScreenState extends ConsumerState<TournamentsScreen> {
         _entrance.wrap(2, detail('Win rate', '$winRate%')),
         _entrance.wrap(3, detail('Average finish', 'Top {n}%'.trf({'n': 100 - winRate}))),
       ]),
-    );
+    ));
   }
 
   void _openTournamentDetail(Tournament tournament) {

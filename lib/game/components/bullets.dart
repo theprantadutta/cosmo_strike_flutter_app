@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flame/collisions.dart';
 import 'package:flame/components.dart';
 import 'package:flame/flame.dart';
@@ -251,7 +253,15 @@ class EnemyBullet extends PositionComponent
 
   /// Curtain shots: fly out to this row, then straight on.
   double? _laneY;
+  double? get laneY => _laneY;
   bool _grazed = false;
+
+  /// Turns back at the top and bottom of the field.
+  bool bounces = false;
+
+  /// When the fuse runs out: this many shots, fanned out around straight left.
+  int split = 0;
+  static const double splitSpread = 0.5;
 
   /// Intercept durability. Regular enemy shots and mortar shells pop on the
   /// first player hit; boss energy bolts are tougher and take several hits
@@ -287,7 +297,7 @@ class EnemyBullet extends PositionComponent
   static Sprite? _bossSprite;
   static Sprite? _mortarSprite;
 
-  bool get _isMortar => gravity != 0;
+  bool get _isMortar => gravity != 0 || split > 0;
 
   /// The picture it flies with (flight recorder).
   String get asset => _isMortar
@@ -318,7 +328,11 @@ class EnemyBullet extends PositionComponent
     double gravity = 0,
     double fuse = 0,
     double? laneY,
+    bool bounces = false,
+    int split = 0,
   }) {
+    this.bounces = bounces;
+    this.split = split;
     _fuse = fuse;
     _laneY = laneY;
     this.velocity.setFrom(velocity);
@@ -329,7 +343,7 @@ class EnemyBullet extends PositionComponent
     _fade = 0;
     hitsTaken = 0;
     _hitFlash = 0;
-    final side = gravity != 0 ? 30.0 : (fromBoss ? 18.0 : 14.0);
+    final side = gravity != 0 || split > 0 ? 30.0 : (fromBoss ? 18.0 : 14.0);
     size.setValues(side, side);
     position.setFrom(spawn);
     active = true;
@@ -373,6 +387,11 @@ class EnemyBullet extends PositionComponent
       position.y += gravity * scaledDt * scaledDt / 2;
       velocity.y += gravity * scaledDt;
     }
+    if (bounces &&
+        ((position.y < game.playfieldTop + 10 && velocity.y < 0) ||
+            (position.y > game.playfieldBottom - 10 && velocity.y > 0))) {
+      velocity.y = -velocity.y;
+    }
     final lane = _laneY;
     if (lane != null && (lane - position.y) * velocity.y <= 0) {
       position.y = lane;
@@ -408,7 +427,30 @@ class EnemyBullet extends PositionComponent
     }
   }
 
+  /// The angles a split shell throws its shots at.
+  static List<double> splitAngles(int count) => [
+        for (var i = 0; i < count; i++)
+          math.pi + (count <= 1 ? 0 : (i / (count - 1)) * 2 - 1) * splitSpread,
+      ];
+
   void _burst() {
+    if (split > 0) {
+      final at = position.clone();
+      final speed = velocity.length * 1.25;
+      final shots = splitAngles(split);
+      game.add(explosionSmall(at, scale: 1.2));
+      GameAudio.enemyDown();
+      deactivate();
+      for (final a in shots) {
+        game.pools.enemyBullet(
+          spawn: at,
+          velocity: Vector2(math.cos(a), math.sin(a)) * speed,
+          damage: 0.25,
+          fromBoss: true,
+        );
+      }
+      return;
+    }
     final p = game.player;
     final near = position.distanceTo(p.position) < blastRadius + 8;
     game.add(explosionBig(position.clone()));

@@ -159,6 +159,11 @@ class EnemyShip extends PositionComponent
       return;
     }
 
+    if (game.boss?.holdsFire ?? false) {
+      _burstShotsLeft = 0;
+      return;
+    }
+
     // Burst-in-progress (gunship): rattle off the queued shots.
     if (_burstShotsLeft > 0) {
       _burstTimer -= dt;

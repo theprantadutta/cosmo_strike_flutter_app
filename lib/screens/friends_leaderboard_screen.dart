@@ -197,7 +197,7 @@ class _FriendsLeaderboardScreenState extends State<FriendsLeaderboardScreen> {
       );
     }
 
-    return ListView.builder(
+    return CsScrollHint(child: ListView.builder(
       padding: EdgeInsets.zero,
       itemCount: _leaderboard.length,
       itemBuilder: (context, index) {
@@ -212,7 +212,7 @@ class _FriendsLeaderboardScreenState extends State<FriendsLeaderboardScreen> {
           isYou: currentUid != null && user.uid == currentUid,
         ));
       },
-    );
+    ));
   }
 
   String _formatGames(int count) => (count == 1 ? '1 RUN' : '{n} RUNS').trf({'n': _formatThousands(count)});

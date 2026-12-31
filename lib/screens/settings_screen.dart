@@ -35,8 +35,7 @@ import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/widgets/credits_dialog.dart';
 
 /// Settings (Prism Noir): a section list on the LEFT styled like the store's
-/// category list (selected = 7% white fill + gold icon) with a BACK button
-/// pinned under it, and the selected section on the RIGHT — Syne headline,
+/// category list (see [SettingsLayout]), and the selected section on the RIGHT — Syne headline,
 /// then hairline rows with the theme's Switch / CsSegmented controls.
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, this.fromRun = false});
@@ -71,8 +70,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// Which section of the left rail is selected (drives the right pane).
   int _selectedSection = 0;
 
-  /// Shared by the rail's ListView and its Scrollbar.
-  final ScrollController _railScrollController = ScrollController();
   bool _soundEnabled = true;
   bool _musicEnabled = true;
   bool _screenShakeEnabled = false;
@@ -130,7 +127,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void dispose() {
     _lifecycleListener.dispose();
-    _railScrollController.dispose();
     super.dispose();
   }
 
@@ -245,39 +241,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   final section = _kSections[_selectedSection];
                   return CsScaffold(
                     title: 'Settings',
-                    body: CsSplit(
-                      leftWidth: cs.isTablet ? 260 : 220,
-                      left: _buildNavRail(),
-                      right: AnimatedSwitcher(
+                    body: SettingsLayout(
+                      selected: _selectedSection,
+                      onSelect: (i) => setState(() => _selectedSection = i),
+                      onBackToFlight: widget.fromRun ? () => context.pop() : null,
+                      pane: AnimatedSwitcher(
                         duration: CsMotion.base,
                         switchInCurve: CsMotion.standard,
-                        child: SingleChildScrollView(
+                        child: CsScrollHint(
                           key: ValueKey(_selectedSection),
-                          padding: EdgeInsets.only(bottom: cs(16)),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              CsFadeUp(
-                                child: Text(
-                                  section.$2.tr,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: cs.type.display(30, em: -0.03, height: 1.05),
+                          child: SingleChildScrollView(
+                            padding: EdgeInsets.only(bottom: cs(16)),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                CsFadeUp(
+                                  child: Text(
+                                    section.$2.tr,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: cs.type.display(30, em: -0.03, height: 1.05),
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: cs(14)),
-                              // Rows fade up in a short stagger each time a
-                              // section opens (the pane is re-keyed per
-                              // section, so this plays once per switch).
-                              for (final (i, row) in _buildSectionPane(
-                                _selectedSection,
-                                themeState,
-                                authState,
-                                premiumState,
-                                themeState.currentTheme,
-                              ).indexed)
-                                CsFadeUp(index: i + 1, child: row),
-                            ],
+                                SizedBox(height: cs(14)),
+                                // Rows fade up in a short stagger each time a
+                                // section opens (the pane is re-keyed per
+                                // section, so this plays once per switch).
+                                for (final (i, row) in _buildSectionPane(
+                                  _selectedSection,
+                                  themeState,
+                                  authState,
+                                  premiumState,
+                                  themeState.currentTheme,
+                                ).indexed)
+                                  CsFadeUp(index: i + 1, child: row),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -289,48 +288,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           );
         },
       ),
-    );
-  }
-
-  /// Section list for the left region. 9 sections at a ≥44dp target don't
-  /// fit a short landscape phone, so the list scrolls (with a thin
-  /// scrollbar); the back button stays pinned below it.
-  Widget _buildNavRail() {
-    final cs = context.cs;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(
-          child: Scrollbar(
-            controller: _railScrollController,
-            thickness: 2,
-            radius: const Radius.circular(1),
-            child: ListView.separated(
-              controller: _railScrollController,
-              padding: EdgeInsets.zero,
-              itemCount: _kSections.length,
-              separatorBuilder: (_, _) => SizedBox(height: cs(6)),
-              itemBuilder: (context, i) => CsNavKey(
-                icon: _kSections[i].$1,
-                label: _kSections[i].$2,
-                selected: _selectedSection == i,
-                onTap: () => setState(() => _selectedSection = i),
-              ),
-            ),
-          ),
-        ),
-        // From the menu the back key in the title bar is enough; from a paused
-        // run, say where it goes.
-        if (widget.fromRun && !cs.isCompact) SizedBox(height: cs(10)),
-        if (widget.fromRun && !cs.isCompact) CsButton.secondary(
-          onPressed: () => context.pop(),
-          label: 'Back to flight',
-          icon: Symbols.arrow_back_rounded,
-          // Phones: the compact pill so the label never truncates.
-          size: cs.isTablet ? CsButtonSize.regular : CsButtonSize.small,
-          expand: true,
-        ),
-      ],
     );
   }
 
@@ -1964,6 +1921,81 @@ class _ThemeSwatch extends StatelessWidget {
             decoration: BoxDecoration(color: p.hot, borderRadius: BorderRadius.circular(1)),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Section keys on the left, the open section on the right. One column of keys
+/// where they fit, else a two-column keypad, so a short phone shows them all.
+class SettingsLayout extends StatelessWidget {
+  const SettingsLayout({
+    super.key,
+    required this.selected,
+    required this.onSelect,
+    required this.pane,
+    this.onBackToFlight,
+  });
+  final int selected;
+  final ValueChanged<int> onSelect;
+  final Widget pane;
+
+  /// Set when opened from a paused run: the last key then says where Back goes.
+  final VoidCallback? onBackToFlight;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final cs = context.cs;
+        final count = _kSections.length + (onBackToFlight != null ? 1 : 0);
+        final oneColumn = box.maxHeight >= count * (cs(38).clamp(44.0, 60.0) + cs(6));
+        return CsSplit(
+          leftWidth: oneColumn ? 260 : 312,
+          gap: cs(oneColumn ? 44 : 28),
+          left: _rail(context, oneColumn ? 1 : 2, box.maxHeight),
+          right: pane,
+        );
+      });
+
+  Widget _rail(BuildContext context, int columns, double height) {
+    final gap = context.cs(6);
+    // The keypad fills the height it has, within reason.
+    final rows = (_kSections.length + 1) ~/ 2;
+    final keyHeight = columns == 1 ? null : ((height - gap * (rows - 1)) / rows).clamp(44.0, 58.0);
+    final keys = [
+      for (final (i, section) in _kSections.indexed)
+        CsNavKey(
+          icon: section.$1,
+          label: section.$2,
+          denseHeight: keyHeight,
+          selected: selected == i,
+          onTap: () => onSelect(i),
+        ),
+      if (onBackToFlight != null)
+        CsNavKey(
+          icon: Symbols.arrow_back_rounded,
+          label: 'Back to flight',
+          denseHeight: keyHeight,
+          selected: false,
+          onTap: onBackToFlight!,
+        ),
+    ];
+    return CsScrollHint(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < keys.length; i += columns) ...[
+              if (i > 0) SizedBox(height: gap),
+              Row(children: [
+                // The odd one out takes the whole row.
+                for (var j = i; j < i + columns && j < keys.length; j++) ...[
+                  if (j > i) SizedBox(width: gap),
+                  Expanded(child: keys[j]),
+                ],
+              ]),
+            ],
+          ],
+        ),
       ),
     );
   }

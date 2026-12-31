@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
-import 'package:cosmo_strike_flutter_app/widgets/account_upgrade_sheet.dart';
 
 /// Height of the compact strips under the directive cards (Weekly Ops,
 /// all-clear bonus). Keeps a >=40 px touch target on every device.
@@ -92,9 +91,6 @@ class _StripFrame extends StatelessWidget {
 /// A compact strip under the Daily Directives showing this week's Weekly Ops
 /// progress ("2 of 5 · resets in 3d") with a small progress line; tapping it
 /// (or the chevron) switches to the Weekly Ops tab via [onOpen].
-///
-/// Accountless pilots get the compact "Sign in for Weekly Ops" CTA instead
-/// (the ops come from the backend), opening [showAccountUpgradeSheet].
 class WeeklyOpsStrip extends StatelessWidget {
   const WeeklyOpsStrip({
     super.key,
@@ -102,7 +98,6 @@ class WeeklyOpsStrip extends StatelessWidget {
     required this.total,
     this.claimable = 0,
     this.resetsIn,
-    this.isGuest = false,
     this.onOpen,
   });
 
@@ -115,9 +110,6 @@ class WeeklyOpsStrip extends StatelessWidget {
   /// Defaults to [weeklyOpsResetsIn].
   final Duration? resetsIn;
 
-  /// No account: show the sign-in CTA instead of progress.
-  final bool isGuest;
-
   /// Switches to the Weekly Ops tab.
   final VoidCallback? onOpen;
 
@@ -126,32 +118,9 @@ class WeeklyOpsStrip extends StatelessWidget {
     final cs = context.cs;
     final t = cs.type;
 
-    if (isGuest) {
-      return _StripFrame(
-        icon: Symbols.event_repeat_rounded,
-        iconColor: CsColors.ink45,
-        label: 'Weekly Ops',
-        trailing: CsButton.secondary(
-          label: 'Sign in',
-          icon: Symbols.person_add_rounded,
-          size: CsButtonSize.small,
-          onPressed: () => showAccountUpgradeSheet(
-            context,
-            reason: AccountUpgradeReason.saveProgress,
-          ),
-        ),
-        child: Text(
-          'Sign in for Weekly Ops'.tr,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: t.body,
-        ),
-      );
-    }
-
     final reset = formatResetsIn(resetsIn ?? weeklyOpsResetsIn());
     final String status = total == 0
-        ? 'Not posted yet · resets in {time}'.trf({'time': reset})
+        ? 'Loading ops'.tr
         : '{n} of {total} · resets in {time}'.trf({'n': completed, 'total': total, 'time': reset});
     final progress = total > 0 ? completed / total : 0.0;
 

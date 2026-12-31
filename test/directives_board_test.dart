@@ -3,6 +3,8 @@ import 'package:cosmo_strike_flutter_app/models/daily_challenge.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/widgets/directives/directive_card.dart';
 import 'package:cosmo_strike_flutter_app/widgets/directives/directives_board.dart';
+import 'package:cosmo_strike_flutter_app/widgets/directives/directives_status.dart';
+import 'package:cosmo_strike_flutter_app/widgets/directives/swap_directive.dart';
 import 'package:cosmo_strike_flutter_app/widgets/directives/weekly_ops_strip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,10 +56,10 @@ Future<void> _pumpBoard(
   Size size, {
   List<DailyChallenge>? challenges,
   bool bonus = true,
-  bool guest = false,
   VoidCallback? onFly,
   ValueChanged<DailyChallenge>? onClaim,
   VoidCallback? onOpenWeekly,
+  VoidCallback? onSwap,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -72,11 +74,11 @@ Future<void> _pumpBoard(
           challenges: challenges ?? _mixed,
           onClaim: onClaim ?? (_) {},
           onFly: onFly ?? () {},
+          swapKey: (_) => SwapKey(onTap: onSwap ?? () {}),
           bonusStrip: bonus ? const DirectivesBonusStrip(bonusCoins: 25, claimed: false) : null,
           weeklyStrip: WeeklyOpsStrip(
             completed: 2,
             total: 5,
-            isGuest: guest,
             resetsIn: const Duration(days: 3),
             onOpen: onOpenWeekly,
           ),
@@ -120,6 +122,18 @@ void main() {
       await tester.tap(find.text('FLY'));
       expect(flown, 1);
       expect(DirectiveCardStatus.of(_directive('a')), DirectiveCardStatus.inProgress);
+    });
+
+    testWidgets('the swap key sits beside Fly, never on a finished card', (tester) async {
+      for (final size in const [Size(640, 360), Size(1340, 800)]) {
+        var swaps = 0;
+        await _pumpBoard(tester, size, onSwap: () => swaps++);
+        expect(find.byType(SwapKey), findsOneWidget);
+        await tester.tap(find.byType(SwapKey));
+        expect(swaps, 1);
+        final number = tester.getRect(find.byType(CsOdometer).first);
+        expect(number.width, greaterThan(6), reason: 'the count stays readable at $size');
+      }
     });
 
     testWidgets('complete offers Claim (button and card tap)', (tester) async {
@@ -189,6 +203,47 @@ void main() {
     });
   });
 
+  group('status', () {
+    Future<void> pump(WidgetTester tester, Widget child, {double width = 209, double height = 220}) =>
+        tester.pumpWidget(MaterialApp(
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: Material(
+            child: Center(child: SizedBox(width: width, height: height, child: child)),
+          ),
+        ));
+
+    testWidgets('the offline line shows only while offline', (tester) async {
+      tester.view.physicalSize = const Size(640, 360);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const text = 'Not connected to the server. Progress is saved on this device.';
+      await pump(tester, const Column(children: [DirectivesOfflineNote(online: false)]));
+      expect(find.text(text), findsOneWidget);
+      await pump(tester, const Column(children: [DirectivesOfflineNote(online: true)]));
+      expect(find.text(text), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('skeletons, the error and the swap dialog fit a 640x360 phone', (tester) async {
+      tester.view.physicalSize = const Size(640, 360);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var retries = 0;
+      for (final child in [
+        const DirectivesSkeleton(),
+        const DirectivesSkeleton(count: 5),
+        const SingleChildScrollView(child: DirectivesSkeleton(fill: false)),
+        const SwapDirectiveDialog(remaining: 3),
+        DirectivesLoadError(onRetry: () => retries++),
+      ]) {
+        await pump(tester, child, width: 380, height: 260);
+        expect(tester.takeException(), isNull, reason: '$child');
+      }
+      await tester.tap(find.text('RETRY'));
+      expect(retries, 1);
+    });
+  });
+
   group('WeeklyOpsStrip', () {
     testWidgets('shows progress and opens the Weekly Ops tab', (tester) async {
       var opened = 0;
@@ -196,13 +251,6 @@ void main() {
       expect(find.text('2 of 5 · resets in 3d'), findsOneWidget);
       await tester.tap(find.byType(WeeklyOpsStrip));
       expect(opened, 1);
-    });
-
-    testWidgets('guests get the compact sign-in CTA', (tester) async {
-      await _pumpBoard(tester, const Size(640, 360), bonus: false, guest: true);
-      expect(find.text('Sign in for Weekly Ops'), findsOneWidget);
-      expect(find.text('SIGN IN'), findsOneWidget);
-      expect(tester.takeException(), isNull);
     });
 
     test('reset formatting', () {

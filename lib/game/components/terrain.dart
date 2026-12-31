@@ -380,6 +380,8 @@ class ObstacleSpawner extends Component with HasGameReference<CosmoStrikeGame> {
   @override
   void update(double dt) {
     if (game.phase != GamePhase.playing || biome.obstacles.isEmpty) return;
+    // The boss is enough to look out for.
+    if (game.boss != null) return;
     _accumulator += dt * game.enemyTimeScale * (perTenSeconds / 10);
     if (_accumulator < 1) return;
     _accumulator -= 1;

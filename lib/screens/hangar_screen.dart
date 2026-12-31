@@ -9,6 +9,7 @@ import '../presentation/bloc/coins/coins_cubit.dart';
 import '../router/routes.dart';
 import '../services/hangar_service.dart';
 import '../ui/cs.dart';
+import '../widgets/ads/credits_offer.dart';
 import '../widgets/list_entrance.dart';
 import '../widgets/gameplay/upgrade_draft_overlay.dart' show upgradeIcon;
 
@@ -54,8 +55,15 @@ class _HangarScreenState extends State<HangarScreen> {
     final cost = HangarCatalog.costForNext(_hangar.level(stat));
     final coins = context.read<CoinsCubit>();
     if (!coins.canAfford(cost)) {
-      await _offerCredits(def.name, cost - coins.balance);
-      return;
+      final enough = await showNeedCredits(
+        context,
+        eyebrow: 'Hangar upgrade',
+        itemName: def.name,
+        cost: cost,
+        placement: 'hangar_short',
+        onGetCredits: () => context.push('${AppRoutes.store}?tab=1'),
+      );
+      if (!enough || !mounted) return;
     }
     final ok = await showCsConfirm(
       context,
@@ -78,21 +86,6 @@ class _HangarScreenState extends State<HangarScreen> {
       done ? '{name} upgraded to L{n}.'.trf({'name': def.name.tr, 'n': next}) : 'Upgrade failed. Try again.',
       kind: done ? CsToastKind.success : CsToastKind.error,
     );
-  }
-
-  /// Short of credits: say exactly how many are missing and offer the
-  /// Armory's Credits tab instead of a dead-end error toast.
-  Future<void> _offerCredits(String upgradeName, int missing) async {
-    final go = await showCsConfirm(
-      context,
-      eyebrow: 'Hangar upgrade',
-      title: 'Need {n} more CR'.trf({'n': missing}),
-      message: 'Fly sorties or grab a Credit Cache in the Armory to afford {name}.'
-          .trf({'name': upgradeName.tr}),
-      confirmLabel: 'Get credits',
-      cancelLabel: 'Not now',
-    );
-    if (go && mounted) context.push('${AppRoutes.store}?tab=1');
   }
 
   @override
@@ -168,7 +161,7 @@ class _ShipList extends StatelessWidget {
         ],
         SizedBox(height: cs(14)),
         Expanded(
-          child: ListView.separated(
+          child: CsScrollHint(child: ListView.separated(
             itemCount: ShipFrame.all.length,
             separatorBuilder: (_, _) => SizedBox(height: cs(8)),
             itemBuilder: (_, i) {
@@ -199,7 +192,7 @@ class _ShipList extends StatelessWidget {
                 ]),
               ));
             },
-          ),
+          )),
         ),
       ],
     );
@@ -240,7 +233,7 @@ class _UpgradeList extends StatelessWidget {
         const CsLabel('Permanent upgrades · every run'),
         SizedBox(height: cs(4)),
         Expanded(
-          child: ListView(
+          child: CsScrollHint(child: ListView(
             children: [
               for (final (index, def) in HangarCatalog.stats.indexed)
                 entrance.wrap(index, Builder(builder: (context) {
@@ -281,7 +274,7 @@ class _UpgradeList extends StatelessWidget {
                   );
                 })),
             ],
-          ),
+          )),
         ),
       ],
     );

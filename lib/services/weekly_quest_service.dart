@@ -1,27 +1,28 @@
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:cosmo_strike_flutter_app/data/database/app_database.dart' as db;
-import 'package:cosmo_strike_flutter_app/models/daily_challenge.dart' show ChallengeDifficulty;
 import 'package:cosmo_strike_flutter_app/models/ship_coins.dart';
 import 'package:cosmo_strike_flutter_app/models/weekly_quest.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/coins/coins_cubit.dart';
 import 'package:cosmo_strike_flutter_app/presentation/bloc/premium/battle_pass_cubit.dart';
 import 'package:cosmo_strike_flutter_app/services/api_service.dart';
+import 'package:cosmo_strike_flutter_app/services/local_weekly_ops.dart';
 import 'package:cosmo_strike_flutter_app/services/storage_service.dart';
 import 'package:cosmo_strike_flutter_app/utils/logger.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart' show GameMode;
 
 /// Weekly quests service.
 ///
-/// Source of truth: the backend (catalog generated weekly via the Hangfire
-/// `generate-weekly-quests` job, progress via `/weekly-quests/progress`).
-/// Drift mirrors only ROWS THE USER ACTUALLY INTERACTED WITH — at minimum
-/// the quests they've claimed — so the screen state survives reinstall
-/// and the SyncEngine has something to push to the backend's
-/// UserWeeklyQuestClaim table.
+/// Every pilot always has a set for this week, straight from Drift
+/// ([ensureWeek]): the backend's when it is on the device, else a client-side
+/// one from [LocalWeeklyOps]. The backend's set (Hangfire
+/// `generate-weekly-quests`, [refresh]) takes over when it arrives, unless the
+/// local set already has progress or a claim: then the local set stays for the
+/// rest of the week, so a week never pays two sets.
 ///
 /// Modelled tightly on [DailyChallengeService] — same shape, same lifecycle,
 /// same Drift + sync queue choreography.
@@ -40,9 +41,24 @@ class WeeklyQuestService extends ChangeNotifier {
   /// singleton, so on a user switch (sign-out → sign-in) we must re-hydrate
   /// instead of serving the previous user's stale list.
   String? _hydratedUserId;
+  Future<void>? _ensuring;
+  bool _loadFailed = false;
 
   List<WeeklyQuest> get quests => List.unmodifiable(_quests);
   bool get isLoading => _isLoading;
+
+  /// The local database could not be read: the only way to have no set.
+  bool get loadFailed => _loadFailed && _quests.isEmpty;
+
+  static bool _isThisWeek(DateTime weekStartDate) =>
+      LocalWeeklyOps.weekStart(weekStartDate) ==
+      LocalWeeklyOps.weekStart(DateTime.now());
+
+  /// Whether the list in memory is this week's, for this user.
+  bool get hasThisWeek =>
+      _quests.isNotEmpty &&
+      _hydratedUserId == ApiService().currentUserId &&
+      _isThisWeek(_quests.first.weekStartDate);
 
   int get completedCount => _quests.where((q) => q.isCompleted).length;
   int get claimableCount => _quests.where((q) => q.canClaim).length;
@@ -57,30 +73,84 @@ class WeeklyQuestService extends ChangeNotifier {
     return DateTime.now().difference(last) > const Duration(hours: 12);
   }
 
-  /// Idempotent. Re-hydrates from Drift and triggers a background refresh
-  /// from the backend if the user is authenticated. Safe to call from
-  /// build() — only loads if not already loaded.
+  /// Idempotent. Loads this week's set from Drift and asks the backend for its
+  /// own in the background. Cheap when the set is already there.
   Future<void> initialize() async {
-    final currentUserId = ApiService().currentUserId;
-    if (_quests.isNotEmpty && _hydratedUserId == currentUserId) {
-      // Already hydrated for this user — let a manual refresh handle
-      // staleness.
-      return;
-    }
-    await _hydrateFromDrift();
-    _hydratedUserId = currentUserId;
-    if (ApiService().isAuthenticated) {
-      // Fire-and-forget — never block UI on the network round-trip.
-      unawaited(refresh());
+    if (hasThisWeek) return;
+    await ensureWeek();
+    // Fire-and-forget: never block UI on the network round-trip.
+    unawaited(refresh());
+  }
+
+  /// Makes sure the list is this week's set. Reads only Drift.
+  Future<void> ensureWeek() async {
+    if (hasThisWeek) return;
+    await (_ensuring ??= _loadWeek().whenComplete(() => _ensuring = null));
+  }
+
+  Future<void> _loadWeek() async {
+    try {
+      final dao = _storageService.gameDao;
+      final rows = await dao.getWeeklyQuestsForWeek(reference: DateTime.now());
+      final own = [for (final r in rows) if (_isThisWeek(r.weekStartDate)) _fromRow(r)];
+      final showLocal = _showsLocalSet(own);
+      if (showLocal) {
+        // No outbox row for an untouched op; progress and claims bring theirs.
+        final known = {for (final q in own) q.id};
+        for (final q in _localSet(own)) {
+          if (known.contains(q.id)) continue;
+          await dao.upsertWeeklyQuest(_toCompanion(q), enqueueSync: false);
+        }
+      }
+      _setWeek(showLocal
+          ? _localSet(own)
+          : [for (final q in own) if (!LocalWeeklyOps.isLocalId(q.id)) q]);
+    } catch (e) {
+      _loadFailed = true;
+      AppLogger.error('WeeklyQuestService: loading this week failed', e);
+      notifyListeners();
     }
   }
 
-  /// Pull-to-refresh entry point. Fetches the current week's quests from
-  /// the backend, persists them to Drift (without enqueuing sync rows
-  /// — these came FROM the backend), and rebuilds the in-memory list.
-  /// Failures leave the previous list in place so offline doesn't blank
-  /// the screen.
+  /// Forgets what is in memory, like a restart. Drift keeps everything.
+  @visibleForTesting
+  void forget() {
+    _quests = [];
+    _loadFailed = false;
+  }
+
+  void _setWeek(List<WeeklyQuest> quests) {
+    _quests = quests;
+    _hydratedUserId = ApiService().currentUserId;
+    _loadFailed = false;
+    notifyListeners();
+  }
+
+  static bool _isTouched(WeeklyQuest q) =>
+      q.currentProgress > 0 || q.isCompleted || q.claimedReward;
+
+  /// Same rule as the daily set: the backend's as soon as it is here, unless
+  /// the pilot already worked on the local one. A set claimed on another device
+  /// wins over local progress, so its rewards aren't paid again.
+  static bool _showsLocalSet(Iterable<WeeklyQuest> known) {
+    final backend = known.where((q) => !LocalWeeklyOps.isLocalId(q.id));
+    if (backend.isEmpty) return true;
+    final local = known.where((q) => LocalWeeklyOps.isLocalId(q.id));
+    return local.any((q) => q.claimedReward) ||
+        (local.any(_isTouched) && !backend.any((q) => q.claimedReward));
+  }
+
+  /// This week's five local ops, with whatever [known] has of them.
+  static List<WeeklyQuest> _localSet(List<WeeklyQuest> known) => [
+        for (final fresh in LocalWeeklyOps.forWeek(DateTime.now()))
+          known.firstWhere((q) => q.id == fresh.id, orElse: () => fresh),
+      ];
+
+  /// Pull-to-refresh entry point: this week's set from Drift, then the
+  /// backend's on top when there is one. A failed request or an empty answer
+  /// leaves the list as it is.
   Future<void> refresh() async {
+    await ensureWeek();
     if (!ApiService().isAuthenticated) return;
     _isLoading = true;
     notifyListeners();
@@ -107,28 +177,7 @@ class WeeklyQuestService extends ChangeNotifier {
         }
       }
 
-      // Reconcile each backend quest against its local Drift row, which is
-      // the offline-durable source of truth. currentProgress is monotonic so
-      // we take MAX (client-ahead offline gains win); isCompleted /
-      // claimedReward are absorbing-true. Without the MAX-merge a refresh
-      // would clobber progress the client earned offline but hasn't pushed.
-      final localById = await _loadLocalById();
-      _quests = [
-        for (final q in parsed) _mergeWithLocal(q, localById[q.id]),
-      ];
-
-      // Persist the reconciled quests to Drift so the next cold-start can
-      // hydrate from cache without a network round-trip. enqueueSync: false —
-      // the backend half came FROM the backend, and any client-ahead delta
-      // already carries its own outbox row from when reportProgressBatch
-      // wrote it.
-      for (final q in _quests) {
-        await _storageService.gameDao.upsertWeeklyQuest(
-          _toCompanion(q),
-          enqueueSync: false,
-        );
-      }
-
+      await setQuestsFromBackend(parsed);
       _lastSuccessfulRefresh = DateTime.now();
     } catch (e) {
       AppLogger.error('WeeklyQuestService.refresh errored', e);
@@ -138,47 +187,55 @@ class WeeklyQuestService extends ChangeNotifier {
     }
   }
 
-  /// Local Drift quest rows keyed by quest id — the offline-durable source
-  /// of truth used to reconcile a backend refresh (see [_mergeWithLocal]).
-  Future<Map<String, db.WeeklyQuest>> _loadLocalById() async {
-    try {
-      final rows = await _storageService.gameDao.getAllWeeklyQuests();
-      return {for (final r in rows) r.questId: r};
-    } catch (e) {
-      AppLogger.error('WeeklyQuestService: error loading local quests', e);
-      return const {};
+  /// Puts the backend's ops in place, on top of what this device already knows
+  /// about them. Keeps the current set when the backend has none for this local
+  /// week (its week turns at UTC midnight) or the pilot is already working on
+  /// the local one.
+  Future<void> setQuestsFromBackend(List<WeeklyQuest> fromBackend) async {
+    final ops = [for (final q in fromBackend) if (_isThisWeek(q.weekStartDate)) q];
+    if (ops.isEmpty) return;
+    await ensureWeek();
+    // Throws when Drift can't be read: with unknown claims, taking the set over
+    // could pay them again.
+    final rows = await _storageService.gameDao
+        .getWeeklyQuestsForWeek(reference: DateTime.now());
+
+    // Memory can be a moment ahead of Drift. No await between here and the
+    // switch, so progress can't slip in between.
+    final known = [
+      for (final r in rows) if (_isThisWeek(r.weekStartDate)) _fromRow(r),
+      if (hasThisWeek) ..._quests,
+    ];
+    if (known.any((q) => LocalWeeklyOps.isLocalId(q.id) && _isTouched(q)) &&
+        _showsLocalSet([...known, ...ops])) {
+      return;
+    }
+    _setWeek([
+      for (final q in ops) known.where((k) => k.id == q.id).fold(q, _merge),
+    ]);
+
+    // enqueueSync: false: any client-ahead delta already carries its own
+    // outbox row from reportProgressBatch.
+    for (final q in _quests) {
+      await _storageService.gameDao
+          .upsertWeeklyQuest(_toCompanion(q), enqueueSync: false);
     }
   }
 
-  /// Reconcile a backend quest with its local Drift row: MAX on the
-  /// monotonic progress (client-ahead wins), OR on the absorbing-true
-  /// completed / claimed flags. Claimed implies completed.
-  WeeklyQuest _mergeWithLocal(WeeklyQuest backend, db.WeeklyQuest? local) {
-    if (local == null) return backend;
-    final mergedProgress = local.currentProgress > backend.currentProgress
-        ? local.currentProgress
-        : backend.currentProgress;
-    final mergedClaimed = backend.claimedReward || local.claimedReward;
-    final mergedCompleted = mergedClaimed ||
-        backend.isCompleted ||
-        local.isCompleted ||
-        mergedProgress >= backend.targetValue;
+  /// The backend's copy with this device's own knowledge: MAX on the monotonic
+  /// progress (offline gains win), OR on completed / claimed.
+  static WeeklyQuest _merge(WeeklyQuest backend, WeeklyQuest own) {
+    final progress = max(own.currentProgress, backend.currentProgress);
+    final claimed = backend.claimedReward || own.claimedReward;
     return backend.copyWith(
-      currentProgress: mergedProgress,
-      isCompleted: mergedCompleted,
-      claimedReward: mergedClaimed,
+      currentProgress: progress,
+      isCompleted: claimed ||
+          backend.isCompleted ||
+          own.isCompleted ||
+          progress >= backend.targetValue,
+      claimedReward: claimed,
+      completedAt: own.completedAt,
     );
-  }
-
-  Future<void> _hydrateFromDrift() async {
-    try {
-      final rows = await _storageService.gameDao
-          .getWeeklyQuestsForWeek(reference: DateTime.now());
-      _quests = rows.map(_fromRow).toList();
-      notifyListeners();
-    } catch (e) {
-      AppLogger.error('WeeklyQuestService: hydrate from Drift failed', e);
-    }
   }
 
   /// Single-type progress increment — used when only one quest type can
@@ -205,6 +262,7 @@ class WeeklyQuestService extends ChangeNotifier {
   ) async {
     final positive = updates.where((u) => u.incrementBy > 0).toList();
     if (positive.isEmpty) return;
+    if (!hasThisWeek) await ensureWeek();
 
     // 1. Optimistic in-memory update — apply the deltas so the user sees the
     //    bump right away, and collect the quests that actually changed.
@@ -238,7 +296,9 @@ class WeeklyQuestService extends ChangeNotifier {
     //    endpoint, which keeps the gameplay-side UserWeeklyQuest table warm.
     //    NOT the canonical path (that's Drift + outbox above) — purely a
     //    redundant nudge, safely skipped when offline / unauthenticated.
-    if (ApiService().isAuthenticated) {
+    //    Skipped for a local set too: it would fill the backend's ops, which
+    //    another device could then claim on top of these.
+    if (ApiService().isAuthenticated && !_isLocalSet) {
       try {
         await ApiService().updateWeeklyQuestProgressBatch(
           positive
@@ -257,6 +317,8 @@ class WeeklyQuestService extends ChangeNotifier {
       }
     }
   }
+
+  bool get _isLocalSet => _quests.any((q) => LocalWeeklyOps.isLocalId(q.id));
 
   /// Applies the delta to matching in-memory quests and returns the quests
   /// that actually changed, so the caller can persist exactly those to Drift.
@@ -307,6 +369,11 @@ class WeeklyQuestService extends ChangeNotifier {
   /// drains it to the backend's UserWeeklyQuestClaim), credits coins +
   /// battle-pass XP via the in-app cubits, and returns true on success.
   Future<bool> claimReward(String questId) async {
+    if (!hasThisWeek) {
+      // Monday came with last week's set still in memory.
+      await ensureWeek();
+      return false;
+    }
     final index = _quests.indexWhere((q) => q.id == questId);
     if (index < 0) return false;
 
@@ -335,8 +402,9 @@ class WeeklyQuestService extends ChangeNotifier {
 
     // Server-side acknowledgement — fire-and-forget. If the server
     // disagrees (already claimed elsewhere, expired, etc.) the next
-    // refresh will reconcile the local state.
-    if (ApiService().isAuthenticated) {
+    // refresh will reconcile the local state. It knows nothing of local ops:
+    // their claim travels through the outbox alone.
+    if (ApiService().isAuthenticated && !LocalWeeklyOps.isLocalId(claimed.id)) {
       unawaited(ApiService().claimWeeklyQuestRewardRemote(claimed.id));
     }
 
@@ -368,12 +436,13 @@ class WeeklyQuestService extends ChangeNotifier {
   // Drift <-> model conversions
   // ---------------------------------------------------------------------------
 
-  WeeklyQuest _fromRow(db.WeeklyQuest row) {
+  static WeeklyQuest _fromRow(db.WeeklyQuest row) {
+    final type = WeeklyQuestType.fromString(row.questType);
     return WeeklyQuest(
       id: row.questId,
       weekStartDate: row.weekStartDate,
-      type: WeeklyQuestType.fromString(row.questType),
-      difficulty: ChallengeDifficulty.easy, // Drift mirror doesn't track this
+      type: type,
+      difficulty: LocalWeeklyOps.difficultyOf(type, row.targetValue),
       title: row.title,
       description: row.description,
       targetValue: row.targetValue,

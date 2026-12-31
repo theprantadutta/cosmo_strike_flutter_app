@@ -18,6 +18,8 @@ import 'package:cosmo_strike_flutter_app/services/analytics/analytics_facade.dar
 import 'package:cosmo_strike_flutter_app/services/purchase_service.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart';
+import 'package:cosmo_strike_flutter_app/widgets/ads/credits_offer.dart';
+import 'package:cosmo_strike_flutter_app/widgets/ads/rewarded_offer.dart';
 import 'package:cosmo_strike_flutter_app/widgets/list_entrance.dart';
 import 'package:cosmo_strike_flutter_app/widgets/reward_toast.dart';
 import 'package:cosmo_strike_flutter_app/widgets/strike_command_offer.dart';
@@ -173,8 +175,7 @@ class _StoreScreenState extends State<StoreScreen>
   // Left category rail
   // ===========================================================================
 
-  /// Never scrolls — renders at natural size and scales down on short
-  /// phones. Driven by [_tabController] so rail taps and swipes stay in sync.
+  /// Driven by [_tabController] so rail taps and swipes stay in sync.
   Widget _buildCategoryRail() {
     return AnimatedBuilder(
       animation: _tabController,
@@ -182,15 +183,17 @@ class _StoreScreenState extends State<StoreScreen>
         final cs = context.cs;
         // Scrolls (rather than scaling down) on short phones so every
         // category keeps a full 44dp tap target.
-        return SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < _tabLabels.length; i++) ...[
-                if (i > 0) SizedBox(height: cs(6)),
-                _buildRailItem(i),
+        return CsScrollHint(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < _tabLabels.length; i++) ...[
+                  if (i > 0) SizedBox(height: cs(6)),
+                  _buildRailItem(i),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },
@@ -269,11 +272,13 @@ class _StoreScreenState extends State<StoreScreen>
   /// Scrollable tab body. A little bottom room so the last row never sits
   /// flush against the banner ad.
   Widget _tabScroll(List<Widget> slivers) {
-    return CustomScrollView(
-      slivers: [
-        ...slivers,
-        SliverToBoxAdapter(child: SizedBox(height: context.cs(20))),
-      ],
+    return CsScrollHint(
+      child: CustomScrollView(
+        slivers: [
+          ...slivers,
+          SliverToBoxAdapter(child: SizedBox(height: context.cs(20))),
+        ],
+      ),
     );
   }
 
@@ -472,7 +477,7 @@ class _StoreScreenState extends State<StoreScreen>
             ? StrikeCommandPlan.annual
             : null;
 
-    return SingleChildScrollView(
+    return CsScrollHint(child: SingleChildScrollView(
       padding: EdgeInsets.only(bottom: cs(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -517,7 +522,7 @@ class _StoreScreenState extends State<StoreScreen>
           ),
         ],
       ),
-    );
+    ));
   }
 
   Widget _buildProStatus(PremiumState premiumState) {
@@ -1279,13 +1284,15 @@ class _StoreScreenState extends State<StoreScreen>
   // keys the gameplay engine consumes (ArmedLoadout.apply), so each purchase
   // produces a usable stockpile entry armed from the home loadout chip.
 
-  /// Rewarded-ad row granting one free Afterburner. Self-hides for
-  /// subscribers / web / when the SDK isn't ready; disables when no ad is
-  /// loaded.
-  Widget _buildFreeGearAdRow() {
-    final ads = getIt.isRegistered<AdService>() ? getIt<AdService>() : null;
-    if (ads == null || !ads.adsEnabled) return const SizedBox.shrink();
-    final ready = ads.isRewardedReady;
+  /// Rewarded-ad row granting one free Afterburner. Hidden for All Access
+  /// players and while ads are off.
+  Widget _buildFreeGearAdRow() => RewardedOffer(
+        capKey: AdService.capFreePowerUp,
+        builder: (context, ready, _) => _freeGearAdRow(ready),
+      );
+
+  Widget _freeGearAdRow(bool ready) {
+    final ads = getIt<AdService>();
     final name = PremiumPowerUpType.speedBoost.displayName.tr;
     void watch() {
       final powerUps = context.read<PowerUpCubit>();
@@ -1327,8 +1334,8 @@ class _StoreScreenState extends State<StoreScreen>
         return _tabScroll([
           _box(_tabHeader(
             'Tactical Gear',
-            subtitle: 'Buy with credits, then arm one from the home loadout '
-                'chip. It activates 5s into your next run.',
+            subtitle: 'Buy with credits, then arm one with the Gear key on '
+                'Home. It works as soon as the flight starts.',
           )),
           // Rewarded ad — free Afterburner. Self-hides for subscribers / no ad.
           _box(_buildFreeGearAdRow()),
@@ -1500,6 +1507,15 @@ class _StoreScreenState extends State<StoreScreen>
     );
   }
 
+  Future<bool> _coverShortfall(String itemName, int cost) => showNeedCredits(
+        context,
+        eyebrow: 'Tactical Gear',
+        itemName: itemName,
+        cost: cost,
+        placement: 'armory_short',
+        onGetCredits: () => _tabController.animateTo(1),
+      );
+
   Future<void> _purchaseGearWithCredits(PremiumPowerUpType item) async {
     if (!await _ensurePurchasable()) return;
     if (!mounted) return;
@@ -1507,8 +1523,7 @@ class _StoreScreenState extends State<StoreScreen>
     final powerUpCubit = context.read<PowerUpCubit>();
     final balance = coinsCubit.state.balance.total;
     if (balance < item.creditCost) {
-      showCsToast(context, 'Insufficient credits.', kind: CsToastKind.error);
-      return;
+      if (!await _coverShortfall(item.displayName, item.creditCost) || !mounted) return;
     }
 
     final confirmed = await showCsConfirm(
@@ -1634,8 +1649,7 @@ class _StoreScreenState extends State<StoreScreen>
     if (!await _ensurePurchasable()) return;
     if (!mounted) return;
     if (!canAfford) {
-      showCsToast(context, 'Insufficient credits.', kind: CsToastKind.error);
-      return;
+      if (!await _coverShortfall(bundle.name, bundle.bundlePrice.toInt()) || !mounted) return;
     }
     // Local-first purchase: PowerUpCubit spends credits via CoinsCubit
     // (Drift write + sync outbox) and adds the bundle's counts to the
@@ -1733,63 +1747,34 @@ class _ItemTile extends StatelessWidget {
   }
 }
 
-/// "Watch an ad for credits" row. Self-hides for subscribers / when ads are
-/// unavailable, and disables itself once the daily cap is hit or no ad is
-/// loaded. Credits offline-first via [CoinsCubit.earnCoins] — the same
-/// calls as the old shared rewarded card, restyled for the Armory list.
-class _RewardedCoinsRow extends StatefulWidget {
+/// "Watch an ad for credits" row. Hidden for All Access players and while ads
+/// are off, dimmed when no ad is loaded or today's limit is reached.
+class _RewardedCoinsRow extends StatelessWidget {
   const _RewardedCoinsRow();
 
   @override
-  State<_RewardedCoinsRow> createState() => _RewardedCoinsRowState();
-}
-
-class _RewardedCoinsRowState extends State<_RewardedCoinsRow> {
-  AdService? get _ads =>
-      getIt.isRegistered<AdService>() ? getIt<AdService>() : null;
-
-  @override
-  void initState() {
-    super.initState();
-    _ads?.preloadRewarded();
-  }
-
-  Future<void> _watch() async {
-    final ads = _ads;
-    if (ads == null) return;
-    final coins = context.read<CoinsCubit>();
-    await ads.showRewardedForCoins(
-      onCoins: (amount) {
-        coins.earnCoins(
-          CoinEarningSource.watchedAd,
-          customAmount: amount,
-          itemName: 'Watched ad',
-          metadata: const {'placement': 'store_free_coins'},
-        );
-        RewardToast.show(amount: '+{n} CR'.trf({'n': amount}));
-      },
-    );
-    if (mounted) setState(() {}); // refresh "N left today"
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final ads = _ads;
-    if (ads == null || !ads.adsEnabled) return const SizedBox.shrink();
-    final remaining = ads.freeCoinAdsRemainingToday;
-    final enabled = ads.canShowFreeCoinAd;
-    return CsListRow(
-      onTap: enabled ? _watch : null,
-      leading: const CsIconDisc(Symbols.play_circle_rounded, size: 34, color: CsColors.gold),
-      title: 'Watch an ad: +{n} CR'.trf({'n': AdService.freeCoinsPerAd}),
-      subtitle: enabled
-          ? '{n} left today'.trf({'n': remaining})
-          : (remaining == 0 ? 'Come back tomorrow for more' : 'No ad available right now'),
-      trailing: CsButton.premium(
-        label: 'Watch',
-        size: CsButtonSize.small,
-        onPressed: enabled ? _watch : null,
-      ),
+    void watch() => watchAdForCredits(context.read<CoinsCubit>(), placement: 'store_free_coins');
+    return RewardedOffer(
+      capKey: AdService.capFreeCoins,
+      builder: (context, loaded, adsLeft) {
+        final room = roomForAdCredits(context.watch<CoinsCubit>().state);
+        final ready = loaded && room;
+        final left = room ? adsLeft : 0;
+        return CsListRow(
+          onTap: ready ? watch : null,
+          leading: const CsIconDisc(Symbols.play_circle_rounded, size: 34, color: CsColors.gold),
+          title: 'Watch an ad: +{n} CR'.trf({'n': AdService.freeCoinsPerAd}),
+          subtitle: ready
+              ? '{n} left today'.trf({'n': left})
+              : (left == 0 ? 'Come back tomorrow for more' : 'No ad available right now'),
+          trailing: CsButton.premium(
+            label: 'Watch',
+            size: CsButtonSize.small,
+            onPressed: ready ? watch : null,
+          ),
+        );
+      },
     );
   }
 }

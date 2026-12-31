@@ -15,9 +15,10 @@ import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/services/daily_challenge_service.dart';
 import 'package:cosmo_strike_flutter_app/services/weekly_quest_service.dart';
 import 'package:cosmo_strike_flutter_app/widgets/directives/directives_board.dart';
+import 'package:cosmo_strike_flutter_app/widgets/directives/directives_status.dart';
 import 'package:cosmo_strike_flutter_app/widgets/directives/launch_sortie.dart';
+import 'package:cosmo_strike_flutter_app/widgets/directives/swap_directive.dart';
 import 'package:cosmo_strike_flutter_app/widgets/directives/weekly_ops_strip.dart';
-import 'package:cosmo_strike_flutter_app/widgets/directives_empty_state.dart';
 import 'package:cosmo_strike_flutter_app/widgets/list_entrance.dart';
 import 'package:cosmo_strike_flutter_app/widgets/reward_toast.dart';
 import 'package:cosmo_strike_flutter_app/widgets/ads/banner_ad_widget.dart';
@@ -45,6 +46,16 @@ class _DailyChallengesBodyState extends ConsumerState<DailyChallengesBody> {
 
   /// Rows stagger in on first open only.
   final _entrance = ListEntrance();
+
+  @override
+  void initState() {
+    super.initState();
+    // The set on the device shows at once; pick up the backend's if it is due
+    // (signed in or back online since the last look).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(dailyChallengesProvider.notifier).refreshQuietly();
+    });
+  }
 
   Future<void> _refreshChallenges() async {
     await ref.read(dailyChallengesProvider.notifier).refresh();
@@ -142,6 +153,7 @@ class _DailyChallengesBodyState extends ConsumerState<DailyChallengesBody> {
         children: [
           const Expanded(child: DirectivesGoalPanel()),
           if (action != null) ...[SizedBox(height: context.cs(10)), action],
+          const DirectivesOfflineNote(),
         ],
       ),
       right: RefreshIndicator(
@@ -153,17 +165,18 @@ class _DailyChallengesBodyState extends ConsumerState<DailyChallengesBody> {
             final challenges = state.challenges;
             Widget content;
             if (challenges.isEmpty) {
-              content = state.isLoading
-                  ? const CsLoadingState(label: 'Loading directives')
-                  // One shared, truthful reason (offline vs not posted yet),
-                  // identical to the pause / game-over directives panel.
-                  : DirectivesEmptyState(onRetry: _refreshChallenges);
+              content = state.error == null
+                  ? const DirectivesSkeleton()
+                  : DirectivesLoadError(onRetry: _refreshChallenges);
             } else {
               content = DirectivesBoard(
                 challenges: challenges,
                 entrance: _entrance,
                 onClaim: _claimReward,
                 onFly: () => launchNextSortie(context),
+                swapKey: (c) => DailyChallengeService().canSwap(c)
+                    ? SwapDirectiveButton(challenge: c)
+                    : null,
                 weeklyStrip: ListenableBuilder(
                   listenable: WeeklyQuestService(),
                   builder: (context, _) {
@@ -172,7 +185,6 @@ class _DailyChallengesBodyState extends ConsumerState<DailyChallengesBody> {
                       completed: weekly.completedCount,
                       total: weekly.quests.length,
                       claimable: weekly.claimableCount,
-                      isGuest: DailyChallengeService.isAccountlessPilot(),
                       onOpen: widget.onOpenWeekly,
                     );
                   },
@@ -223,8 +235,7 @@ class ChallengeSummary extends StatelessWidget {
     final t = cs.type;
     final progress = total > 0 ? completed / total : 0.0;
     final remaining = (total - completed).clamp(0, total);
-    // With nothing issued the right-hand empty state explains why; the
-    // summary stays quiet instead of repeating it.
+    // Nothing to count until the set is loaded.
     final String? headline = total == 0
         ? null
         : (remaining == 0 ? 'All done.'.tr : '{n} to go.'.trf({'n': remaining}));

@@ -193,7 +193,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       );
     }
     final columns = cs.isTablet ? 3 : (cs.size.width < 700 ? 2 : 3);
-    return GridView.builder(
+    return CsScrollHint(child: GridView.builder(
       padding: EdgeInsets.only(bottom: cs(12)),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: columns,
@@ -209,7 +209,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
           onTap: () => _showDetail(achievements[i]),
         ),
       ),
-    );
+    ));
   }
 
   void _showDetail(Achievement a) {

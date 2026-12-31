@@ -15,6 +15,7 @@ import '../tuning.dart';
 import 'bosses/boss_attacks.dart';
 import 'bosses/boss_brain.dart';
 import 'bosses/boss_pod.dart';
+import 'enemy.dart';
 import 'formation_unit.dart';
 import 'fx.dart';
 import 'player_ship.dart';
@@ -49,13 +50,18 @@ class Boss extends PositionComponent
   // ---- state machine ----
   bool _entered = false;
   int _phaseIndex = 0;
-  int _attackCursor = 0;
+
+  /// The phase's attacks in the order they will come: first as written, then
+  /// shuffled, never the same one twice in a row.
+  final List<BossAttack> _bag = [];
+
+  /// Chosen before it starts, so the boss can fly to where it begins.
+  BossAttack? _next;
+  double? _stationY;
   double _idleTimer = 1.5;
   double _telegraphLeft = 0;
   bool _executing = false;
   BossAttack? _current;
-  // The attack fired last — lets later-level randomisation avoid picking
-  // the same attack twice in a row.
   BossAttack? _lastAttack;
   double _age = 0;
   double _phaseFlash = 0;
@@ -94,11 +100,9 @@ class Boss extends PositionComponent
   /// 1 = nose left, -1 = turned round.
   double facing = 1;
 
-  /// -1 squashed (coiled) .. 1 stretched (launched).
-  double stretch = 0;
-
-  /// 0..1 shaking under power.
-  double rumble = 0;
+  /// 0..1 engines at full power (streaks and bow wave). The hull itself never
+  /// changes shape or shakes: on dots that looks like a layout jump.
+  double power = 0;
 
   /// Leaves afterimages while true.
   bool trailing = false;
@@ -121,8 +125,7 @@ class Boss extends PositionComponent
     if (_current == null) {
       final k = math.min(1.0, dt * 9);
       facing += (1 - facing) * k;
-      stretch -= stretch * k;
-      rumble -= rumble * k;
+      power -= power * k;
       trailing = false;
     }
     for (var i = 0; i < _echoes; i++) {
@@ -195,6 +198,10 @@ class Boss extends PositionComponent
         _executing && !(_current?.controlsMovement ?? false);
     final frozen =
         _telegraphLeft > 0 || firingSustained; // hold still: winding up OR firing
+    // Fly to where the next attack begins; from there on the hull holds still.
+    if (_idleTimer <= _lineUpSeconds && _idleTimer > _lockSeconds) {
+      _stationY = _next?.stationY(this, game);
+    }
     final braking = game.mode.enemiesFire &&
         _idleTimer <= _brakeSeconds &&
         (position.x - _stationX).abs() < 8;
@@ -222,9 +229,6 @@ class Boss extends PositionComponent
     if (_telegraphLeft > 0) {
       _telegraphLeft -= dt;
       final attack = _current!;
-      attack.updateTelegraph(
-          this, game, attack.telegraphSeconds - math.max(0, _telegraphLeft));
-      _trackVelocity(dt);
       if (_telegraphLeft <= 0) {
         execClock = 0;
         attack.execute(this, game);
@@ -240,9 +244,42 @@ class Boss extends PositionComponent
 
     _idleTimer -= dt;
     // Stopped and back at its station first: a windup freezes the hull.
-    if (_idleTimer <= 0 && braking && _velocity.length < 8 && !_signUp) {
-      _startNextAttack();
+    if (_idleTimer <= 0 &&
+        braking &&
+        _velocity.length < 8 &&
+        (_stationY == null || (position.y - _stationY!).abs() < 1.5) &&
+        !_signUp &&
+        (!_fieldBusy || _idleTimer < -_longestWait)) {
+      _begin(_next ?? _pick());
     }
+  }
+
+  /// Seconds before an attack when the boss starts lining up for it, and when
+  /// it stops following a moving mark.
+  static const double _lineUpSeconds = 1.1, _lockSeconds = 0.35;
+  static const double _longestWait = 4;
+
+  /// Between an attack's warning and its last shot.
+  bool get attacking => _current != null;
+
+  /// Helpers hold their fire around a boss attack: one thing to dodge at a time.
+  bool get holdsFire => _entered && (_current != null || _idleTimer < 0.9);
+
+  /// Something of the last attack is still on its way to the ship.
+  bool get _fieldBusy {
+    final ship = game.player.position;
+    // Late bosses may press on a little earlier.
+    final soon = 0.35 + 0.35 * _chaos;
+    for (final b in game.pools.enemyBullets) {
+      if (!b.active) continue;
+      if (b.velocity.x > -20) {
+        if (b.position.y < ship.y) return true;
+      } else if ((b.position.x - ship.x) / -b.velocity.x > soon) {
+        return true;
+      }
+    }
+    return game.children.any((c) =>
+        c is ShardBomber || c is BlastMarker || c is BossBeam || c is EnemyShip);
   }
 
   /// Keeps the momentum of moves an attack drives itself, so a phase flip in
@@ -259,6 +296,12 @@ class Boss extends PositionComponent
     if (dt <= 0) return;
     position.x = _glide(
         position.x, _stationX, _velocity, 0, dt, _maxReturnSpeed, 0.7);
+    final station = _stationY;
+    if (station != null) {
+      position.y = _glide(
+          position.y, station, _velocity, 1, dt, _maxLineUpSpeed, 0.24);
+      return;
+    }
     if (braking) {
       _velocity.y *= math.exp(-14 * dt);
       position.y += _velocity.y * dt;
@@ -286,6 +329,7 @@ class Boss extends PositionComponent
         position.y, targetY, _velocity, 1, dt, _maxVerticalSpeed, 0.35);
   }
 
+  static const double _maxLineUpSpeed = 300;
   static const double _maxBraking = 6200;
 
   /// Critically damped spring toward [target] on one [axis] of [velocity]:
@@ -311,33 +355,43 @@ class Boss extends PositionComponent
     return current - change + (change + step) * decay;
   }
 
-  void _startNextAttack() {
-    final attacks = phase.attacks;
-    final BossAttack attack;
-    if (attacks.length > 1 && game.rng.nextDouble() < _chaos * 0.7) {
-      // Later levels: break the fixed rotation so the player can't memorise
-      // the order. Avoid an immediate repeat so it still feels varied.
-      var idx = game.rng.nextInt(attacks.length);
-      if (identical(attacks[idx], _lastAttack)) {
-        idx = (idx + 1) % attacks.length;
+  BossAttack _pick() {
+    if (_bag.isEmpty) {
+      _bag.addAll(phase.attacks);
+      _bag.shuffle(game.rng);
+      if (_bag.length > 1 && _bag.last.runtimeType == _lastAttack?.runtimeType) {
+        _bag.insert(0, _bag.removeLast());
       }
-      attack = attacks[idx];
-      _attackCursor = idx + 1;
-    } else {
-      attack = attacks[_attackCursor % attacks.length];
-      _attackCursor++;
     }
-    startAttack(attack);
+    return _bag.removeLast();
   }
 
   /// A gate or a door is still showing the player where to go. One at a time.
   bool get _signUp =>
       game.children.any((c) => c is SafeGapMarker || c is DoorMarker);
 
+  /// The attack going on, or the one before it (tests, replays).
+  BossAttack? get lastAttack => _lastAttack;
+
   /// At its station, between two attacks.
   bool get ready => _entered && _current == null && _velocity.length < 8;
 
+  /// Starts [attack] as soon as the boss is where it has to be for it.
   void startAttack(BossAttack attack) {
+    final y = attack.stationY(this, game);
+    if (y == null || (y - position.y).abs() < 1.5) {
+      _begin(attack);
+      return;
+    }
+    _next = attack;
+    _stationY = y;
+    _idleTimer = 0;
+  }
+
+  void _begin(BossAttack attack) {
+    _next = null;
+    _stationY = null;
+    _velocity.setZero();
     _lastAttack = attack;
     _current = attack;
     _telegraphLeft = attack.telegraphSeconds;
@@ -365,6 +419,7 @@ class Boss extends PositionComponent
   /// originates from an unpredictable height instead of the same band.
   void _scheduleNext() {
     _idleTimer = _nextInterval();
+    _next = _pick();
     if (game.rng.nextDouble() < _chaos * 0.6) {
       final halfH = size.y / 2;
       final top = game.playfieldTop + halfH;
@@ -375,7 +430,11 @@ class Boss extends PositionComponent
 
   void _enterPhase(int index, {bool initial = false}) {
     _phaseIndex = index;
-    _attackCursor = 0;
+    _bag
+      ..clear()
+      ..addAll(phases[index].attacks.reversed);
+    _next = _pick();
+    _stationY = null;
     _telegraphLeft = 0;
     _executing = false;
     _current = null;
@@ -421,6 +480,7 @@ class Boss extends PositionComponent
           c is VolleyMarker ||
           c is DoorMarker ||
           c is RakeGun ||
+          c is BouncePathMarker ||
           c is BossBeam) {
         c.removeFromParent();
       } else if (c is LaserEmitter) {
@@ -512,12 +572,13 @@ class Boss extends PositionComponent
 
     final w = size.x, h = size.y;
     canvas.save();
-    canvas.translate(w / 2 + rumble * 1.8 * math.sin(_age * 71),
-        h / 2 + rumble * 1.8 * math.sin(_age * 93));
-    final side = facing.abs() < 0.12 ? (facing < 0 ? -0.12 : 0.12) : facing;
-    canvas.scale(side * (1 + 0.13 * stretch), 1 - 0.09 * stretch);
+    // On whole dots, so the art never crawls while the hull glides.
+    double snap(double v) => (v / LcdScreen.cell).round() * LcdScreen.cell;
+    canvas.translate(snap(position.x) - position.x + w / 2,
+        snap(position.y) - position.y + h / 2);
+    canvas.scale(facing < 0 ? -1 : 1, 1);
     canvas.translate(-w / 2, -h / 2);
-    if (stretch > 0.05) _renderLaunch(canvas, stretch.clamp(0.0, 1.0));
+    if (power > 0.05) _renderLaunch(canvas, power.clamp(0.0, 1.0));
     _sprite.renderDots(canvas, size, paint: paint);
     canvas.restore();
   }

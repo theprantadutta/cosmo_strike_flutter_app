@@ -41,7 +41,8 @@ import 'package:cosmo_strike_flutter_app/utils/constants.dart';
 import 'package:cosmo_strike_flutter_app/utils/logger.dart';
 import 'package:cosmo_strike_flutter_app/models/ship_coins.dart';
 import 'package:cosmo_strike_flutter_app/services/ads/ad_service.dart';
-import 'package:cosmo_strike_flutter_app/widgets/ads/rewarded_action_button.dart';
+import 'package:cosmo_strike_flutter_app/widgets/ads/credits_offer.dart';
+import 'package:cosmo_strike_flutter_app/widgets/arm_gear_sheet.dart';
 import 'package:cosmo_strike_flutter_app/widgets/daily_bonus_popup.dart';
 import 'package:cosmo_strike_flutter_app/widgets/home_nav_bar.dart';
 import 'package:cosmo_strike_flutter_app/widgets/reward_toast.dart';
@@ -688,7 +689,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
             ),
             SizedBox(width: cs(12)),
             Expanded(flex: 10, child: _HomeKey(label: 'Mode', onTap: _pickMode)),
-            _buildGearKey(theme),
+            _buildGearKey(),
           ]),
         ),
         SizedBox(height: cs(12)),
@@ -731,60 +732,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
       getIt<AppDatabase>().stageProgressDao.watchAll();
 
 
-  /// "GEAR 03" / "ARMED". Hidden with no inventory.
-  Widget _buildGearKey(GameTheme theme) => BlocBuilder<PowerUpCubit, PowerUpState>(
+  /// "GEAR 03" / "ARMED". Hidden in the first runs until there is some.
+  Widget _buildGearKey() => BlocBuilder<PowerUpCubit, PowerUpState>(
         builder: (context, state) {
-          if (state.totalOwned == 0) return const SizedBox.shrink();
+          if (state.totalOwned == 0 && FirstRunService.instance.isInOnboarding) return const SizedBox.shrink();
           final armed = state.armed;
           return Padding(
             padding: EdgeInsets.only(left: context.cs(12)),
             child: SizedBox(
               width: context.cs(100),
               child: _HomeKey(
-                label: armed != null ? 'Armed' : 'Gear {n}'.trf({'n': state.totalOwned.toString().padLeft(2, '0')}),
+                label: armed != null
+                    ? 'Armed'
+                    : (state.totalOwned == 0
+                        ? 'Gear'
+                        : 'Gear {n}'.trf({'n': state.totalOwned.toString().padLeft(2, '0')})),
                 semanticLabel: armed != null
                     ? 'Tactical Gear, {name} armed'.trf({'name': CsIcons.powerUpLabel(armed).tr})
                     : 'Tactical Gear, {n} in stock'.trf({'n': state.totalOwned}),
-                onTap: () => _openLoadoutSheet(theme, state),
+                onTap: () => showArmGear(context),
               ),
             ),
           );
         },
       );
 
-  void _openLoadoutSheet(GameTheme theme, PowerUpState state) {
-    showCsDialog(
-      context,
-      builder: (sheetContext) => _LoadoutSheet(theme: theme),
-    );
-  }
-
   /// Rewarded "watch for coins" from the home top bar. Honours the daily
   /// cap; credits offline-first via CoinsCubit.
   Future<void> _watchForCoins(BuildContext context) async {
     final ads = getIt<AdService>();
-    if (!ads.canShowFreeCoinAd) {
+    final room = roomForAdCredits(context.read<CoinsCubit>().state);
+    if (!ads.canShowFreeCoinAd || !room) {
       showCsToast(
         context,
-        ads.freeCoinAdsRemainingToday == 0
+        ads.freeCoinAdsRemainingToday == 0 || !room
             ? "Daily free-credit limit reached. Back tomorrow."
             : 'No ad available. Try again shortly.',
       );
       return;
     }
-    final coins = context.read<CoinsCubit>();
-    await ads.showRewardedForCoins(
-      onCoins: (amount) async {
-        // Deposit first (offline-first via CoinsCubit), confirm after.
-        await coins.earnCoins(
-          CoinEarningSource.watchedAd,
-          customAmount: amount,
-          itemName: 'Watched ad',
-          metadata: const {'placement': 'home_free_coins'},
-        );
-        RewardToast.show(amount: '+{n} CR'.trf({'n': amount}));
-      },
-    );
+    await watchAdForCredits(context.read<CoinsCubit>(), placement: 'home_free_coins');
   }
 
   /// Bottom nav: six primary destinations, icon over label, each a full
@@ -1151,79 +1138,6 @@ class _GameModeFirstLaunchSheetState extends State<_GameModeFirstLaunchSheet> {
           style: cs.type.mono(11, color: on ? CsColors.onLight : CsColors.ink, weight: FontWeight.w600),
         ),
       ]),
-    );
-  }
-}
-
-/// Pre-game power-up loadout. Lists every type the user owns, highlights
-/// the armed one, and lets them switch / unarm. Closing leaves the previous
-/// selection intact — a passive viewer/editor, not a wizard.
-class _LoadoutSheet extends StatelessWidget {
-  const _LoadoutSheet({required this.theme});
-  final GameTheme theme;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<PowerUpCubit, PowerUpState>(
-      builder: (context, state) {
-        final cs = context.cs;
-        final t = cs.type;
-        final entries = state.inventory.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-        return CsDialog(
-          maxWidth: 600,
-          eyebrow: 'Tactical Gear',
-          title: 'Arm gear',
-          message: 'Arm one piece of gear. It engages 5 seconds into your next run.',
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Rewarded — grab a free Afterburner without spending credits.
-              RewardedActionButton(
-                theme: theme,
-                icon: Symbols.bolt_rounded,
-                label: 'Watch ad · free Afterburner',
-                capKey: AdService.capFreePowerUp,
-                onWatch: () async {
-                  final powerUps = context.read<PowerUpCubit>();
-                  await getIt<AdService>().showRewardedCapped(
-                    capKey: AdService.capFreePowerUp,
-                    onReward: () {
-                      powerUps.grantFreePowerUp();
-                      RewardToast.show(icon: Symbols.bolt_rounded, amount: '+1 AFTERBURNER');
-                    },
-                  );
-                },
-              ),
-              SizedBox(height: cs(8)),
-              if (entries.isEmpty)
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: cs(20)),
-                  child: Text('No gear in stock. Resupply at the Armory.'.tr,
-                      textAlign: TextAlign.center, style: t.body),
-                )
-              else
-                for (final e in entries)
-                  CsListRow(
-                    title: CsIcons.powerUpLabel(e.key),
-                    subtitle: 'In stock · {n}'.trf({'n': e.value}),
-                    leading: CsIconDisc(
-                      CsIcons.powerUp(e.key),
-                      color: state.armed == e.key ? CsColors.gold : CsColors.ink60,
-                    ),
-                    trailing: state.armed == e.key
-                        ? const CsChip('Armed', kind: CsChipKind.gold)
-                        : Icon(Symbols.add_circle_rounded, size: cs(22), color: CsColors.ink45),
-                    onTap: () {
-                      final cubit = context.read<PowerUpCubit>();
-                      state.armed == e.key ? cubit.unarm() : cubit.arm(e.key);
-                    },
-                  ),
-            ],
-          ),
-          actions: [CsButton.primary(label: 'Done', onPressed: () => Navigator.of(context).pop())],
-        );
-      },
     );
   }
 }

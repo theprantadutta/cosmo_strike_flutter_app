@@ -371,7 +371,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
     final t = cs.type;
     final rewards = tournament.rewards.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
 
-    return SingleChildScrollView(
+    return CsScrollHint(child: SingleChildScrollView(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const CsLabel('Briefing'),
         SizedBox(height: cs(8)),
@@ -408,7 +408,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         Text(tournament.gameMode.description.tr, style: t.body),
         SizedBox(height: cs(8)),
       ]),
-    );
+    ));
   }
 
   Widget _buildLeaderboardTab() {

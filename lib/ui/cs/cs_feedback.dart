@@ -8,6 +8,7 @@ import '../../theme/cosmo_theme.dart';
 import 'cs_buttons.dart';
 import 'cs_motion.dart';
 import 'cs_prism.dart';
+import 'cs_scroll_hint.dart';
 
 /// Centered landscape dialog card: #141419, 22 radius, subtle border, over the
 /// 82% near-black scrim. Max width scales with the device; content scrolls
@@ -66,7 +67,7 @@ class CsDialog extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Flexible(
-                    child: SingleChildScrollView(
+                    child: CsScrollHint(color: CsColors.raised, child: SingleChildScrollView(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,7 +91,7 @@ class CsDialog extends StatelessWidget {
                           if (content != null) ...[SizedBox(height: cs(16)), content!],
                         ],
                       ),
-                    ),
+                    )),
                   ),
                   if (actions.isNotEmpty) ...[
                     SizedBox(height: cs(22)),

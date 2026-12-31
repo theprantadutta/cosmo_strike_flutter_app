@@ -135,6 +135,18 @@ class GameTuning {
   /// Overdrive.
   static const double overdriveShieldRadius = 70.0;
 
+  // ---- The field ----
+
+  /// A screen with fewer units than this is zoomed out to it.
+  static const double minFieldWidth = 860;
+  static const double minFieldHeight = 390;
+
+  // ---- Taking a hit ----
+
+  /// Nothing else can hurt the ship for this long after a hit, so one mistake
+  /// never costs two or three hits.
+  static const double mercySeconds = 1.2;
+
   // ---- Losing a ship ----
 
   /// Empty sky between the explosion and the next ship flying in.

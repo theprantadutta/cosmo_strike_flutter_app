@@ -118,6 +118,18 @@ enum PremiumPowerUpType {
     }
   }
 
+  /// [description] in a few words, for small tiles. Just as true.
+  String get effect => switch (this) {
+        PremiumPowerUpType.speedBoost => 'Fly and fire faster, 15 s',
+        PremiumPowerUpType.invincibility => 'A shield, and no damage for 8 s',
+        PremiumPowerUpType.scoreMultiplier => 'Double score, 30 s',
+        PremiumPowerUpType.slowMotion => 'Enemies in slow motion, 10 s',
+        PremiumPowerUpType.teleport => 'Escapes the first hit',
+        PremiumPowerUpType.ghostMode => 'Fly through enemies and shots, 12 s',
+        PremiumPowerUpType.magneticPickup => 'Pickups fly to you, 60 s',
+        PremiumPowerUpType.scoreShield => 'Survives one deadly hit',
+      };
+
   /// Credit cost of a single unit. MUST match
   /// PurchasePowerUpWithCoinsCommandHandler.AllowedCosts on the backend.
   int get creditCost {

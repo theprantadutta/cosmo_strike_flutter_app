@@ -59,6 +59,7 @@ class DirectiveCard extends StatefulWidget {
     required this.challenge,
     this.onFly,
     this.onClaim,
+    this.swapKey,
     this.fillOnMount = true,
   });
 
@@ -69,6 +70,9 @@ class DirectiveCard extends StatefulWidget {
 
   /// Claims the reward (complete cards). Tapping the card also claims.
   final VoidCallback? onClaim;
+
+  /// Sits beside Fly (brings its own gap).
+  final Widget? swapKey;
 
   /// Fill the bar from 0 on first mount (off for cards that mount later,
   /// e.g. after the entrance has settled).
@@ -139,6 +143,7 @@ class _DirectiveCardState extends State<DirectiveCard> {
         barValue: _filled ? c.progressPercentage : 0,
         onFly: widget.onFly,
         onClaim: widget.onClaim,
+        swapKey: widget.swapKey,
       ),
     );
 
@@ -169,6 +174,7 @@ class _CardBody extends StatelessWidget {
     required this.barValue,
     required this.onFly,
     required this.onClaim,
+    required this.swapKey,
   });
 
   final DailyChallenge challenge;
@@ -178,6 +184,7 @@ class _CardBody extends StatelessWidget {
   final double barValue;
   final VoidCallback? onFly;
   final VoidCallback? onClaim;
+  final Widget? swapKey;
 
   @override
   Widget build(BuildContext context) {
@@ -383,17 +390,27 @@ class _CardBody extends StatelessWidget {
         const CsChip('Claimed', kind: CsChipKind.mint, icon: Symbols.check_rounded),
       DirectiveCardStatus.inProgress => onFly == null
           ? null
-          : CsButton.secondary(
-              label: 'Fly',
-              icon: Symbols.rocket_launch_rounded,
-              size: CsButtonSize.small,
-              onPressed: onFly,
+          : FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ?swapKey,
+                  CsButton.secondary(
+                    label: 'Fly',
+                    icon: Symbols.rocket_launch_rounded,
+                    size: CsButtonSize.small,
+                    onPressed: onFly,
+                  ),
+                ],
+              ),
             ),
     };
 
     // A fixed share of the card (not the content's width) so the middle
     // columns, and so the progress lines, line up across the three cards.
-    final trailingWidth = width.isFinite ? width * (stacked ? 0.27 : 0.4) : cs(200);
+    final trailingWidth = width.isFinite ? width * (stacked ? 0.3 : 0.44) : cs(200);
     final Widget trailing = SizedBox(
       width: trailingWidth,
       child: stacked
@@ -408,8 +425,8 @@ class _CardBody extends StatelessWidget {
           : Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                Flexible(child: number),
-                if (action != null) ...[SizedBox(width: cs(10)), action],
+                Flexible(flex: 2, child: number),
+                if (action != null) ...[SizedBox(width: cs(10)), Flexible(flex: 5, child: action)],
               ],
             ),
     );

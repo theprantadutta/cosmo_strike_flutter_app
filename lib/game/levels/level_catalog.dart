@@ -149,20 +149,44 @@ abstract final class LevelCatalog {
     return i < levels.length ? levels[i] : packs[i - levels.length];
   }
 
-  /// Level 1's boss: single shots, then a small open fan. Learn to sidestep.
+  /// Level 1's boss: one gentle thing to learn after another.
   static const List<BossPhase> _scoutFirst = [
-    BossPhase(untilHpFrac: 0.5, attacks: [AimedBurstAttack()]),
-    BossPhase(untilHpFrac: 0, attacks: [AimedBurstAttack(), AimedFanAttack()]),
+    BossPhase(
+      untilHpFrac: 0.5,
+      attacks: [AimedBurstAttack(), AimedFanAttack(), KeypadAttack(keys: 2, rows: 4)],
+    ),
+    BossPhase(
+      untilHpFrac: 0,
+      attacks: [
+        SlalomAttack(gates: 2),
+        AimedFanAttack(),
+        SplitShellAttack(pieces: 3),
+        AimedBurstAttack(),
+      ],
+    ),
   ];
 
-  /// Level 2's: the same moves mixed, and it sweeps up and down at the end.
+  /// Level 2's: it bounces shots and sends hunters, and sweeps at the end.
   static const List<BossPhase> _scoutSecond = [
-    BossPhase(untilHpFrac: 0.5, attacks: [AimedFanAttack(), AimedBurstAttack()]),
+    BossPhase(
+      untilHpFrac: 0.5,
+      attacks: [
+        RicochetAttack(salvos: 1),
+        AimedFanAttack(),
+        HuntersAttack(count: 2),
+        AimedBurstAttack(),
+      ],
+    ),
     BossPhase(
       untilHpFrac: 0,
       intervalScale: 0.9,
       movement: BossMovement.sweepVertical,
-      attacks: [AimedFanAttack(), AimedBurstAttack()],
+      attacks: [
+        SlalomAttack(gates: 2),
+        KeypadAttack(keys: 3, rows: 4),
+        RicochetAttack(salvos: 1),
+        SplitShellAttack(pieces: 3),
+      ],
     ),
   ];
 

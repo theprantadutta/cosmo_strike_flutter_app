@@ -186,7 +186,7 @@ class _FlightControlsScreenState extends State<FlightControlsScreen> {
       children: [
         SizedBox(
           width: cs(260),
-          child: SingleChildScrollView(
+          child: CsScrollHint(child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -226,7 +226,7 @@ class _FlightControlsScreenState extends State<FlightControlsScreen> {
                       ],
                     ],
                   ),
-                ),
+                )),
         ),
         SizedBox(width: cs(20)),
         Expanded(child: FlightTestRange(settings: d)),

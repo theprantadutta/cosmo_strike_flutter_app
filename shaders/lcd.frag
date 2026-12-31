@@ -13,6 +13,7 @@ uniform vec3 uLight;   // faint ink
 uniform vec3 uDim;     // half ink
 uniform vec3 uInk;     // full ink
 uniform vec3 uHot;     // accent
+uniform float uLine;   // hairline between dots, part of a dot
 uniform sampler2D uScene;
 
 out vec4 fragColor;
@@ -38,7 +39,7 @@ void main() {
 
   // The hairline between dots.
   vec2 f = fract(c);
-  float line = max(step(f.x, 0.09), step(f.y, 0.09));
+  float line = max(step(f.x, uLine), step(f.y, uLine));
   float lit = step(0.17, level);
   vec3 color = mix(ink, mix(panel, uDim, 0.07), line * mix(1.0, 0.42, lit));
   fragColor = vec4(color, 1.0);

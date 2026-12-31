@@ -31,6 +31,7 @@ class LevelCompleteOverlay extends StatefulWidget {
     required this.outcome,
     required this.priorBest,
     this.runLabel,
+    this.bonusOffer,
     required this.onContinue,
     required this.onQuit,
     this.reduceMotion,
@@ -48,6 +49,9 @@ class LevelCompleteOverlay extends StatefulWidget {
   /// The run's name ("Daily Run" / "Sector Cup" / mode); null falls back to
   /// the mode name.
   final String? runLabel;
+
+  /// An extra action above Continue and Quit (the rewarded-ad bonus).
+  final Widget? bonusOffer;
 
   final VoidCallback onContinue;
   final VoidCallback onQuit;
@@ -243,6 +247,16 @@ class _LevelCompleteOverlayState extends State<LevelCompleteOverlay> with Single
           ),
         ),
         SizedBox(height: cs(16)),
+        // A row of its own: three keys side by side get too small on phones.
+        if (widget.bonusOffer != null) ...[
+          BeatFade(
+            beats: b,
+            name: 'actions',
+            rise: 8,
+            child: OverlayActions(children: [widget.bonusOffer!]),
+          ),
+          SizedBox(height: cs(8)),
+        ],
         // Interactive from the first frame regardless of the fade.
         BeatFade(
           beats: b,

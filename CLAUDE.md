@@ -228,6 +228,11 @@ Targets: `../Space-Shooter-Classic-Screens/` (44 screens, two themes).
 - **Responsive:** every size goes through `context.cs` (960×432 design frame,
   clamped 0.72–1.4) and `context.type`. Must look designed on 640×360 phones up
   to 13" iPads; side columns never scroll (`CsFitColumn`), lists may.
+- **No scrollbars** (owner, Dec 2026): lists use `CsScrollHint`.
+- **Never an empty Directives page**: guests, offline and server trouble get the
+  local daily and weekly sets, plus one line "Not connected to the server".
+- Rewarded-ad offers go through `RewardedOffer` with a daily cap in `AdService`;
+  they hide for All Access and when no ad can come.
 - Dialogs are centred `CsDialog`s; toasts via `showCsToast` / `RewardToast`.
 - The hub (`screens/menu_screen.dart`, "Menu") opens from the ••• key on Home.
 
@@ -298,6 +303,17 @@ downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
 - **Bosses** (`components/bosses/`): per-type multi-phase kits (BossBrain/
   BossPhase/BossAttack) — EVERY attack telegraphs and aim is captured at
   windup start; phase flips clear boss bullets + flash + hit-stop.
+  **No attack may be impossible, no fight a loop** (owner, Dec 2026: "I just have
+  to take the hit"): a phase has at least four attacks, dealt like cards
+  (`Boss._pick`); the next one waits until the last one's shots are past the ship
+  (`_fieldBusy`); no rocks, snipers or helper fire meanwhile; after a hit nothing
+  hurts for `GameTuning.mercySeconds`. `test/fair_fight_{early,mid,late}_test.dart`
+  let a careful pilot fly every boss on three screen sizes and fail when it takes
+  too many hits (`FAIR_DEBUG=1` prints each one). Run them after any change to
+  attacks, speeds or sizes. Waves vary per run too (`FormationSpec.varied`).
+  **The hull never moves, shakes or stretches during an attack** except the ram
+  itself: an attack that needs a position returns it from `stationY`, and the boss
+  flies there first.
   The hull has momentum (`Boss._glide`): never set its position in a way that
   jumps. `test/boss_motion_test.dart` flies whole fights and fails on a jump;
   autopilot builds log `[BOSS] ... worst N` / `JUMP` to logcat.
@@ -305,7 +321,7 @@ downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
   beam comes out of a `LaserEmitter` (the mouth, or a small gun the boss sends to
   that row on a thick arm), never from empty space, and hurts only while it is
   wide. Twin lasers and the grid use fixed rows, so the boss first lines up with
-  their middle (`_lineUpForLasers`) and the cannons come out of it evenly.
+  their middle (`stationY`) and the cannons come out of it evenly.
   `RowBandMarker` rails close in and arrows run the way the attack comes. The
   attack's name pops over the boss.
 - **A boss attack must make sense** (owner, Dec 2026: "some just look weird"):
@@ -317,6 +333,11 @@ downloaded) with modes as modifiers on top. Key pieces (all in `lib/game/`):
   rake = `RakeGun` turning with its shots. Only one "go here" sign at a time
   (`Boss._signUp`). New markers must be added to `Boss._clearAttackFx`.
   `test/boss_attacks_test.dart`.
+- **Every screen sees the same space**: `CosmoStrikeGame.fieldFor` zooms small
+  phones out to at least 860 x 390 units, so shots give everyone the same time.
+  Finger movement is multiplied by `_fieldScale` in `gameplay_screen`.
+- **Say what happened**: a hit, a lost shield and a lost ship each show a solid
+  badge with words (`pools.scorePopup(plate: true)`).
 - **Nothing pops in or out** (owner, Dec 2026): a lost ship explodes, stays gone
   `shipDownSeconds`, then the next one flies in (`PlayerShip.goDown/flyIn`);
   hits show on the ship (flash, jolt, ring, hull bar), at the screen edge and in

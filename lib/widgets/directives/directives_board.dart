@@ -19,6 +19,7 @@ class DirectivesBoard extends StatelessWidget {
     required this.challenges,
     required this.onClaim,
     this.onFly,
+    this.swapKey,
     this.bonusStrip,
     this.weeklyStrip,
     this.entrance,
@@ -30,10 +31,13 @@ class DirectivesBoard extends StatelessWidget {
   /// Starts a sortie from an in-progress card.
   final VoidCallback? onFly;
 
+  /// The "watch an ad, swap it" key for a card, null where it can't be swapped.
+  final Widget? Function(DailyChallenge)? swapKey;
+
   /// Shown when every directive is complete (higher priority than Weekly Ops).
   final Widget? bonusStrip;
 
-  /// Weekly Ops progress / sign-in CTA.
+  /// Weekly Ops progress.
   final Widget? weeklyStrip;
 
   /// The screen's first-open stagger; cards get a fresh CsFadeUp without it.
@@ -76,6 +80,7 @@ class DirectivesBoard extends StatelessWidget {
                     challenge: ch,
                     fillOnMount: !settled,
                     onFly: onFly,
+                    swapKey: swapKey?.call(ch),
                     onClaim: () => onClaim(ch),
                   ),
                   ValueKey(ch.id),

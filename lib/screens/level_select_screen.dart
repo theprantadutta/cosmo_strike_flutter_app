@@ -1,17 +1,24 @@
 import 'dart:async';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/database/app_database.dart';
 import '../l10n/tr.dart';
+import '../models/premium_power_up.dart';
+import '../presentation/bloc/power_up/power_up_cubit.dart';
 import '../router/routes.dart';
+import '../services/ads/ad_service.dart';
 import '../services/audio_service.dart';
+import '../services/first_run_service.dart';
 import '../services/level_pack_service.dart';
 import '../ui/cs.dart';
 import '../utils/campaign_catalog.dart';
 import '../utils/title_case.dart';
+import '../widgets/ads/rewarded_offer.dart';
+import '../widgets/arm_gear_sheet.dart';
 
 /// Campaign level select (Prism Noir, mock 06).
 ///
@@ -173,14 +180,26 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         level: selected,
                         row: selRow,
                         unlocked: selUnlocked,
-                        cta: CsButton.primary(
-                          label: launchLabel,
-                          trailingIcon: selUnlocked
-                              ? Symbols.arrow_forward_rounded
-                              : Symbols.lock_rounded,
-                          onPressed: selUnlocked
-                              ? () => _launch(selected)
-                              : null,
+                        cta: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            // Not in the first runs: nothing to decide yet.
+                            if (selUnlocked && FirstRunService.instance.hasCompletedOnboarding) ...[
+                              const _GearSlot(),
+                              SizedBox(width: cs(10)),
+                            ],
+                            Flexible(
+                              child: CsButton.primary(
+                                label: launchLabel,
+                                trailingIcon: selUnlocked
+                                    ? Symbols.arrow_forward_rounded
+                                    : Symbols.lock_rounded,
+                                onPressed: selUnlocked
+                                    ? () => _launch(selected)
+                                    : null,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -475,6 +494,60 @@ class _LevelPanel extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The gear slot beside Launch: what is armed, or a free piece for an ad when
+/// nothing is. Same size in every state. Opens the equipment screen.
+class _GearSlot extends StatelessWidget {
+  const _GearSlot();
+
+  @override
+  Widget build(BuildContext context) => RewardedOffer(
+        capKey: AdService.capFreeGear,
+        always: true,
+        builder: (context, ready, _) => BlocBuilder<PowerUpCubit, PowerUpState>(
+          builder: (context, state) {
+            final cs = context.cs;
+            final armed = PremiumPowerUpType.fromKey(state.armed);
+            final free = armed == null && ready;
+            final label = free ? 'Free gear'.tr : 'Gear'.tr;
+            return CsPressable(
+              onTap: () => showArmGear(context, freePick: free),
+              haptic: CsHaptic.light,
+              semanticLabel: armed != null
+                  ? 'Tactical Gear, {name} armed'.trf({'name': armed.displayName.tr})
+                  : (free ? 'Watch an ad: free gear'.tr : 'Tactical Gear'.tr),
+              child: Container(
+                width: cs(84),
+                height: cs(48).clamp(44.0, 64.0),
+                padding: EdgeInsets.symmetric(horizontal: cs(6), vertical: cs(4)),
+                decoration: const ShapeDecoration(
+                  color: CsColors.raised,
+                  shape: CsBox(side: BorderSide(color: CsColors.lineSubtle, width: 1.3)),
+                ),
+                child: ExcludeSemantics(
+                  child: armed != null
+                      ? FittedBox(child: CsPixelArt(armed.pixelArt, dot: 3))
+                      : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Icon(free ? Symbols.play_circle_rounded : Symbols.add_box_rounded,
+                              size: cs(18), color: CsColors.ink),
+                          SizedBox(height: cs(2)),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(label.caps,
+                                  maxLines: 1,
+                                  style: cs.type.mono(10,
+                                      em: .04, height: 1, weight: FontWeight.w700, color: CsColors.ink)),
+                            ),
+                          ),
+                        ]),
+                ),
+              ),
+            );
+          },
+        ),
+      );
 }
 
 /// The act's 12 levels in one row, grouped by sector (wider gap between sectors;

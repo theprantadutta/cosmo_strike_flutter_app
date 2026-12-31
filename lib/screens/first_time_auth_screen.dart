@@ -191,7 +191,7 @@ By using Space Shooter Classic, you acknowledge that you have read, understood, 
           ? const CsLoadingState(label: 'Loading policy')
           : ClipRRect(
               borderRadius: BorderRadius.circular(CsRadius.card),
-              child: Scrollbar(
+              child: CsScrollHint(
                 child: SingleChildScrollView(
                   primary: true,
                   padding: EdgeInsets.all(cs(22)),

@@ -57,6 +57,7 @@ import '../services/walkthrough_service.dart';
 import '../theme/lcd_palette.dart';
 import '../ui/cs.dart';
 import '../ui/design/immersive.dart';
+import '../widgets/ads/rewarded_offer.dart';
 import '../widgets/gameplay/game_over_overlay.dart';
 import '../widgets/gameplay/hud_motion.dart';
 import '../widgets/gameplay/level_complete_overlay.dart';
@@ -180,6 +181,13 @@ class _GameplayScreenState extends State<GameplayScreen>
   /// The 3 upgrade options shown after CONTINUE on a level clear; null when
   /// the level-complete debrief is showing.
   List<UpgradeDef>? _draft;
+
+  /// An ad was watched for a second upgrade in the open draft.
+  bool _secondPick = false;
+  int _secondPickUsedOn = 0;
+
+  /// Levels whose clear bonus was already paid for an ad.
+  final Set<int> _levelCreditsTaken = {};
 
   /// Coins granted for finishing the tutorial — the celebration overlay
   /// shows the same number it actually pays out.
@@ -1016,9 +1024,12 @@ class _GameplayScreenState extends State<GameplayScreen>
   /// the engagement zone.
   static const double _dragSensitivity = 1.3;
 
+  /// Game units to a point of the screen (more than 1 on small phones).
+  double _fieldScale = 1;
+
   void _steerBy(Offset delta) {
     RunSession.current?.markFirstInput('drag');
-    final k = _dragSensitivity * _controls.value.sensitivity;
+    final k = _dragSensitivity * _controls.value.sensitivity * _fieldScale;
     _game.steerBy(Vector2(delta.dx * k, delta.dy * k));
   }
 
@@ -1160,6 +1171,17 @@ class _GameplayScreenState extends State<GameplayScreen>
   void _onUpgradePicked(UpgradeId id) {
     _game.takeUpgrade(id);
     unawaited(GetIt.I<AnalyticsFacade>().trackPowerUpUsed('upgrade_${id.name}'));
+    if (_secondPick) {
+      _secondPick = false;
+      final rest = [
+        for (final u in _draft ?? const <UpgradeDef>[])
+          if (u.id != id) u,
+      ];
+      if (rest.isNotEmpty) {
+        setState(() => _draft = rest);
+        return;
+      }
+    }
     setState(() => _draft = null);
     _advanceWithInterstitial();
   }
@@ -1169,6 +1191,50 @@ class _GameplayScreenState extends State<GameplayScreen>
       if (mounted) _game.advanceToNextLevel();
     });
   }
+
+  /// Shows the rewarded ad of [capKey]; a toast says so when none is ready.
+  Future<void> _watchAd(String capKey, VoidCallback onReward) async {
+    final shown = await GetIt.I<AdService>()
+        .showRewardedCapped(capKey: capKey, onReward: onReward);
+    if (!shown && mounted) {
+      showCsToast(
+        context,
+        'Ad not ready. Try again shortly.',
+        kind: CsToastKind.error,
+      );
+    }
+  }
+
+  /// What clearing [level] pays at the end of the run.
+  int _clearCredits(int level) =>
+      25 + ((_outcomes[level]?.firstClear ?? false) ? 75 : 0);
+
+  /// Level clear: the same credits once more, right now.
+  Future<void> _watchAdForLevelCredits(int level) {
+    final coins = context.read<CoinsCubit>();
+    final amount = _clearCredits(level);
+    return _watchAd(AdService.capLevelCredits, () {
+      if (!_levelCreditsTaken.add(level)) return;
+      unawaited(
+        coins.earnCoins(
+          CoinEarningSource.watchedAd,
+          customAmount: amount,
+          itemName: 'Level clear bonus',
+          metadata: const {'placement': 'level_clear'},
+        ),
+      );
+      RewardToast.show(title: 'LEVEL BONUS', amount: '+$amount CR');
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// Draft: take two of the three upgrades.
+  Future<void> _watchAdForSecondPick() =>
+      _watchAd(AdService.capExtraUpgrade, () {
+        _secondPickUsedOn = _game.levelIndex;
+        _secondPick = true;
+        if (mounted) setState(() {});
+      });
 
   /// Pause-menu opt-in rewarded perk: watch an ad → +1 life. Reuses the
   /// existing power-up grant and the daily-capped power-up placement, so it
@@ -1266,7 +1332,18 @@ class _GameplayScreenState extends State<GameplayScreen>
                     if (!_game.autoFire && !hasPad) _game.firePrimary();
                   },
                   onDoubleTap: _game.fireMissile,
-                  child: GameWidget(game: _game),
+                  child: LayoutBuilder(builder: (_, box) {
+                    final field =
+                        CosmoStrikeGame.fieldFor(box.maxWidth, box.maxHeight);
+                    _fieldScale = field.x / box.maxWidth;
+                    return FittedBox(
+                      child: SizedBox(
+                        width: field.x,
+                        height: field.y,
+                        child: GameWidget(game: _game),
+                      ),
+                    );
+                  }),
                 ),
 
                 // Pink edge vignette pulse on every landed hit — shake-setting
@@ -1495,7 +1572,23 @@ class _GameplayScreenState extends State<GameplayScreen>
                         final draft = _draft;
                         if (draft != null) {
                           return UpgradeDraftOverlay(
+                            // A second pick deals the cards that are left.
+                            key: ValueKey('draft${draft.length}'),
                             options: draft,
+                            pickTwo: _secondPick,
+                            offer: _secondPickUsedOn == _game.levelIndex ||
+                                    draft.length < 2
+                                ? null
+                                : RewardedOffer(
+                                    capKey: AdService.capExtraUpgrade,
+                                    builder: (_, ready, _) => ready
+                                        ? CsButton.secondary(
+                                            label: 'Watch ad · take two',
+                                            icon: Symbols.play_arrow_rounded,
+                                            onPressed: _watchAdForSecondPick,
+                                          )
+                                        : const SizedBox.shrink(),
+                                  ),
                             upgrades: _game.upgrades,
                             nextLevel: _game.levelIndex + 1,
                             onPick: _onUpgradePicked,
@@ -1506,6 +1599,20 @@ class _GameplayScreenState extends State<GameplayScreen>
                           outcome: _outcomes[_game.levelIndex],
                           priorBest: _priorBest[_game.levelIndex],
                           runLabel: _runLabel,
+                          bonusOffer: _levelCreditsTaken.contains(_game.levelIndex)
+                              ? null
+                              : RewardedOffer(
+                                  capKey: AdService.capLevelCredits,
+                                  builder: (_, ready, _) => ready
+                                      ? CsButton.secondary(
+                                          label: 'Watch ad · +{n} credits'.trf(
+                                              {'n': _clearCredits(_game.levelIndex)}),
+                                          icon: Symbols.play_arrow_rounded,
+                                          onPressed: () => _watchAdForLevelCredits(
+                                              _game.levelIndex),
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
                           onContinue: _openDraft,
                           onQuit: _confirmQuit,
                         );

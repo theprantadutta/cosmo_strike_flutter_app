@@ -16,12 +16,20 @@ class UpgradeDraftOverlay extends StatefulWidget {
     required this.upgrades,
     required this.nextLevel,
     required this.onPick,
+    this.offer,
+    this.pickTwo = false,
   });
 
   final List<UpgradeDef> options;
   final RunUpgrades upgrades;
   final int nextLevel;
   final ValueChanged<UpgradeId> onPick;
+
+  /// Beside the title: the rewarded-ad key for a second pick.
+  final Widget? offer;
+
+  /// Two cards may be taken from this deal.
+  final bool pickTwo;
 
   @override
   State<UpgradeDraftOverlay> createState() => _UpgradeDraftOverlayState();
@@ -54,11 +62,23 @@ class _UpgradeDraftOverlayState extends State<UpgradeDraftOverlay> {
           CsLabel('Upgrade · before level {level}'.trf({'level': widget.nextLevel.toString().padLeft(2, '0')}),
               color: CsColors.violet),
           SizedBox(height: cs(6)),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: CsHeadline(const ['Choose your ', 'edge'], prismIndex: 1, maxLines: 1, style: t.display(40, em: -0.04, height: 1)),
-          ),
+          Row(children: [
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: CsHeadline(
+                    widget.pickTwo ? const ['Choose ', 'two'] : const ['Choose your ', 'edge'],
+                    prismIndex: 1,
+                    maxLines: 1,
+                    style: t.display(40, em: -0.04, height: 1)),
+              ),
+            ),
+            if (_picked == null && widget.offer != null) ...[
+              SizedBox(width: cs(14)),
+              widget.offer!,
+            ],
+          ]),
           SizedBox(height: cs(18)),
           Expanded(
             child: Row(

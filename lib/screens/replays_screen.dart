@@ -172,11 +172,11 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
                 title: empty,
                 message: 'Fly a run. The recorder logs it automatically.',
               )
-            : ListView.builder(
+            : CsScrollHint(child: ListView.builder(
                 padding: EdgeInsets.only(bottom: context.cs(12)),
                 itemCount: list.length,
                 itemBuilder: (context, i) => _buildReplayRow(context, list[i], first: i == 0),
-              ),
+              )),
       ),
     );
   }

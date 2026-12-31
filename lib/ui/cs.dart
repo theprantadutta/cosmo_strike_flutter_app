@@ -18,4 +18,5 @@ export 'cs/cs_motion.dart';
 export 'cs/cs_odometer.dart';
 export 'cs/cs_planet.dart';
 export 'cs/cs_prism.dart';
+export 'cs/cs_scroll_hint.dart';
 export 'cs/cs_surfaces.dart';

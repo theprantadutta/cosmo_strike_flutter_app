@@ -303,7 +303,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
       onRefresh: onRefresh,
       color: CsColors.ink,
       backgroundColor: CsColors.raised,
-      child: ListView.builder(
+      child: CsScrollHint(child: ListView.builder(
         key: ValueKey(_board),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
@@ -325,7 +325,7 @@ class _LeaderboardScreenState extends ConsumerState<LeaderboardScreen> {
             isGuest: player['isAnonymous'] == true,
           ));
         },
-      ),
+      )),
     );
   }
 

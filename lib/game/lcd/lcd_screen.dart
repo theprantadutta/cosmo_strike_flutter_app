@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flame/sprite.dart';
@@ -64,6 +65,10 @@ class LcdScreen {
     set(w.toDouble());
     set(h.toDouble());
     [p.glow, p.edge, p.light, p.dim, p.ink, p.hot].forEach(color);
+    // Never thinner than a real pixel, or some lines vanish on small screens.
+    final view = ui.PlatformDispatcher.instance.implicitView?.physicalSize;
+    final dot = (view?.longestSide ?? 0) / w;
+    set(dot > 4 ? math.max(0.09, 1 / dot) : 0.09);
     shader.setImageSampler(0, image);
     canvas.drawRect(
         ui.Rect.fromLTWH(0, 0, size.x, size.y), _paint..shader = shader);

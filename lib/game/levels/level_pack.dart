@@ -337,6 +337,14 @@ class LevelPack {
         'whip' => WhipStreamAttack(
             duration: _num(j, 'duration', 0.6, 3, 1.7),
             swayDeg: _num(j, 'sway', 10, 60, 34)),
+        'slalom' => SlalomAttack(gates: _int(j, 'gates', 2, 4, 3)),
+        'keypad' => KeypadAttack(
+            keys: _int(j, 'keys', 2, 7, 5), rows: _int(j, 'rows', 4, 6, 5)),
+        'tunnel' => TunnelAttack(duration: _num(j, 'duration', 1.5, 4, 2.6)),
+        'ricochet' => RicochetAttack(salvos: _int(j, 'salvos', 1, 3, 2)),
+        'splitShell' => SplitShellAttack(
+            shells: _int(j, 'shells', 1, 2, 1), pieces: _int(j, 'n', 3, 6, 5)),
+        'hunters' => HuntersAttack(count: _int(j, 'n', 1, 5, 3)),
         final other => throw FormatException('Unknown attack "$other"'),
       };
 }

@@ -1,37 +1,32 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
-import 'package:get_it/get_it.dart';
-import 'package:cosmo_strike_flutter_app/services/ads/ad_service.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/utils/constants.dart';
+import 'package:cosmo_strike_flutter_app/widgets/ads/rewarded_offer.dart';
 
-/// Generic "watch an ad for X" row (secondary outlined pill) used by the
-/// rewarded placements (free power-up, bonus XP, …). Self-hides for Pro / when ads are disabled, disables
-/// itself when no ad is loaded or the daily cap is hit, and re-checks readiness
-/// live (1s ticker) so it enables the moment the rewarded ad finishes loading.
+/// Generic "watch an ad for X" row, used by the rewarded placements. Hides for
+/// All Access players and while ads are off, dims when no ad is loaded or the
+/// daily limit is reached, and turns on the moment an ad arrives.
 ///
-/// [onWatch] performs the actual ad show + grant (typically
-/// `AdService.showRewardedCapped(...)`); the button just handles gating + UI.
-class RewardedActionButton extends StatefulWidget {
-  /// Kept for API compatibility; the button is always Prism Noir styled.
-  final GameTheme theme;
+/// [onWatch] shows the ad and gives the reward (typically
+/// `AdService.showRewardedCapped(...)`); the button handles gating and looks.
+class RewardedActionButton extends StatelessWidget {
+  /// Kept for API compatibility; the button is always styled like the display.
+  final GameTheme? theme;
   final IconData icon;
   final String label;
 
-  /// AdService cap key (e.g. [AdService.capFreePowerUp]). When set, the button
+  /// AdService cap key (e.g. `AdService.capFreePowerUp`). When set, the button
   /// gates on the daily cap and shows "N left today". Null → gate only on a
   /// loaded ad.
   final String? capKey;
 
-  /// Does the ad + grant. Should call AdService.showRewarded(Capped). Awaited so
-  /// the button can refresh its "N left" after.
+  /// Does the ad + grant. Should call AdService.showRewarded(Capped).
   final Future<void> Function() onWatch;
 
   const RewardedActionButton({
     super.key,
-    required this.theme,
+    this.theme,
     required this.icon,
     required this.label,
     required this.onWatch,
@@ -39,51 +34,12 @@ class RewardedActionButton extends StatefulWidget {
   });
 
   @override
-  State<RewardedActionButton> createState() => _RewardedActionButtonState();
-}
+  Widget build(BuildContext context) =>
+      RewardedOffer(capKey: capKey, builder: _build);
 
-class _RewardedActionButtonState extends State<RewardedActionButton> {
-  Timer? _ticker;
-
-  AdService? get _ads =>
-      GetIt.I.isRegistered<AdService>() ? GetIt.I<AdService>() : null;
-
-  @override
-  void initState() {
-    super.initState();
-    _ads?.preloadRewarded();
-    // Re-evaluate readiness/cap periodically so the button enables when the ad
-    // loads and the "N left today" updates after a watch.
-    _ticker = Timer.periodic(const Duration(seconds: 2), (_) {
-      if (mounted) setState(() {});
-    });
-  }
-
-  @override
-  void dispose() {
-    _ticker?.cancel();
-    super.dispose();
-  }
-
-  bool _enabled(AdService ads) => widget.capKey != null
-      ? ads.canShowCapped(widget.capKey!)
-      : ads.isRewardedReady;
-
-  Future<void> _onTap() async {
-    await widget.onWatch();
-    if (mounted) setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final ads = _ads;
-    if (ads == null || !ads.adsEnabled) return const SizedBox.shrink();
-
+  Widget _build(BuildContext context, bool enabled, int? remaining) {
     final cs = context.cs;
     final t = cs.type;
-    final enabled = _enabled(ads);
-    final remaining =
-        widget.capKey != null ? ads.dailyRemaining(widget.capKey!) : null;
     final subtitle = enabled
         ? (remaining != null ? '{n} left today'.trf({'n': remaining}) : 'Optional. Watch to earn')
         : (remaining == 0
@@ -97,8 +53,8 @@ class _RewardedActionButtonState extends State<RewardedActionButton> {
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: cs(6)),
         child: CsPressable(
-          onTap: enabled ? _onTap : null,
-          semanticLabel: widget.label.tr,
+          onTap: enabled ? onWatch : null,
+          semanticLabel: label.tr,
           child: Container(
             constraints: const BoxConstraints(minHeight: 48),
             padding: EdgeInsets.symmetric(horizontal: cs(18), vertical: cs(8)),
@@ -115,7 +71,7 @@ class _RewardedActionButtonState extends State<RewardedActionButton> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        widget.label.tr,
+                        label.tr,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.display(13, weight: FontWeight.w700, em: 0.02, height: 1.2),
@@ -131,7 +87,7 @@ class _RewardedActionButtonState extends State<RewardedActionButton> {
                   ),
                 ),
                 SizedBox(width: cs(10)),
-                Icon(widget.icon, size: cs(20), color: CsColors.ink60),
+                Icon(icon, size: cs(20), color: CsColors.ink60),
               ],
             ),
           ),

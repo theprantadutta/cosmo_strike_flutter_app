@@ -64,6 +64,12 @@ void main() {
     ('shards', 10, ShardRainAttack(), [0.6, 1.3, 2.0, 2.8]),
     ('echo', 7, EchoRingAttack(), [0.45, 0.85, 1.7, 2.3]),
     ('whip', 7, WhipStreamAttack(), [0.6, 1.6, 2.4, 2.9]),
+    ('slalom', 4, SlalomAttack(), [0.7, 1.6, 2.9, 4.0]),
+    ('keypad', 4, KeypadAttack(), [0.4, 0.9, 1.4, 2.2]),
+    ('tunnel', 7, TunnelAttack(), [0.7, 1.8, 2.8, 3.6]),
+    ('ricochet', 4, RicochetAttack(), [0.7, 1.6, 2.1, 2.8]),
+    ('split', 4, SplitShellAttack(), [0.6, 1.4, 2.1, 2.6]),
+    ('hunters', 7, HuntersAttack(), [0.6, 1.4, 2.2, 2.9]),
   ];
   testWidgets('save the attacks', (tester) async {
     await tester.runAsync(() async {
@@ -87,6 +93,9 @@ void main() {
         }
         game.player.grantInvuln(20);
         boss.startAttack(attack);
+        while (!boss.attacking) {
+          await step(game);
+        }
         var t = 0.0;
         for (var i = 0; i < times.length; i++) {
           while (t < times[i]) {

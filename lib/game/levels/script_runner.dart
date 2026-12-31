@@ -136,10 +136,11 @@ class ScriptRunner extends Component with HasGameReference<CosmoStrikeGame> {
           _sectionsFired++;
           game.onScriptSection(_sectionsFired);
         }
-        game.add(Formation(spec: e.spec));
+        final spec = e.spec.varied(game.rng, reshape: game.levelIndex > 1);
+        game.add(Formation(spec: spec));
         // Onslaught: every formation echoes mirrored a beat later.
         if (game.mode.extraEnemiesPerWave > 0) {
-          _pendingEchoes.add((1.2, e.spec.mirrored()));
+          _pendingEchoes.add((1.2, spec.mirrored()));
         }
       case DropEvent e:
         final top = game.playfieldTop;

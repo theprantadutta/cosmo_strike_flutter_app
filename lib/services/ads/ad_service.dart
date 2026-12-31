@@ -685,12 +685,27 @@ class AdService with WidgetsBindingObserver {
   /// Free bronze tournament entry. Capped so the $0.99 bronze entry IAP
   /// keeps a reason to exist — uncapped, the free ad path fully replaced it.
   static const String capTournamentEntry = 'tournament_entry';
+  /// Level-clear "2x credits" offer.
+  static const String capLevelCredits = 'level_credits';
+
+  /// Upgrade draft: take a second card.
+  static const String capExtraUpgrade = 'extra_upgrade';
+
+  /// Swap one Daily Directive for another.
+  static const String capDirectiveSwap = 'directive_swap';
+
+  /// A free piece of Tactical Gear, chosen by the player.
+  static const String capFreeGear = 'free_gear';
   static const Map<String, int> dailyCaps = {
     capFreeCoins: 5,
     capFreePowerUp: 3,
     capBattlePassXp: 3,
     capDoubleCoins: 5,
     capTournamentEntry: 2,
+    capLevelCredits: 5,
+    capExtraUpgrade: 5,
+    capDirectiveSwap: 3,
+    capFreeGear: 2,
   };
 
   /// Coins granted per "watch for coins" ad.

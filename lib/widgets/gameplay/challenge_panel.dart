@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/tr.dart';
 import '../../models/daily_challenge.dart';
 import '../../providers/daily_challenges_provider.dart';
-import '../directives_empty_state.dart';
+import '../directives/directives_status.dart';
 import '../reward_toast.dart';
 import 'next_up.dart';
 
@@ -57,18 +57,15 @@ class ChallengePanel extends ConsumerWidget {
     final cs = context.cs;
     final state = ref.watch(dailyChallengesProvider);
 
-    if (state.isLoading && state.challenges.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.symmetric(vertical: cs(28)),
-        child: const CsLoadingState(label: 'Loading directives'),
-      );
-    }
-
     if (state.challenges.isEmpty) {
       return Padding(
-        padding: EdgeInsets.symmetric(vertical: cs(20)),
-        // Shared with the Directives hub so both give the same reason.
-        child: const DirectivesEmptyState(compact: true),
+        padding: EdgeInsets.only(top: cs(8)),
+        child: state.error == null
+            ? const DirectivesSkeleton(fill: false)
+            : DirectivesLoadError(
+                compact: true,
+                onRetry: ref.read(dailyChallengesProvider.notifier).refresh,
+              ),
       );
     }
 
@@ -112,6 +109,7 @@ class ChallengePanel extends ConsumerWidget {
               },
             ),
           ),
+        const DirectivesOfflineNote(),
       ],
     );
   }

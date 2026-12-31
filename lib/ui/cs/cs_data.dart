@@ -712,17 +712,43 @@ final csRowBoxSolid = BoxDecoration(
 /// One line of a side menu, like a phone's list: a boxed key, solid when it is
 /// the open one.
 class CsNavKey extends StatelessWidget {
-  const CsNavKey({super.key, required this.label, required this.selected, required this.onTap, this.icon, this.leading});
+  const CsNavKey({super.key, required this.label, required this.selected, required this.onTap, this.icon, this.leading, this.denseHeight});
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final IconData? icon;
   final Widget? leading;
 
+  /// Set = a half-width key this tall: the label shrinks to fit, no arrow.
+  final double? denseHeight;
+
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
     final ink = selected ? CsColors.onLight : CsColors.ink;
+    if (denseHeight != null) {
+      return CsPressable(
+        onTap: onTap,
+        scale: 0.98,
+        semanticLabel: label.tr,
+        child: Container(
+          height: denseHeight,
+          padding: EdgeInsets.symmetric(horizontal: cs(9)),
+          decoration: selected ? csRowBoxSolid : csRowBox,
+          child: Row(children: [
+            if (icon != null) ...[Icon(icon, size: cs(17), color: ink), SizedBox(width: cs(7))],
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(label.tr,
+                    maxLines: 1, style: cs.type.display(14, weight: FontWeight.w700, em: -.01, color: ink)),
+              ),
+            ),
+          ]),
+        ),
+      );
+    }
     return CsPressable(
       onTap: onTap,
       scale: 0.98,

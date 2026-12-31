@@ -32,7 +32,8 @@ class BossPhase {
 
   final double untilHpFrac;
 
-  /// Cycled IN ORDER — scripted rhythm, not a slot machine.
+  /// First in this order, then shuffled. Give a phase at least four, so the
+  /// fight doesn't repeat itself (owner, Dec 2026).
   final List<BossAttack> attacks;
 
   /// Multiplier on BossDef.attackInterval for this phase.
@@ -66,12 +67,13 @@ abstract class BossAttack {
   /// Sustained attacks that drive the boss's position themselves.
   bool get controlsMovement => false;
 
+  /// The height the boss flies to before the windup; null = wherever it is.
+  /// Once the windup starts the hull must not move any more, unless the attack
+  /// is a move itself (the ram).
+  double? stationY(Boss boss, CosmoStrikeGame game) => null;
+
   /// Telegraph start: capture aim into the boss scratchpad, spawn markers.
   void telegraph(Boss boss, CosmoStrikeGame game) {}
-
-  /// Every windup frame, [elapsed] seconds in. The hull holds still unless
-  /// the attack eases it into place here.
-  void updateTelegraph(Boss boss, CosmoStrikeGame game, double elapsed) {}
 
   /// Windup over: fire (using the CAPTURED aim).
   void execute(Boss boss, CosmoStrikeGame game);

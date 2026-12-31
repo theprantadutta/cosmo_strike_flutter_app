@@ -126,7 +126,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final trend = _performanceTrends['trend'] as String? ?? 'stable';
     final dailyPlayTime = (_playPatterns['dailyPlayTime'] as Map<String, int>?) ?? {};
 
-    return ListView(
+    return CsScrollHint(child: ListView(
       padding: EdgeInsets.only(bottom: cs(16)),
       children: [
         for (final (i, child) in <Widget>[
@@ -220,7 +220,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
         ].indexed)
           _entrance.wrap(i, child),
       ],
-    );
+    ));
   }
 
   Widget _trendChip(String trend) => switch (trend) {

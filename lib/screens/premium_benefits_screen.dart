@@ -142,7 +142,7 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen> {
     // Content side: may scroll on short phones (never shrinks the fine print
     // below its readable size), centred vertically when it fits.
     return LayoutBuilder(
-      builder: (context, c) => SingleChildScrollView(
+      builder: (context, c) => CsScrollHint(child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: c.maxHeight),
@@ -171,7 +171,7 @@ class _PremiumBenefitsScreenState extends State<PremiumBenefitsScreen> {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 
@@ -315,11 +315,11 @@ class _BenefitsList extends StatelessWidget {
         CsLabel(owned ? 'Unlocked with All Access' : 'All Access includes', color: CsColors.gold),
         SizedBox(height: cs(6)),
         Expanded(
-          child: SingleChildScrollView(
+          child: CsScrollHint(child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: EdgeInsets.only(bottom: cs(8)),
             child: StrikeCommandFeatureList(owned: owned),
-          ),
+          )),
         ),
       ],
     );

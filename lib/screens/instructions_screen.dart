@@ -75,15 +75,14 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
         right: AnimatedSwitcher(
           duration: CsMotion.base,
           switchInCurve: CsMotion.standard,
-          child: ListView(
-            key: ValueKey<int>(_selected),
+          child: CsScrollHint(key: ValueKey<int>(_selected), child: ListView(
             padding: EdgeInsets.only(bottom: cs(12)),
             children: [
               _SectionHeader(section: _sections[_selected], index: _selected),
               SizedBox(height: cs(16)),
               ..._buildSectionContent(),
             ],
-          ),
+          )),
         ),
       ),
     );

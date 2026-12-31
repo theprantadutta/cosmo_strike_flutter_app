@@ -460,6 +460,16 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     setPieceScrollScale = 1;
   }
 
+  /// The size of the playfield for a [screen]. Small screens see the same
+  /// stretch of space as others, only drawn smaller: on their own few units a
+  /// shot would arrive before anyone can react (owner, Dec 2026).
+  static Vector2 fieldFor(double width, double height) {
+    if (width <= 0 || height <= 0) return Vector2(width, height);
+    final k = math.max(1.0,
+        math.max(GameTuning.minFieldWidth / width, GameTuning.minFieldHeight / height));
+    return Vector2(width * k, height * k);
+  }
+
   @override
   Color backgroundColor() => CosmoPalette.bgDeep;
 
@@ -631,6 +641,13 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
 
   void clearCallout() => calloutNotifier.value = null;
 
+  /// Tests: straight to the boss.
+  @visibleForTesting
+  void debugSkipToBoss() {
+    _scriptRunner.stop();
+    spawnBoss();
+  }
+
   /// Called by the ScriptRunner's BossEvent (field already clear).
   void spawnBoss() {
     GameAudio.bossWarn();
@@ -641,7 +658,7 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
       removeOnFinish: true,
       onTick: () => bossWarningNotifier.value = false,
     ));
-    add(Boss(
+    add(boss = Boss(
       def: level.boss.softened(
         hull: _eased(GameTuning.easeBossHullScale),
         interval: _eased(GameTuning.easeBossIntervalScale),
@@ -658,9 +675,13 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     bossHealthNotifier.value = 1.0;
   }
 
+  /// The boss of this level while it lives.
+  Boss? boss;
+
   /// The boss blew up at [bossAt].
   void onBossDefeated(Vector2 bossAt) {
     bossesKilled++;
+    boss = null;
     bossHealthNotifier.value = -1;
     combo.onKill();
     final awarded = addKillScore((1000 * level.scoreScale).round());
@@ -1009,7 +1030,9 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
       _sampleAccumulator = 0;
       director.onPlayerPosition(player.position.x, player.position.y);
     }
-    if (ease <= GameTuning.easeNoSniperAbove &&
+    // Never on top of a boss: its attacks already keep the ship moving.
+    if (boss == null &&
+        ease <= GameTuning.easeNoSniperAbove &&
         director.idle &&
         _hasThreats && director.consumeVolley()) {
       _sniperVolley();
@@ -1246,7 +1269,9 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
         player.position + Vector2(0, -30),
         'SHIELD DOWN'.tr,
         color: CosmoPalette.cyan,
-        duration: 0.8,
+        scale: 1.15,
+        duration: 1.1,
+        plate: true,
       );
       GameAudio.playerHit();
       unawaited(HapticService().lightImpact());
@@ -1302,19 +1327,19 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     if (player.health <= 0) {
       _loseLife(cause);
     } else {
-      if (!comboBroken) {
-        // Below the hull bar: graze popups own the space above the ship.
-        pools.scorePopup(
-          player.position + Vector2(0, 44),
-          'HULL {n}%'.trf({'n': (player.health * 100).round()}),
-          color: CosmoPalette.danger,
-          duration: 0.8,
-          riseSpeed: 0,
-        );
-      }
+      // Under the ship: graze and combo news own the space above it.
+      pools.scorePopup(
+        player.position + Vector2(26, player.position.y > size.y * 0.75 ? -52 : 46),
+        'HIT! HULL {n}%'.trf({'n': (player.health * 100).round()}),
+        color: CosmoPalette.danger,
+        scale: 1.25,
+        duration: 1.2,
+        riseSpeed: 0,
+        plate: true,
+      );
       // Mercy invulnerability: one hit is one hit — a second bullet a
       // frame later can't silently melt the rest of the bar.
-      player.grantInvuln(0.6);
+      player.grantInvuln(GameTuning.mercySeconds);
     }
   }
 
@@ -1371,6 +1396,15 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
     add(ShockRing(player.position,
         color: CosmoPalette.danger, from: 20, to: 190, life: 0.7, stroke: 5));
     if (lives <= 0) {
+      pools.scorePopup(
+        Vector2(size.x * 0.5, size.y * 0.32),
+        'LAST SHIP LOST'.tr,
+        color: CosmoPalette.danger,
+        scale: 2,
+        duration: 1.2,
+        riseSpeed: 0,
+        plate: true,
+      );
       // Let the last explosion play, slowed down, before any screen covers it.
       player.goDown();
       pools.clearPlayerBullets();
@@ -1390,7 +1424,9 @@ class CosmoStrikeGame extends FlameGame with HasCollisionDetection {
         lives == 1 ? 'SHIP LOST · LAST ONE'.tr : 'SHIP LOST · {n} LEFT'.trf({'n': lives}),
         color: CosmoPalette.danger,
         scale: 2,
-        duration: 1.3,
+        duration: 1.6,
+        riseSpeed: 0,
+        plate: true,
       );
       player.health = 1.0;
       player.goDown(seconds: GameTuning.shipDownSeconds);

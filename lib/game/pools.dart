@@ -91,6 +91,8 @@ class GamePools {
     double gravity = 0,
     double fuse = 0,
     double? laneY,
+    bool bounces = false,
+    int split = 0,
   }) {
     final b = _enemyBullets[_eb];
     _eb = (_eb + 1) % _enemyBullets.length;
@@ -102,6 +104,8 @@ class GamePools {
       gravity: gravity,
       fuse: fuse,
       laneY: laneY,
+      bounces: bounces,
+      split: split,
     );
     return b;
   }
@@ -125,11 +129,12 @@ class GamePools {
     double scale = 1,
     double duration = 0.7,
     double riseSpeed = 40,
+    bool plate = false,
   }) {
     final p = _popups[_po];
     _po = (_po + 1) % _popups.length;
     p.show(at, text, color: color, scale: scale, duration: duration,
-        riseSpeed: riseSpeed);
+        riseSpeed: riseSpeed, plate: plate);
   }
 
   /// The last ship is gone: nothing it fired may still win the fight.

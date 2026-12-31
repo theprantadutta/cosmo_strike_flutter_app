@@ -121,6 +121,54 @@ class FormationSpec {
   /// Managed shapes are positioned by the Formation controller.
   bool get managed => shape != FormationShape.stream;
 
+  /// The shapes that can stand in for each other.
+  static const _alike = [
+    FormationShape.vWedge,
+    FormationShape.serpentine,
+    FormationShape.ringSpinner,
+    FormationShape.columnDive,
+  ];
+
+  /// The same enemies in another arrangement, so a level is not the same
+  /// film every time: mirrored half the time, higher or lower, the gap
+  /// somewhere else and, with [reshape], sometimes another figure.
+  FormationSpec varied(math.Random rng, {bool reshape = true}) {
+    final base = rng.nextBool() ? mirrored() : this;
+    final other = reshape && _alike.contains(shape) && rng.nextDouble() < 0.4
+        ? _alike[rng.nextInt(_alike.length)]
+        : shape;
+    double nudge(double v, double by) =>
+        (v + (rng.nextDouble() * 2 - 1) * by).clamp(0.2, 0.8);
+    return base._with(
+      shape: other,
+      y01: nudge(base.y01, 0.12),
+      gap01: base.gap01 == null ? null : nudge(base.gap01!, 0.2),
+    );
+  }
+
+  FormationSpec _with({
+    required FormationShape shape,
+    required double y01,
+    required double? gap01,
+  }) =>
+      FormationSpec(
+        shape: shape,
+        type: type,
+        secondaryType: secondaryType,
+        count: count,
+        y01: y01,
+        spacing: spacing,
+        speedScale: speedScale,
+        pattern: pattern,
+        spawnInterval: spawnInterval,
+        ySpread01: ySpread01,
+        gap01: gap01,
+        wipeWindow: wipeWindow,
+        wipeBonus: wipeBonus,
+        wipeDrop: wipeDrop,
+        mountCeiling: mountCeiling,
+      );
+
   /// Vertically mirrored copy (Onslaught echo).
   FormationSpec mirrored() => FormationSpec(
         shape: shape,

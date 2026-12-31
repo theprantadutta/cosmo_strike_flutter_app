@@ -187,7 +187,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // progress lives on this device only until they sign in.
     final guest = authState.isAnonymous || authState.isGuestUser;
     // Sections fade up in a short stagger on first open.
-    return ListView(
+    return CsScrollHint(child: ListView(
       padding: EdgeInsets.only(bottom: cs(12)),
       children: [
         for (final (i, child) in <Widget>[
@@ -275,7 +275,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ].indexed)
           _entrance.wrap(i, child),
       ],
-    );
+    ));
   }
 
   Widget _chevron(BuildContext context) =>

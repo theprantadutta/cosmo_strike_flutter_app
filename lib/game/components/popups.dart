@@ -29,6 +29,10 @@ class ScorePopup extends PositionComponent
   static const double _topRow = 64;
   double _riseSpeed = 40;
 
+  /// Solid badge behind the text: for news the player must not miss.
+  bool _plate = false;
+  final Paint _platePaint = Paint();
+
   /// [text] comes in the player's language already.
   void show(
     Vector2 at,
@@ -37,7 +41,9 @@ class ScorePopup extends PositionComponent
     double scale = 1,
     double duration = 0.7,
     double riseSpeed = 40,
+    bool plate = false,
   }) {
+    _plate = plate;
     _text = text;
     _baseScale = scale;
     _duration = duration;
@@ -52,7 +58,7 @@ class ScorePopup extends PositionComponent
         // Always the theme's full ink; `color` only marks intent.
         style: TextStyle(
           fontFamily: 'JetBrainsMono',
-          color: LcdPalette.current.ink,
+          color: _plate ? LcdPalette.current.glow : LcdPalette.current.ink,
           fontSize: 15,
           fontWeight: FontWeight.w600,
           letterSpacing: Tr.joinedScript ? 0 : 1,
@@ -90,7 +96,20 @@ class ScorePopup extends PositionComponent
     final fadeOut = math.min(1.0, _life / 0.15);
     final s = _baseScale * (0.7 + 0.3 * popIn) * (0.65 + 0.35 * fadeOut);
     canvas.save();
+    if (_plate) {
+      // Long languages stay on the screen.
+      final half = (paint.getLineMetrics(_text).width / 2 + 16) * _baseScale;
+      canvas.translate(math.max(0, half - position.x), 0);
+    }
     canvas.scale(s, s);
+    if (_plate) {
+      final m = paint.getLineMetrics(_text);
+      final ink = LcdPalette.current.ink;
+      final box = Rect.fromCenter(
+          center: Offset.zero, width: m.width + 22, height: m.height + 10);
+      canvas.drawRect(box.inflate(3), _platePaint..color = LcdPalette.current.glow);
+      canvas.drawRect(box, _platePaint..color = ink);
+    }
     paint.render(canvas, DemoMode.shotTour ? _text.tr : _text, Vector2.zero(), anchor: Anchor.center);
     canvas.restore();
   }

@@ -816,6 +816,7 @@ class _CosmoStrikeAppState extends State<CosmoStrikeApp>
             return MaterialApp.router(
               title: kGameName,
               debugShowCheckedModeBanner: false,
+              scrollBehavior: const CsScrollBehavior(),
               routerConfig: appRouter,
               // The app is on package:material_ui (Flutter 3.50 split), so its
               // own Material/Cupertino localization delegates are required.

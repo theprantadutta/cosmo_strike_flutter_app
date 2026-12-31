@@ -8,6 +8,8 @@ import 'dart:io';
 import 'package:cosmo_strike_flutter_app/models/daily_challenge.dart';
 import 'package:cosmo_strike_flutter_app/ui/cs.dart';
 import 'package:cosmo_strike_flutter_app/widgets/directives/directives_board.dart';
+import 'package:cosmo_strike_flutter_app/widgets/directives/directives_status.dart';
+import 'package:cosmo_strike_flutter_app/widgets/directives/swap_directive.dart';
 import 'package:cosmo_strike_flutter_app/widgets/directives/weekly_ops_strip.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -41,12 +43,8 @@ void _noop() {}
 
 void main() {
   setUpAll(() async {
-    await _loadFont('Syne', [for (final w in [400, 500, 600, 700, 800]) 'assets/fonts/syne/Syne-$w.ttf']);
-    await _loadFont('IBMPlexMono', [
-      'assets/fonts/IBMPlexMono-Regular.ttf',
-      'assets/fonts/IBMPlexMono-Medium.ttf',
-      'assets/fonts/IBMPlexMono-SemiBold.ttf',
-    ]);
+    await _loadFont('JetBrainsMono',
+        [for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) 'assets/fonts/JetBrainsMono-$w.ttf']);
     final home = Platform.environment['LOCALAPPDATA'] ?? '';
     final symbols = Directory('$home/Pub/Cache/hosted/pub.dev')
         .listSync()
@@ -77,11 +75,15 @@ void main() {
         home: CsScaffold(
           title: 'Directives',
           body: CsSplit(
-            left: const ColoredBox(color: CsColors.raised),
+            left: const Column(children: [
+              Expanded(child: ColoredBox(color: CsColors.raised)),
+              DirectivesOfflineNote(online: false),
+            ]),
             right: DirectivesBoard(
               challenges: challenges,
               onClaim: (_) {},
               onFly: () {},
+              swapKey: (_) => const SwapKey(onTap: _noop),
               weeklyStrip: const WeeklyOpsStrip(
                 completed: 2,
                 total: 5,

@@ -53,7 +53,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
         ),
         right: _content.isEmpty
             ? const CsLoadingState(label: 'Loading policy')
-            : Scrollbar(
+            : CsScrollHint(
                 child: SingleChildScrollView(
                   primary: true,
                   padding: EdgeInsets.only(right: cs(12), bottom: cs(24)),

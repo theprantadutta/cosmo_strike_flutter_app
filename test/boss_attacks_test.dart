@@ -112,7 +112,7 @@ void main() {
         }
         boss.startAttack(attack);
         var beams = 0;
-        for (var i = 0; i < 60 * 2.9; i++) {
+        for (var i = 0; i < 60 * 9; i++) {
           await step(game);
           for (final beam in game.children.whereType<BossBeam>()) {
             beams++;
@@ -131,6 +131,40 @@ void main() {
           }
         }
         expect(beams, greaterThan(0), reason: '$attack never fires');
+      }
+    });
+  });
+
+  testWidgets('the hull holds still from the warning to the last shot', (tester) async {
+    await tester.runAsync(() async {
+      final (game, boss) = await fight(6);
+      for (final attack in const <BossAttack>[
+        CrossfireBeamsAttack(),
+        GridBeamsAttack(),
+        BeamRowAttack(),
+        MortarLobAttack(),
+        SlalomAttack(),
+        KeypadAttack(),
+        TunnelAttack(),
+        RicochetAttack(),
+        SplitShellAttack(),
+        HuntersAttack(),
+      ]) {
+        while (!boss.ready) {
+          await step(game);
+        }
+        boss.startAttack(attack);
+        for (var i = 0; i < 240 && !boss.holdsFire; i++) {
+          await step(game);
+        }
+        while (game.children.whereType<RowBandMarker>().isEmpty && !boss.attacking) {
+          await step(game);
+        }
+        final at = boss.position.clone();
+        while (boss.attacking) {
+          expect(boss.position.distanceTo(at), lessThan(0.01), reason: '$attack moves the boss');
+          await step(game);
+        }
       }
     });
   });
