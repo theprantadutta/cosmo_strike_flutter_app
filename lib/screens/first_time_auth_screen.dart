@@ -92,7 +92,7 @@ By using Space Shooter Classic, you acknowledge that you have read, understood, 
     final cs = context.cs;
 
     return CsScaffold(
-      showTopBar: false,
+      showTopBar: Navigator.of(context).canPop(),
       washes: const [CsWash.cyanLeft, CsWash.pinkBottomRight],
       stars: true,
       body: AnimatedSwitcher(
@@ -311,6 +311,7 @@ By using Space Shooter Classic, you acknowledge that you have read, understood, 
       // by tapping outside the dialog.
       barrierDismissible: false,
       builder: (dialogContext) => CsDialog(
+        closeKey: true,
         icon: Symbols.warning_rounded,
         iconColor: CsColors.gold,
         eyebrow: 'Guest pilot',

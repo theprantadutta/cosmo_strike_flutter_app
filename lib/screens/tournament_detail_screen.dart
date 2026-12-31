@@ -707,13 +707,13 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
   String _getDefaultPrice(String tier) {
     switch (tier) {
       case 'bronze':
-        return '\$0.99';
+        return '\$0.49';
       case 'silver':
-        return '\$1.99';
-      case 'gold':
-        return '\$4.99';
-      default:
         return '\$0.99';
+      case 'gold':
+        return '\$1.99';
+      default:
+        return '\$0.49';
     }
   }
 

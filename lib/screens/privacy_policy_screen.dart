@@ -35,9 +35,10 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
     return CsScaffold(
       title: 'Privacy policy',
       body: CsSplit(
-        leftWidth: cs.isTablet ? 340 : 300,
+        leftFlex: 1,
+        rightFlex: 3,
+        gap: cs(32),
         left: CsFitColumn(
-          alignment: Alignment.centerLeft,
           children: [
             CsLabel('Version {version}'.trf({'version': PrivacyPolicy.currentPrivacyPolicyVersion})),
             SizedBox(height: cs(10)),

@@ -25,8 +25,8 @@ const strikeCommandTagline = 'No ads · Every livery, exhaust & backlight · 1.5
 
 /// The two Strike Command plans.
 enum StrikeCommandPlan {
-  monthly(ProductIds.commandMonthly, 'Monthly', '/mo', 4.99, 'Billed monthly'),
-  annual(ProductIds.commandAnnual, 'Annual', '/yr', 39.99, 'Billed annually');
+  monthly(ProductIds.commandMonthly, 'Monthly', '/mo', 1.99, 'Billed monthly'),
+  annual(ProductIds.commandAnnual, 'Annual', '/yr', 9.99, 'Billed annually');
 
   const StrikeCommandPlan(this.productId, this.label, this.cadence, this.fallbackPrice, this.billedLabel);
   final String productId;

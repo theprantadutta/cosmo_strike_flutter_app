@@ -25,7 +25,7 @@ class CsDialog extends StatelessWidget {
     this.maxWidth = 520,
     this.icon,
     this.iconColor = CsColors.ink,
-    this.dismissible = true,
+    this.closeKey,
   });
 
   /// Mono label above the title ("CONFIRM", "LEVEL 03").
@@ -40,7 +40,10 @@ class CsDialog extends StatelessWidget {
   final double maxWidth;
   final IconData? icon;
   final Color iconColor;
-  final bool dismissible;
+
+  /// The close key in the corner. By default it is there whenever a tap outside
+  /// would close the dialog too.
+  final bool? closeKey;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +51,10 @@ class CsDialog extends StatelessWidget {
     final t = cs.type;
     final mq = MediaQuery.of(context);
     final maxH = mq.size.height - mq.padding.vertical - cs(40);
+    final close = closeKey ?? ModalRoute.of(context)?.barrierDismissible ?? false;
+    // Keeps the top line clear of the close key.
+    Widget top(Widget child) =>
+        close ? Padding(padding: EdgeInsetsDirectional.only(end: cs(34)), child: child) : child;
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: cs(32), vertical: cs(16)),
@@ -60,7 +67,7 @@ class CsDialog extends StatelessWidget {
               side: const BorderSide(color: CsColors.lineSubtle),
             ),
             clipBehavior: Clip.antiAlias,
-            child: Padding(
+            child: Stack(children: [Padding(
               padding: EdgeInsets.all(cs(24)),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -77,13 +84,13 @@ class CsDialog extends StatelessWidget {
                             SizedBox(height: cs(12)),
                           ],
                           if (eyebrow != null) ...[
-                            Text(eyebrow!.tr.caps, style: t.mono(11, em: .16)),
+                            top(Text(eyebrow!.tr.caps, style: t.mono(11, em: .16))),
                             SizedBox(height: cs(6)),
                           ],
                           if (titleWidget != null)
-                            titleWidget!
+                            top(titleWidget!)
                           else if (title != null)
-                            Text(title!.tr, style: t.display(26, em: -0.03, height: 1.05)),
+                            top(Text(title!.tr, style: t.display(26, em: -0.03, height: 1.05))),
                           if (message != null) ...[
                             SizedBox(height: cs(10)),
                             Text(message!.tr, style: t.body.copyWith(fontSize: cs(14))),
@@ -111,6 +118,8 @@ class CsDialog extends StatelessWidget {
                 ],
               ),
             ),
+            if (close) PositionedDirectional(top: cs(12), end: cs(12), child: const CsCloseButton()),
+            ]),
           ),
         ),
       ),

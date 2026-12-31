@@ -122,7 +122,9 @@ class _PrivacyConsentScreenState extends State<PrivacyConsentScreen> {
         showTopBar: false,
         washes: const [CsWash.cyanLeft],
         body: CsSplit(
-          leftWidth: cs.isTablet ? 340 : 300,
+          leftFlex: 1,
+          rightFlex: 3,
+          gap: cs(32),
           left: left,
           right: right,
         ),

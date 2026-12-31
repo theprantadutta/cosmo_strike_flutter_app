@@ -1,7 +1,7 @@
 # Space Shooter Classic: products
 
 What every product is called and what it does after the retro redesign.
-**Product IDs, prices, grants and entitlements never change.** Only names,
+**Product IDs, grants and entitlements never change** (prices: `docs/PRICES.md`). Only names,
 descriptions and looks do, so every past purchase and restore keeps working.
 All 35 products stay.
 

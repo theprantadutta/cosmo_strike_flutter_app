@@ -147,7 +147,7 @@ class _DailyChallengesBodyState extends ConsumerState<DailyChallengesBody> {
 
     return CsSplit(
       // Inline banner in the summary column (no full-width banners).
-      leftFooter: ColumnBannerAd(maxHeight: context.cs.isTablet ? 100 : 60),
+      leftFooter: const ColumnBannerAd(),
       left: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

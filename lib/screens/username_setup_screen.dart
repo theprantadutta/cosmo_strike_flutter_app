@@ -176,7 +176,9 @@ class _UsernameSetupScreenState extends State<UsernameSetupScreen> {
     );
 
     return CsScaffold(
-      showTopBar: false,
+      title: 'Call sign',
+      // Leaving keeps the assigned call sign.
+      onBack: _isLoading ? () {} : _finish,
       washes: const [CsWash.violetTopRight],
       body: CsSplit(
         leftFlex: 5,

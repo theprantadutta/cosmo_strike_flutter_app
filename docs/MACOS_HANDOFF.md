@@ -1,23 +1,24 @@
-# Mac handoff: Space Shooter Classic 4.0.1 on iOS
+# Mac handoff: Space Shooter Classic 4.1.0 on iOS
 
-Written on Windows, 2026-12-29, updated 2026-12-30: **release 4.0.1 on iOS and skip
-4.0.0** (it has less analytics, see section 1). Work from top to bottom. The game was **Cosmo
+Written on Windows, 2026-12-29, updated 2026-12-31: **release 4.1.0 on iOS and skip
+4.0.0 and 4.0.1.** Work from top to bottom. The game was **Cosmo
 Strike** until 4.0.0. Read `CLAUDE.md` first; the parts used here are linked. How the
 autopilot, screenshot tour, seeding and keyword search work: `docs/TOOLBOX.md`.
 
 **Your jobs**
-1. Get 4.0.1 running on the iPhone and iPad simulators and check it (sections 2-3).
+1. Get 4.1.0 running on the iPhone and iPad simulators and check it (sections 2-3).
 2. Take new iPhone and iPad screenshots **on the simulators**, in every language (4).
 3. Update the marketing and support pages with those iOS pictures (5).
-4. Update App Store Connect by hand in Chrome and submit, with the owner's OK (6).
+4. **Lower the App Store prices** and set the three country groups (6, step 5).
+5. Update App Store Connect by hand in Chrome and submit, with the owner's OK (6).
 
 ## 1. What changed and where things stand
 
-| | State on 2026-12-30 |
+| | State on 2026-12-31 |
 |---|---|
-| Google Play | 4.0.0 (33) and the new listing in 10 languages are **live** since 2026-12-29. 4.0.1 (34) was built on 2026-12-30 for the owner to upload; look in Play Console for its state |
-| Play products | All 33 products and both subscriptions have their new names and descriptions, live |
-| App Store | **Cosmo Strike 3.7.3**, live since 2026-12-26, old look. Nothing of 4.0.0 or 4.0.1 was ever built or run on iOS |
+| Google Play | 4.0.0 (33) and the new listing in 10 languages are **live** since 2026-12-29. 4.0.1 (34) was sent for review on 2026-12-30. 4.1.0 (35) is prepared on branch `play-feedback`; look at `master` and Play Console for its state |
+| Play products | All 33 products and both subscriptions have their new names and descriptions, live. **New lower prices with three country groups since 2026-12-31** (`docs/PRICES.md`) |
+| App Store | **Cosmo Strike 3.7.3**, live since 2026-12-26, old look. Nothing of 4.x was ever built or run on iOS. Old prices |
 | Legal pages | Text updated in the `privacy-project` repo (section 7) |
 | Marketing + support pages | **Still say Cosmo Strike. Yours to do** |
 
@@ -39,7 +40,22 @@ New in 4.0.1, nothing players notice except the privacy screen:
 - Play time is saved when the app is left mid-run, and counted once.
 - Privacy policy 2.2 is inside: players who accepted an older one accept once more.
 
-**Never change:** bundle ID `com.pranta.cosmostrike`, product IDs, prices, saved IDs,
+New in 4.1.0 (from the owner's play test), all shared Dart code:
+- Boss fights: six new attacks, dealt like cards so they don't repeat; the next one waits
+  until the last one's shots have passed; the boss lines up first and never slides or
+  shakes during an attack; 1.2 s of safety after a hit; no snipers while a boss lives.
+- Badges with words for a hit, a lost shield and a lost ship.
+- Small phones see as much space as large ones (at least 860 x 390 units). iPads see more.
+- New Arm gear screen; no scrollbars, lists show a small "more" arrow instead.
+- Directives are always there, also offline and as a guest.
+- More rewarded ads, each with a daily limit: credits, free gear, a second upgrade, extra
+  credits after a level, swapping a directive.
+- Banners: **iPad and Android tablets only**, in a space that is kept free from the start,
+  so nothing moves when the ad arrives.
+- Supply Drop days 3, 5 and 7 now really hand over the gear they show.
+- Every popup has a close key. Privacy policy screen is 1:3.
+
+**Never change:** bundle ID `com.pranta.cosmostrike`, product IDs, saved IDs,
 API contracts, the domain `cosmostrike.pranta.dev`, class names.
 
 ### Owner's rules
@@ -97,6 +113,11 @@ build looks for a server on the desk.
   Android phone on 2026-12-30, except `screen_view`, which was fixed after that and is
   only covered by `test/screen_view_test.dart`. Never checked on iOS, where leaving the
   app reports its states in its own order.
+- **4.1.0:** one whole boss fight on an iPhone and an iPad: every attack can be dodged, the
+  boss doesn't jump, the badges read well. Arm gear, Settings and Directives fit on the
+  smallest iPhone. On an iPad open Squadron and Commendations: the left column must not
+  move when the banner arrives. An ad for credits, free gear and a second upgrade each
+  give their reward once.
 - Levels 13+ appear once within 7 levels and still play in airplane mode.
 - On a real iPhone and iPad: 60 fps, sign-in with Google and Apple, sandbox purchase,
   ads, notifications, App Tracking prompt. Mark each as a test device first
@@ -219,7 +240,7 @@ rename (only the ID counts). Terms can now point at
 too. Test both links first.
 
 **Timing:** the pages serve both stores. Players on iOS still see the old game until
-4.0.1 is live there, so ask the owner whether to deploy at once or with the iOS release.
+4.1.0 is live there, so ask the owner whether to deploy at once or with the iOS release.
 After deploying, open `/`, `/marketing`, `/support` and `/app-ads.txt`.
 
 ## 6. App Store Connect
@@ -228,12 +249,12 @@ App ID 6824382793. Texts are drafted, **show them to the owner first**:
 - `docs/store/app_store_listing.json`: name, subtitle, keywords in 10 languages.
 - `docs/store/play_listing.json`: descriptions. Change the "Google Play" sentence at the
   end; Apple rejects mentions of other stores.
-- What's New: `docs/store/release_notes_4.0.0.txt`. Still right for 4.0.1: iOS players
-  come from 3.7.3.
+- What's New: `docs/store/release_notes_4.0.0.txt` first (iOS players come from 3.7.3 and
+  have never seen the new look), then the boss lines of `release_notes_4.1.0.txt`.
 - `docs/store/app_store_listing_3.7.3.json`: the Mac's previous listing. Outdated names,
   but its Apple subscription wording is ready to reuse in every language except German.
 
-1. **Version 4.0.1**, build 34 (`pubspec.yaml`), or a higher build if 34 is taken:
+1. **Version 4.1.0**, build 35 (`pubspec.yaml`), or a higher build if 35 is taken:
 
        flutter build ipa --release --export-options-plist=ios/ExportOptions.plist
 
@@ -251,7 +272,8 @@ App ID 6824382793. Texts are drafted, **show them to the owner first**:
    Play Console silently dropped pictures when they came too fast.
 5. **In-app purchases and subscriptions:** new display names and descriptions from
    `docs/retro/PRODUCTS.md` and `create-play-products.cs` in the API repo. Check Apple's
-   shorter limits in the form. Group name: All Access. No price or ID changes. Changed
+   shorter limits in the form. Group name: All Access. No ID changes. **Prices: follow
+   `docs/PRICES.md`, "App Store steps"** (agreed with the owner 2026-12-31). Changed
    texts may need review; send them with the version. Old `pro_*` stays retired.
 6. **URLs:** Marketing `https://cosmostrike.pranta.dev/marketing`, Support
    `https://cosmostrike.pranta.dev/support`, Privacy

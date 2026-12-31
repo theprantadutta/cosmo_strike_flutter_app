@@ -75,15 +75,14 @@ enum LiveryType {
       case LiveryType.aurum:
       case LiveryType.vanta:
       case LiveryType.redline:
-        return 1.99;
+        return 0.99;
       case LiveryType.glacier:
       case LiveryType.ionic:
       case LiveryType.solstice:
-        return 2.99;
+        return 1.49;
       case LiveryType.viridian:
-        return 3.99;
       case LiveryType.prism:
-        return 4.99;
+        return 1.99;
     }
   }
 
@@ -191,16 +190,16 @@ enum ExhaustType {
       case ExhaustType.stock:
         return 0.0;
       case ExhaustType.ion:
-        return 0.99;
+        return 0.49;
       case ExhaustType.plasma:
       case ExhaustType.ember:
-        return 1.99;
+        return 0.99;
       case ExhaustType.comet:
       case ExhaustType.pulse:
-        return 2.99;
+        return 1.49;
       case ExhaustType.quantum:
       case ExhaustType.nova:
-        return 3.99;
+        return 1.99;
     }
   }
 
@@ -346,7 +345,7 @@ class FleetKit {
       description: 'Racing Stripe, Outline, Ion Line and Sparks.',
       liveries: [LiveryType.aurum, LiveryType.vanta],
       exhausts: [ExhaustType.ion, ExhaustType.ember],
-      kitPrice: 3.99,
+      kitPrice: 1.99,
     ),
     FleetKit(
       id: 'kit_vanguard',
@@ -359,7 +358,7 @@ class FleetKit {
         LiveryType.solstice,
       ],
       exhausts: [ExhaustType.plasma, ExhaustType.comet, ExhaustType.pulse],
-      kitPrice: 9.99,
+      kitPrice: 4.99,
     ),
     FleetKit(
       id: 'kit_flagship',
@@ -384,7 +383,7 @@ class FleetKit {
         ExhaustType.quantum,
         ExhaustType.nova,
       ],
-      kitPrice: 19.99,
+      kitPrice: 7.99,
     ),
   ];
 }

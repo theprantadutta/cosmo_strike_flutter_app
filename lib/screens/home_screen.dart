@@ -344,6 +344,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
       // Offer a "claim 2×" via rewarded ad (players who see ads). Ads start
       // after Home, so the ad usually arrives while the popup is open.
       final bonusCoins = status.todayReward?.coins ?? 0;
+      final bonusGear = coinsCubit.state.availableDailyBonus?.gear;
+      final powerUps = context.read<PowerUpCubit>();
+      Future<bool> collect() async {
+        final ok = await coinsCubit.collectDailyBonus();
+        if (ok && bonusGear != null) await powerUps.grant(bonusGear.inventoryKey, 1);
+        return ok;
+      }
+
       final ads = getIt.isRegistered<AdService>() ? getIt<AdService>() : null;
       final offerDouble = ads != null && ads.shouldReserveBannerSpace;
 
@@ -353,7 +361,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
         status: status,
         onClaim: () async {
           if (!mounted) return false;
-          final success = await context.read<CoinsCubit>().collectDailyBonus();
+          final success = await collect();
           if (success) {
             getIt<AnalyticsFacade>().trackDailyBonusCollected();
             RewardToast.show(
@@ -369,7 +377,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
             ? () async {
                 if (!mounted) return;
                 final coins = context.read<CoinsCubit>();
-                final ok = await coins.collectDailyBonus();
+                final ok = await collect();
                 if (!ok) return;
                 getIt<AnalyticsFacade>().trackDailyBonusCollected();
                 RewardToast.show(
@@ -1060,6 +1068,7 @@ class _ChoiceDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CsDialog(
+      closeKey: true, // leaves the choice as it was
       maxWidth: 640,
       eyebrow: eyebrow,
       title: title,

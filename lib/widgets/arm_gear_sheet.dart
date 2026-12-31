@@ -122,7 +122,7 @@ class _ArmGearSheetState extends State<ArmGearSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+        Row(children: [
           Text((picking ? 'Free gear' : 'Arm gear').tr, maxLines: 1, style: t.display(22, em: -.02, height: 1.1)),
           SizedBox(width: cs(16)),
           Expanded(
@@ -137,6 +137,8 @@ class _ArmGearSheetState extends State<ArmGearSheet> {
               style: t.body.copyWith(height: 1.15),
             ),
           ),
+          SizedBox(width: cs(12)),
+          const CsCloseButton(),
         ]),
         SizedBox(height: cs(10)),
         Expanded(

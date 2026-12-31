@@ -183,7 +183,7 @@ class CoinsState extends Equatable {
     return DailyLoginBonus(
       day: t.day,
       coins: t.coins,
-      bonusItem: t.bonusItem,
+      gear: t.gear,
       isCollected: false,
     );
   }

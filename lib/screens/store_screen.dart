@@ -880,12 +880,12 @@ class _StoreScreenState extends State<StoreScreen>
     final isPending = _pendingProductIds.contains(ProductIds.sectorAtlas);
     final price = PurchaseService().getStorePriceOrDefault(
       ProductIds.sectorAtlas,
-      6.99,
+      2.99,
     );
     void buy() => _purchaseSectorProduct(
           ProductIds.sectorAtlas,
           'Backlight Collection',
-          fallbackPrice: 6.99,
+          fallbackPrice: 2.99,
         );
     final Widget action;
     if (isPending) {
@@ -1024,7 +1024,7 @@ class _StoreScreenState extends State<StoreScreen>
         productId != null && _pendingProductIds.contains(productId);
     final price = productId == null
         ? 'FREE'.tr
-        : PurchaseService().getStorePriceOrDefault(productId, 1.99);
+        : PurchaseService().getStorePriceOrDefault(productId, 0.99);
     return _cosmeticTile(
       preview: PixelFlight(palette: LcdPalette.byId(target.wireId), scene: true),
       name: target.displayName,
@@ -1081,7 +1081,7 @@ class _StoreScreenState extends State<StoreScreen>
   Future<void> _purchaseSectorProduct(
     String productId,
     String displayName, {
-    double fallbackPrice = 1.99,
+    double fallbackPrice = 0.99,
   }) async {
     if (!await _ensurePurchasable()) return;
     if (!mounted) return;
@@ -1402,12 +1402,12 @@ class _StoreScreenState extends State<StoreScreen>
   static const _tierNames = {'bronze': 'Scout', 'silver': 'Strike', 'gold': 'Ace'};
 
   static const _cupPasses = [
-    _CupPassOffer(ProductIds.cupScout, 'Scout Cup Pass', '1 Scout pass', 0.99, CsColors.ink70, ['bronze']),
-    _CupPassOffer(ProductIds.cupStrike, 'Strike Cup Pass', '1 Strike pass', 1.99, CsColors.ink, ['silver']),
-    _CupPassOffer(ProductIds.cupAce, 'Ace Cup Pass', '1 Ace pass', 4.99, CsColors.gold, ['gold']),
-    _CupPassOffer(ProductIds.cupAceTrio, 'Ace Trio', '3 Ace passes', 9.99, CsColors.gold, ['gold'],
+    _CupPassOffer(ProductIds.cupScout, 'Scout Cup Pass', '1 Scout pass', 0.49, CsColors.ink70, ['bronze']),
+    _CupPassOffer(ProductIds.cupStrike, 'Strike Cup Pass', '1 Strike pass', 0.99, CsColors.ink, ['silver']),
+    _CupPassOffer(ProductIds.cupAce, 'Ace Cup Pass', '1 Ace pass', 1.99, CsColors.gold, ['gold']),
+    _CupPassOffer(ProductIds.cupAceTrio, 'Ace Trio', '3 Ace passes', 4.99, CsColors.gold, ['gold'],
         requiresStoreProduct: true),
-    _CupPassOffer(ProductIds.cupSquadron, 'Squadron Bundle', '5 Ace + 5 Strike', 19.99, CsColors.violet,
+    _CupPassOffer(ProductIds.cupSquadron, 'Squadron Bundle', '5 Ace + 5 Strike', 9.99, CsColors.violet,
         ['gold', 'silver'], requiresStoreProduct: true),
   ];
 

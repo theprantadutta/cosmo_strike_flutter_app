@@ -400,6 +400,21 @@ class CsIconButton extends StatelessWidget {
   }
 }
 
+/// The way out of a dialog, top right. [CsDialog] adds it by itself; a custom
+/// card has to place its own.
+class CsCloseButton extends StatelessWidget {
+  const CsCloseButton({super.key, this.onPressed});
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => CsIconButton(
+        icon: Symbols.close_rounded,
+        size: 36,
+        tooltip: 'Close'.tr,
+        onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
+      );
+}
+
 /// Back key used in [CsTopBar], 44dp.
 class CsBackButton extends StatelessWidget {
   const CsBackButton({super.key, this.onPressed});

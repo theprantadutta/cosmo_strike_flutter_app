@@ -63,7 +63,7 @@ Armory tabs (in order): **Command · Credits · Liveries · Exhausts · Sectors 
 ## 2. Store catalog (new product IDs)
 
 Prefix stays `com.pranta.cosmostrike.` (bundle ID). All IDs below are the bare
-suffix. Prices = USD tier.
+suffix. **Prices here are the old ones; the current list is `docs/PRICES.md`.**
 
 ### 2.1 Subscription — Strike Command (new subscription group "Strike Command")
 | ID | Name | Price | Trial |

@@ -102,7 +102,7 @@ class _ReplaysScreenState extends State<ReplaysScreen> {
       // replay stream, so the list updates the instant a row changes.
       body: CsSplit(
         // Inline banner in the summary column (no full-width banners).
-        leftFooter: ColumnBannerAd(maxHeight: context.cs.isTablet ? 100 : 60),
+        leftFooter: const ColumnBannerAd(),
         left: _buildSummary(context),
         right: _isLoading ? const CsLoadingState(label: 'Loading recordings') : _buildList(context),
       ),

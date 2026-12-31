@@ -233,6 +233,10 @@ Targets: `../Space-Shooter-Classic-Screens/` (44 screens, two themes).
   local daily and weekly sets, plus one line "Not connected to the server".
 - Rewarded-ad offers go through `RewardedOffer` with a daily cap in `AdService`;
   they hide for All Access and when no ad can come.
+- **Every screen has a back key, every popup a close key** (owner, Dec 2026):
+  `CsDialog` adds its own; a custom card places a `CsCloseButton`.
+- **Banners: tablets only**, inside a summary column, and the slot keeps its full
+  height from the first frame so nothing moves when the ad arrives.
 - Dialogs are centred `CsDialog`s; toasts via `showCsToast` / `RewardToast`.
 - The hub (`screens/menu_screen.dart`, "Menu") opens from the ••• key on Home.
 
@@ -417,8 +421,9 @@ labels or screenshots, update those pages too: they only make claims the
 app really backs. The backend must be redeployed on the VPS for page
 changes to go live.
 
-### macOS: START HERE (updated 2026-12-30)
-**Read `docs/MACOS_HANDOFF.md` and follow it from top to bottom**: iOS check of 4.0.1,
+### macOS: START HERE (updated 2026-12-31)
+**Read `docs/MACOS_HANDOFF.md` and follow it from top to bottom**: iOS check of 4.1.0,
+the new lower App Store prices per country group (`docs/PRICES.md`),
 screenshots on the iPhone and iPad simulators in ten languages, the marketing and
 support pages, App Store Connect. The App Store has 3.7.3 (old look); nothing of 4.x was
 ever run on iOS.
@@ -469,8 +474,8 @@ Check App Store Connect for what is already done before repeating a step.
   - *App Store description / promotional text:* the Play listing describes
     Strike Command as "no ads, every Livery, Exhaust and Sector, 1.5×
     credits and the Frontline Command lane" — use the same claims.
-  - Don't change prices, product IDs or availability of the live
-    `command_*` products.
+  - Don't change product IDs or availability of the live `command_*`
+    products. Prices: `docs/PRICES.md`.
 - **Liftoff iOS app** is still "not live yet" in Liftoff (store link pending).
 - **Release-test on an iPhone:** both Strike Command entry points (Home →
   Command, Armory → Command) show the same plans, trial and price line; the

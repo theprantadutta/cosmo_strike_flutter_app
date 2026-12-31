@@ -252,6 +252,7 @@ class CsSplit extends StatelessWidget {
     this.leftWidth,
     this.gap,
     this.leftFlex,
+    this.rightFlex,
     this.leftFooter,
   });
 
@@ -259,7 +260,7 @@ class CsSplit extends StatelessWidget {
   final Widget right;
 
   /// Pinned under [left] in the same column (e.g. an inline banner ad). The
-  /// summary above gets the remaining height; the footer may be zero-size.
+  /// summary above gets the remaining height, so a footer must not change size.
   final Widget? leftFooter;
 
   /// Design-frame width of the left column (scaled). Defaults to ~290.
@@ -268,6 +269,9 @@ class CsSplit extends StatelessWidget {
 
   /// Use proportional widths instead of a fixed left column (e.g. 5 → 5:6).
   final int? leftFlex;
+
+  /// With [leftFlex]: the right share, when they shouldn't add up to 10.
+  final int? rightFlex;
 
   @override
   Widget build(BuildContext context) {
@@ -283,7 +287,7 @@ class CsSplit extends StatelessWidget {
       return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Expanded(flex: leftFlex!, child: leftCol),
         SizedBox(width: g),
-        Expanded(flex: 10 - leftFlex!, child: right),
+        Expanded(flex: rightFlex ?? 10 - leftFlex!, child: right),
       ]);
     }
     final w = leftWidth == null ? cs.sideColumn : cs(leftWidth!);

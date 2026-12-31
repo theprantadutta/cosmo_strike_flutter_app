@@ -1,0 +1,100 @@
+<en-US>
+Better, fairer boss fights
+• Many new boss attacks, and no two fights play out the same
+• Every attack can be dodged now, with a short breather after each hit
+• Clear messages when you take a hit, lose your shield or lose a ship
+• Same room to dodge on every phone, small or large
+• A new Arm Gear screen, and Daily Directives work offline
+• Supply Drops now always include the gear they promise
+• New ways to earn credits and free gear
+</en-US>
+<de-DE>
+Bessere, fairere Bosskämpfe
+• Viele neue Bossangriffe, kein Kampf gleicht dem anderen
+• Jedem Angriff kannst du ausweichen, nach jedem Treffer gibt es eine kurze Pause
+• Klare Hinweise bei Treffern, Schild- und Schiffsverlust
+• Gleich viel Platz zum Ausweichen auf jedem Handy
+• Neuer Gear-Bildschirm, Tagesbefehle auch offline
+• Nachschub enthält jetzt immer das versprochene Gear
+• Neue Wege zu Credits und Gratis-Gear
+</de-DE>
+<es-419>
+Jefes mejores y más justos
+• Muchos ataques nuevos: ningún combate es igual a otro
+• Ahora todos los ataques se pueden esquivar, con un respiro tras cada golpe
+• Avisos claros cuando te golpean, pierdes el escudo o una nave
+• El mismo espacio para esquivar en cualquier celular
+• Nueva pantalla de equipo y directivas diarias sin conexión
+• Los suministros siempre traen el equipo prometido
+• Más formas de ganar créditos y equipo gratis
+</es-419>
+<pt-BR>
+Chefes melhores e mais justos
+• Muitos ataques novos: nenhuma luta é igual à outra
+• Agora dá para desviar de todos os ataques, com um respiro após cada dano
+• Avisos claros quando você é atingido, perde o escudo ou uma nave
+• O mesmo espaço para desviar em qualquer celular
+• Nova tela de itens e diretrizes diárias offline
+• Os suprimentos sempre trazem o item prometido
+• Novas formas de ganhar créditos e itens grátis
+</pt-BR>
+<id>
+Pertarungan bos lebih seru dan adil
+• Banyak serangan bos baru, tiap pertarungan terasa beda
+• Semua serangan kini bisa dihindari, dengan jeda singkat setelah terkena
+• Pesan jelas saat kamu terkena, kehilangan perisai, atau kehilangan pesawat
+• Ruang menghindar sama luas di semua HP
+• Layar alat baru, dan perintah harian bisa offline
+• Kiriman suplai kini selalu berisi alat yang dijanjikan
+• Cara baru dapat kredit dan alat gratis
+</id>
+<tr-TR>
+Daha iyi, daha adil boss savaşları
+• Birçok yeni boss saldırısı, her savaş farklı
+• Artık her saldırıdan kaçılabilir, her isabetten sonra kısa bir nefes payı var
+• İsabet aldığında, kalkanını ya da gemini kaybettiğinde net mesajlar
+• Her telefonda aynı kaçış alanı
+• Yeni ekipman ekranı, günlük görevler çevrimdışı da çalışır
+• İkmal paketleri artık söz verilen ekipmanı hep içerir
+• Kredi ve ücretsiz ekipman kazanmanın yeni yolları
+</tr-TR>
+<vi>
+Đánh trùm hay hơn, công bằng hơn
+• Nhiều đòn tấn công mới của trùm, không trận nào giống trận nào
+• Mọi đòn đều né được, và có chút thời gian hồi sau mỗi lần trúng đạn
+• Thông báo rõ ràng khi bạn trúng đạn, mất khiên hoặc mất tàu
+• Khoảng trống để né như nhau trên mọi điện thoại
+• Màn hình trang bị mới, chỉ thị hằng ngày dùng được khi ngoại tuyến
+• Hàng tiếp tế luôn có đúng trang bị đã hứa
+• Thêm cách kiếm credit và trang bị miễn phí
+</vi>
+<ru-RU>
+Битвы с боссами стали лучше и честнее
+• Много новых атак: каждый бой проходит по-своему
+• От любой атаки можно уклониться, а после попадания есть передышка
+• Понятные сообщения о попадании, потере щита и корабля
+• Одинаково много места для манёвра на любом телефоне
+• Новый экран снаряжения, ежедневные задания работают без сети
+• В снабжении всегда есть обещанное снаряжение
+• Новые способы получить кредиты и снаряжение бесплатно
+</ru-RU>
+<hi-IN>
+बॉस की लड़ाइयाँ अब बेहतर और निष्पक्ष
+• बॉस के कई नए हमले, हर लड़ाई अलग
+• अब हर हमले से बचा जा सकता है, और चोट लगने के बाद थोड़ा समय मिलता है
+• चोट लगने, शील्ड या शिप खोने पर साफ़ संदेश
+• हर फ़ोन पर बचने की एक जैसी जगह
+• नई गियर स्क्रीन, और रोज़ के टास्क ऑफ़लाइन भी
+• सप्लाई ड्रॉप में अब वादा किया गया गियर हमेशा मिलता है
+• क्रेडिट और मुफ़्त गियर पाने के नए तरीके
+</hi-IN>
+<ar>
+معارك زعماء أفضل وأكثر عدلاً
+• هجمات جديدة كثيرة، ولا معركة تشبه الأخرى
+• يمكن تفادي كل هجوم الآن، مع استراحة قصيرة بعد كل إصابة
+• رسائل واضحة عند الإصابة أو فقدان الدرع أو السفينة
+• نفس مساحة المراوغة على كل هاتف
+• شاشة عتاد جديدة، والمهام اليومية تعمل دون اتصال
+• الإمدادات تحتوي دائماً على العتاد الموعود
+• طرق جديدة لكسب الرصيد والعتاد المجاني
+</ar>

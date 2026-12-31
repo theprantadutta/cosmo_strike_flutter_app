@@ -64,7 +64,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
       trailing: [CsMeta('{n} / {total} earned'.trf({'n': unlocked, 'total': all.length}))],
       body: CsSplit(
         // Inline banner in the summary column (no full-width banners).
-        leftFooter: ColumnBannerAd(maxHeight: context.cs.isTablet ? 100 : 60),
+        leftFooter: const ColumnBannerAd(),
         left: _buildSummary(context),
         right: _buildGridColumn(context),
       ),

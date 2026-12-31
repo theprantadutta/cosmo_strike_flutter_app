@@ -14,18 +14,21 @@ import 'package:cosmo_strike_flutter_app/theme/cosmo_theme.dart';
 /// strip. Full-width anchored banners were removed app-wide: on wide, short
 /// landscape screens they ate a large slice of the viewport.
 ///
-/// Sized with an inline-adaptive banner for the column's width, capped at
-/// [maxHeight]. It takes **no space** until an ad has actually loaded (and
-/// never for Pro users, non-mobile platforms, or columns too narrow for a
-/// banner), so an empty slot is never shown. Failed loads retry with
+/// **Tablets only.** On a phone the summary column is too short to give a
+/// strip away, so phones get no banner on any screen.
+///
+/// **Nothing may move when the ad arrives** (owner, Dec 2026): the slot keeps
+/// its full height from the first frame, ad or no ad, and the ad appears inside
+/// it. It is zero-size only where no banner can ever come: phones, All Access,
+/// non-mobile platforms, columns too narrow. Failed loads retry with
 /// exponential backoff while mounted, up to [_maxRetryAttempts] times (so a
-/// screen left open with no fill doesn't request forever); a Pro purchase
-/// drops it immediately. Loads and paid events feed AdService's `ad_load` /
+/// screen left open with no fill doesn't request forever); a purchase drops the
+/// slot immediately. Loads and paid events feed AdService's `ad_load` /
 /// `ad_revenue` measurement.
 class ColumnBannerAd extends StatefulWidget {
-  const ColumnBannerAd({super.key, this.maxHeight = 60, this.minWidth = 240});
+  const ColumnBannerAd({super.key, this.maxHeight = 100, this.minWidth = 240});
 
-  /// Tallest banner allowed (logical px). Keep small on phones.
+  /// Height of the slot and the tallest banner allowed (logical px).
   final double maxHeight;
 
   /// Below this column width no banner is requested.
@@ -151,25 +154,29 @@ class _ColumnBannerAdState extends State<ColumnBannerAd> {
   @override
   Widget build(BuildContext context) {
     final ads = _ads;
-    if (ads == null || !ads.shouldReserveBannerSpace) return const SizedBox.shrink();
+    if (ads == null || !ads.shouldReserveBannerSpace || !context.cs.isTablet) return const SizedBox.shrink();
     return LayoutBuilder(builder: (context, c) {
       if (c.maxWidth < widget.minWidth) return const SizedBox.shrink();
       _ensureLoaded(c.maxWidth.truncate());
       final ad = _ad;
       final size = _size;
-      if (!_loaded || ad == null || size == null) return const SizedBox.shrink();
       return Padding(
         padding: EdgeInsets.only(top: context.cs(12)),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(CsRadius.tile),
-            child: SizedBox(
-              width: size.width.toDouble(),
-              height: size.height.toDouble(),
-              child: AdWidget(ad: ad),
-            ),
-          ),
+        child: SizedBox(
+          height: widget.maxHeight,
+          child: !_loaded || ad == null || size == null
+              ? null
+              : Align(
+                  alignment: Alignment.bottomLeft,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(CsRadius.tile),
+                    child: SizedBox(
+                      width: size.width.toDouble(),
+                      height: math.min(size.height.toDouble(), widget.maxHeight),
+                      child: AdWidget(ad: ad),
+                    ),
+                  ),
+                ),
         ),
       );
     });

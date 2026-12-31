@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:cosmo_strike_flutter_app/l10n/tr.dart';
+import 'package:cosmo_strike_flutter_app/models/premium_power_up.dart';
 
 enum CoinEarningSource {
   gameCompleted,
@@ -264,14 +265,16 @@ class CoinTransaction {
 class DailyLoginBonus {
   final int day;
   final int coins;
-  final String? bonusItem;
+  /// Tactical Gear that comes with the credits; `HomeScreen` grants one piece.
+  /// Only promise things that are really handed over.
+  final PremiumPowerUpType? gear;
   final bool isCollected;
   final DateTime? collectedAt;
 
   const DailyLoginBonus({
     required this.day,
     required this.coins,
-    this.bonusItem,
+    this.gear,
     required this.isCollected,
     this.collectedAt,
   });
@@ -289,6 +292,8 @@ class DailyLoginBonus {
     final daysSinceEpoch = today.difference(DateTime(2024, 1, 1)).inDays;
     return (daysSinceEpoch % 7) + 1;
   }
+
+  String? get bonusItem => gear?.displayName;
 
   bool get isAvailable {
     // Check if it's the current day in the login streak
@@ -327,7 +332,7 @@ class DailyLoginBonus {
     return DailyLoginBonus(
       day: day,
       coins: coins,
-      bonusItem: bonusItem,
+      gear: gear,
       isCollected: isCollected ?? this.isCollected,
       collectedAt: collectedAt ?? this.collectedAt,
     );
@@ -337,7 +342,7 @@ class DailyLoginBonus {
     return {
       'day': day,
       'coins': coins,
-      'bonus_item': bonusItem,
+      'bonus_item': gear?.inventoryKey,
       'is_collected': isCollected,
       'collected_at': collectedAt?.toIso8601String(),
     };
@@ -347,7 +352,7 @@ class DailyLoginBonus {
     return DailyLoginBonus(
       day: json['day'],
       coins: json['coins'],
-      bonusItem: json['bonus_item'],
+      gear: PremiumPowerUpType.fromKey(json['bonus_item']),
       isCollected: json['is_collected'] ?? false,
       collectedAt: json['collected_at'] != null
           ? DateTime.parse(json['collected_at'])
@@ -362,21 +367,21 @@ class DailyLoginBonus {
       const DailyLoginBonus(
         day: 3,
         coins: 4,
-        bonusItem: 'Afterburner Gear',
+        gear: PremiumPowerUpType.speedBoost,
         isCollected: false,
       ),
       const DailyLoginBonus(day: 4, coins: 5, isCollected: false),
       const DailyLoginBonus(
         day: 5,
         coins: 6,
-        bonusItem: '2× XP Boost',
+        gear: PremiumPowerUpType.scoreMultiplier,
         isCollected: false,
       ),
       const DailyLoginBonus(day: 6, coins: 7, isCollected: false),
       const DailyLoginBonus(
         day: 7,
         coins: 10,
-        bonusItem: 'Premium backlight (1 day)',
+        gear: PremiumPowerUpType.scoreShield,
         isCollected: false,
       ),
     ];
@@ -450,7 +455,7 @@ class CoinPurchaseOption {
       name: 'Credit Crate',
       coins: 600,
       bonusCoins: 50,
-      price: 4.99,
+      price: 2.99,
       description: 'A field crate with bonus credits',
       isPopular: true,
     ),
@@ -459,17 +464,17 @@ class CoinPurchaseOption {
       name: 'Credit Vault',
       coins: 1300,
       bonusCoins: 200,
-      price: 9.99,
-      description: 'Best rate for regular pilots',
-      isBestValue: true,
+      price: 5.99,
+      description: 'A big refill for regular pilots',
     ),
     CoinPurchaseOption(
       id: 'credits_reserve',
       name: 'Fleet Reserve',
       coins: 2800,
       bonusCoins: 600,
-      price: 19.99,
+      price: 9.99,
       description: 'A full fleet reserve with the biggest bonus',
+      isBestValue: true,
     ),
   ];
 }

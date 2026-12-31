@@ -75,9 +75,9 @@ class DailyBonusStatus {
     DailyBonusReward(day: 2, coins: 15),
     DailyBonusReward(day: 3, coins: 20, bonusItem: 'Afterburner'),
     DailyBonusReward(day: 4, coins: 25),
-    DailyBonusReward(day: 5, coins: 30, bonusItem: 'XP Surge'),
+    DailyBonusReward(day: 5, coins: 30, bonusItem: 'Bounty Amp'),
     DailyBonusReward(day: 6, coins: 40),
-    DailyBonusReward(day: 7, coins: 50, bonusItem: 'Backlight pass'),
+    DailyBonusReward(day: 7, coins: 50, bonusItem: 'Last Stand'),
   ];
 }
 
