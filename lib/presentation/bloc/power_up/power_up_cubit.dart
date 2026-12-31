@@ -79,7 +79,12 @@ class PowerUpCubit extends Cubit<PowerUpState> {
       await _inventorySub?.cancel();
       final initial = PremiumPowerUpType.normalizeInventory(
           await _db.storeDao.getPowerUpInventory());
-      emit(PowerUpState(inventory: initial, loading: false));
+      // A reload (language change, premium check) must not empty the slot.
+      emit(state.copyWith(
+        inventory: initial,
+        loading: false,
+        clearArmed: (initial[state.armed] ?? 0) <= 0,
+      ));
       _inventorySub = _db.storeDao.watchPowerUpInventory().listen((inv) {
         // Preserve the in-memory `armed` selection; only the map is persisted.
         emit(state.copyWith(
