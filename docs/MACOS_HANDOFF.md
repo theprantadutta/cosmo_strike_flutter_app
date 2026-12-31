@@ -16,7 +16,7 @@ autopilot, screenshot tour, seeding and keyword search work: `docs/TOOLBOX.md`.
 
 | | State on 2026-12-31 |
 |---|---|
-| Google Play | 4.0.0 (33) and the new listing in 10 languages are **live** since 2026-12-29. 4.0.1 (34) was sent for review on 2026-12-30. 4.1.0 (35) is prepared on branch `play-feedback`; look at `master` and Play Console for its state |
+| Google Play | 4.0.0 (33) and the new listing in 10 languages are **live** since 2026-12-29. 4.0.1 (34) is live since 2026-12-30. 4.1.0 (35) is on `master` and was sent for review on 2026-12-31 |
 | Play products | All 33 products and both subscriptions have their new names and descriptions, live. **New lower prices with three country groups since 2026-12-31** (`docs/PRICES.md`) |
 | App Store | **Cosmo Strike 3.7.3**, live since 2026-12-26, old look. Nothing of 4.x was ever built or run on iOS. Old prices |
 | Legal pages | Text updated in the `privacy-project` repo (section 7) |
