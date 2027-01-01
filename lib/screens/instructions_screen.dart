@@ -227,8 +227,8 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
             first: true,
           ),
           _RuleRow(
-            'Boss energy bolts can be shot down — it takes about 3 hits '
-            'each, so focus your fire to punch a gap in the curtain',
+            'Your basic shots fly past boss bolts, so dodge them. '
+            'Only laser shots and Overdrive can clear a gap',
             index: 2,
           ),
           _RuleRow(
@@ -278,11 +278,6 @@ class _InstructionsScreenState extends State<InstructionsScreen> {
           ),
           _RuleRow(
             'Learn each boss\'s telegraphs — every attack has a tell',
-            tip: true,
-          ),
-          _RuleRow(
-            'When dodging gets tight, shoot the boss bolts down — 3 hits '
-            'clears one and opens a lane',
             tip: true,
           ),
         ];

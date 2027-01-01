@@ -129,6 +129,9 @@ class _FlightControlsScreenState extends State<FlightControlsScreen> {
           children: [
             Expanded(
               child: Text('${_draft.scheme.help.tr} $fire',
+                  // Two sentences: in Arabic the second follows on the left.
+                  textDirection: Tr.sentenceDirection,
+                  textAlign: TextAlign.left,
                   maxLines: 2, style: cs.type.body.copyWith(color: CsColors.ink)),
             ),
             SizedBox(width: cs(16)),

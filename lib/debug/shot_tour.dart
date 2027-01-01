@@ -1,4 +1,6 @@
 // ignore_for_file: avoid_print
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 
 import '../l10n/tr.dart';
@@ -16,6 +18,9 @@ import '../theme/lcd_repaint.dart';
 /// * `COSMO_SHOT_TOUR=flight` (with `COSMO_AUTOPILOT=true`): stops the
 ///   self-flying run every few seconds and shows that same moment in every
 ///   language, so all languages get the same picture.
+/// * `COSMO_SHOT_TOUR=video` (with `COSMO_AUTOPILOT=true`): flies on without
+///   stopping, changes the backlight every few seconds and logs every sound,
+///   for `tools/marketing/make_preview.py`.
 ///
 /// Language and backlight are only shown, never saved.
 abstract final class ShotTour {
@@ -23,6 +28,7 @@ abstract final class ShotTour {
   static const bool enabled = _kind != '';
   static const bool menus = _kind == 'menus';
   static const bool flight = _kind == 'flight';
+  static const bool video = _kind == 'video';
 
   /// Comma-separated codes; all by default.
   static const String _only = String.fromEnvironment('COSMO_SHOT_LANGUAGES');
@@ -36,6 +42,10 @@ abstract final class ShotTour {
 
   /// Overrides the player's backlight while the tour runs.
   static LcdPalette? palette;
+
+  /// iOS simulator only: a file on the Mac where the script writes the name of
+  /// the last saved picture (`<output folder>/ack`).
+  static const String _ack = String.fromEnvironment('COSMO_SHOT_ACK');
 
   static const _hold = Duration(milliseconds: 2400);
   static const _backlights = {
@@ -77,8 +87,16 @@ abstract final class ShotTour {
   }
 
   static Future<void> _shoot(String name) async {
-    print('[SHOT] ${Tr.language}/$name');
-    await Future<void>.delayed(_hold);
+    final shot = '${Tr.language}/$name';
+    print('[SHOT] $shot');
+    if (_ack == '') return Future<void>.delayed(_hold);
+    // Simulator: stay here until the script has saved this picture, however
+    // slow the Mac is.
+    final saved = File(_ack);
+    for (var i = 0; i < 600; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      if (saved.existsSync() && saved.readAsStringSync() == shot) return;
+    }
   }
 
   static Future<void> runMenus(BuildContext home) async {
@@ -108,6 +126,19 @@ abstract final class ShotTour {
     }
     print('[SHOT] done');
   }
+
+  static Future<void> runVideo(bool Function() alive) async {
+    const lights = ['handset', 'afterburn', 'abyss', 'crimson', 'ion', 'aurora', 'solar', 'graphite'];
+    for (var i = 0; alive(); i++) {
+      palette = LcdPalette.byId(_backlights[lights[i % lights.length]]!);
+      LcdPalette.use(palette!);
+      LcdRepaint.all();
+      print('[LIGHT] ${lights[i % lights.length]} ${DateTime.now().millisecondsSinceEpoch}');
+      await Future<void>.delayed(const Duration(milliseconds: 4500));
+    }
+  }
+
+  static void logSound(String name) => print('[SFX] $name ${DateTime.now().millisecondsSinceEpoch}');
 
   /// The moment on screen now, in every language.
   static Future<void> cycle(String name, String backlight) async {

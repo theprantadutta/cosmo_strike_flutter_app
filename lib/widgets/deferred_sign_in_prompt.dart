@@ -36,6 +36,6 @@ class DeferredSignInPrompt {
     await prefs.setInt(_kCount, count + 1);
     await prefs.setInt(_kLast, DateTime.now().millisecondsSinceEpoch);
     if (!context.mounted) return;
-    await showAccountUpgradeSheet(context, reason: AccountUpgradeReason.saveProgress);
+    await showAccountUpgradeSheet(context, reason: AccountUpgradeReason.newBest);
   }
 }

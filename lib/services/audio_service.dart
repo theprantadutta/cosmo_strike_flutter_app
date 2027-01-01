@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:audioplayers/audioplayers.dart';
+import '../debug/shot_tour.dart';
 import 'package:cosmo_strike_flutter_app/services/storage_service.dart';
 
 class AudioService {
@@ -109,6 +110,7 @@ class AudioService {
 
   /// Play a sound effect - instant, non-blocking
   void playSound(String soundName) {
+    if (ShotTour.video) ShotTour.logSound(soundName);
     if (!_initialized || !_soundEnabled) return;
 
     final source = _loadedSounds[soundName];

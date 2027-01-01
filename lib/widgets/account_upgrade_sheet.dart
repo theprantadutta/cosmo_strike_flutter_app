@@ -11,8 +11,11 @@ enum AccountUpgradeReason {
   /// Purchase-related nudge: optional — guests can buy without an account.
   purchase,
 
-  /// Deferred nudge (new personal best after onboarding) / profile.
+  /// The player asked for it (Pilot File, Standings, Directives).
   saveProgress,
+
+  /// Deferred nudge right after a new personal best.
+  newBest,
 }
 
 /// Account dialog for players without a credential: Firebase anonymous
@@ -122,7 +125,7 @@ class _AccountUpgradeDialogState extends State<_AccountUpgradeDialog> {
   Widget build(BuildContext context) {
     return CsDialog(
       icon: _forPurchase ? Symbols.devices_rounded : Symbols.cloud_upload_rounded,
-      eyebrow: _forPurchase ? 'Optional' : 'New personal best',
+      eyebrow: widget.reason == AccountUpgradeReason.newBest ? 'New personal best' : 'Optional',
       title: _forPurchase ? 'Carry your purchases' : 'Back up your Pilot File',
       message: _forPurchase
           ? 'Signing in is optional. It restores your credits, liveries '

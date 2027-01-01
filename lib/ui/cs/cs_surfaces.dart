@@ -90,11 +90,18 @@ class CsTopBar extends StatelessWidget {
           Expanded(
             child: title == null
                 ? const SizedBox.shrink()
-                : Text(
-                    title!.tr.caps,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.mono(18, color: CsColors.ink, weight: FontWeight.w700, em: .05),
+                // Shrinks rather than cuts: titles are longer in some languages.
+                : Padding(
+                    padding: EdgeInsets.only(right: trailing.isEmpty ? 0 : cs(12)),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        title!.tr.caps,
+                        maxLines: 1,
+                        style: t.mono(18, color: CsColors.ink, weight: FontWeight.w700, em: .05),
+                      ),
+                    ),
                   ),
           ),
           for (var i = 0; i < trailing.length; i++) ...[

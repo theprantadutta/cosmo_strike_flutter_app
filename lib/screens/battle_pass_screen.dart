@@ -370,6 +370,7 @@ class _Header extends StatelessWidget {
                         style: next.isPremium ? t.body.copyWith(color: CsColors.gold) : t.body,
                       ),
                     ]),
+                    textDirection: Tr.sentenceDirection,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -609,7 +610,7 @@ class _TierStrip extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: labelH + gap),
-            SizedBox(height: tileH, child: Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: CsLabel('Free', size: 10)))),
+            SizedBox(height: tileH, child: Padding(padding: EdgeInsets.only(right: cs(6)), child: Align(alignment: Alignment.centerLeft, child: FittedBox(fit: BoxFit.scaleDown, child: CsLabel('Free', size: 10))))),
             SizedBox(height: gap),
             SizedBox(
               height: tileH,

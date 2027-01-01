@@ -6,6 +6,20 @@
 		<false/>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
+		<!-- The languages in assets/l10n; the App Store lists these. -->
+		<key>CFBundleLocalizations</key>
+		<array>
+			<string>en</string>
+			<string>de</string>
+			<string>es</string>
+			<string>pt</string>
+			<string>id</string>
+			<string>tr</string>
+			<string>vi</string>
+			<string>ru</string>
+			<string>hi</string>
+			<string>ar</string>
+		</array>
 		<!-- Google Mobile Ads (AdMob) App ID — required by the SDK at startup. -->
 		<key>GADApplicationIdentifier</key>
 		<string>ca-app-pub-9242904787767394~9318162400</string>
@@ -188,7 +202,7 @@
 		<!-- Shown by the App Tracking Transparency prompt (ad_service.dart).
 		     iOS terminates the app if ATT is requested without this key. -->
 		<key>NSUserTrackingUsageDescription</key>
-		<string>Your data will be used to show you more relevant ads. Strike Command pilots never see ads.</string>
+		<string>Your data will be used to show you more relevant ads. All Access pilots never see ads.</string>
 		<!-- Google Sign-In: iOS OAuth client (CLIENT_ID in GoogleService-Info.plist)
 		     and its reversed form as the redirect URL scheme. -->
 		<key>GIDClientID</key>

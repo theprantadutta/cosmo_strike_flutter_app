@@ -624,11 +624,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
         stream: _stagesStream,
         builder: (context, snap) {
           final level = _nextLevel(snap.data ?? const []);
-          return Text(
-            '${level.toString().padLeft(2, '0')}  /  ${titleCaseName(CampaignCatalog.biomeNameFor(level)).tr}'.caps,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: context.type.mono(12, color: CsColors.ink, weight: FontWeight.w700, em: .08),
+          return FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '${level.toString().padLeft(2, '0')}  /  ${titleCaseName(CampaignCatalog.biomeNameFor(level)).tr}'.caps,
+              maxLines: 1,
+              style: context.type.mono(12, color: CsColors.ink, weight: FontWeight.w700, em: .08),
+            ),
           );
         },
       );
@@ -636,7 +639,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> with RouteAware {
   /// The game's name beside the logo ship, then one row of big keys.
   Widget _buildHero(BuildContext context, GameTheme theme) {
     final cs = context.cs;
-    final played = !FirstRunService.instance.isFirstGame;
+    // A restored account has flown before, even on a new device.
+    final played = !FirstRunService.instance.isFirstGame ||
+        context.watch<GameSettingsCubit>().state.highScore > 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

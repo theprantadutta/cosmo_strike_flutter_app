@@ -449,12 +449,10 @@ class _LevelPanel extends StatelessWidget {
                   SizedBox(height: cs(8)),
                   CsStars(stars, size: 14),
                   SizedBox(height: cs(10)),
-                  Text(
-                    metaLine,
-                    textAlign: TextAlign.right,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: meta,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text(metaLine, maxLines: 1, style: meta),
                   ),
                   SizedBox(height: cs(6)),
                   if (unlocked) ...[

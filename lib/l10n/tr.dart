@@ -109,8 +109,8 @@ class Tr {
   static final _arabic = RegExp('[\u0600-\u06FF]');
 
   /// "+8", "-6%", "$4.99" and "3 / 10" read left to right inside Arabic too;
-  /// unmarked, the sign jumps to the other end.
-  static final _signed = RegExp(r'[+\-×$]*(?:\{\w+\}|\d[\d.,:]*)(?:\s?/\s?(?:\{\w+\}|\d[\d.,:]*))*[%×]?');
+  /// unmarked, the sign (or the XP / CR behind it) jumps to the other end.
+  static final _signed = RegExp(r'[+\-×$]*(?:\{\w+\}|\d[\d.,:]*)(?:\s?/\s?(?:\{\w+\}|\d[\d.,:]*))*[%×]?(?: (?:XP|CR)\b)?');
 
   static String _markArabic(String text) {
     if (!_arabic.hasMatch(text)) return text;

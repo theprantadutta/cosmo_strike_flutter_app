@@ -368,6 +368,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     _controls.addListener(_onControlsChanged);
     if (DemoMode.enabled) _game.phaseNotifier.addListener(_demoOnPhase);
     if (ShotTour.flight) unawaited(_shotTour());
+    if (ShotTour.video) unawaited(ShotTour.runVideo(() => mounted));
     RunSession.begin(mode: _mode, startLevel: widget.startLevel, controlScheme: _controls.value.scheme.name, previousBest: _prevBestScore, phase: _game.phaseNotifier, score: _game.scoreNotifier);
     if (_tutorialRun) {
       _game.onTutorialStep = (beat, completed) {
@@ -1408,11 +1409,18 @@ class _GameplayScreenState extends State<GameplayScreen>
                             alignment: Alignment.bottomLeft,
                             child: Padding(
                               padding: EdgeInsets.all(inset),
-                              child: CsButton.secondary(
-                                label: 'Controls',
-                                icon: Symbols.gamepad_rounded,
-                                size: CsButtonSize.small,
-                                onPressed: _openControls,
+                              // Hidden in a boss fight: the boss bar needs
+                              // the space, and the pause menu has it too.
+                              child: ValueListenableBuilder<double>(
+                                valueListenable: _game.bossHealthNotifier,
+                                builder: (_, boss, button) =>
+                                    boss < 0 ? button! : const SizedBox.shrink(),
+                                child: CsButton.secondary(
+                                  label: 'Controls',
+                                  icon: Symbols.gamepad_rounded,
+                                  size: CsButtonSize.small,
+                                  onPressed: _openControls,
+                                ),
                               ),
                             ),
                           ),

@@ -42,6 +42,8 @@ CHROME = next(
     ) if Path(c).exists()),
     "google-chrome",
 )
+# Python 3.9 (the Mac's own) does not know this option yet.
+TMP_ARGS = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
 
 # Order = store order. (raw name, backlight, eyebrow, headline, layout)
 # layout: handheld = in a retro handheld, frame = plain frame, wall = the nine
@@ -133,7 +135,8 @@ def render(n, slide, raw_dir, w, h, kind, out, code):
     u = w / 100
     dot = max(5, round(w / 320))
     tall = h / w > .62
-    head_h = h * (.24 if tall else .215)
+    # iPhone images are wider than 16:9, so the same header takes more of the height.
+    head_h = h * (.24 if tall else .255 if h / w < .5 else .215)
     room_h = h - head_h - h * (.075 if tall else .06)
     body = "#12160f" if not dark else "#0b0906"
 
@@ -209,7 +212,7 @@ while(h.scrollWidth>h.clientWidth&&s>10)h.style.fontSize=(s-=2)+'px';</script>""
 def shoot(doc, w, h, out):
     """HTML to an opaque image (stores reject transparency)."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+    with tempfile.TemporaryDirectory(**TMP_ARGS) as tmp:
         page, png = Path(tmp) / "page.html", Path(tmp) / "shot.png"
         page.write_text(doc, encoding="utf8")
         subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars",
