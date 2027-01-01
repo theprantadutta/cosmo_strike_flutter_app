@@ -129,6 +129,8 @@ abstract final class ShotTour {
 
   static Future<void> runVideo(bool Function() alive) async {
     const lights = ['handset', 'afterburn', 'abyss', 'crimson', 'ion', 'aurora', 'solar', 'graphite'];
+    // Called from initState: repainting everything has to wait for the first frame.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
     for (var i = 0; alive(); i++) {
       palette = LcdPalette.byId(_backlights[lights[i % lights.length]]!);
       LcdPalette.use(palette!);

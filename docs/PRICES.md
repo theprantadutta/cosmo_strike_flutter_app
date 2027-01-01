@@ -6,7 +6,7 @@ groups. Product IDs and what each product gives did not change.
 | | State |
 |---|---|
 | Google Play | **Done 2026-12-31**, by hand in Play Console: 32 one-time products and both subscriptions |
-| App Store | **To do on the Mac**, by hand in App Store Connect (steps below) |
+| App Store | **Done 2027-01-01**, by hand, each checked country by country: all 33 one-time products (live at once) and both subscriptions (from 2027-01-02, existing subscribers also get the lower price). `command_annual` is 11.99 in Barbados and Iceland, where Apple adds local tax |
 
 The app always shows the store's own price. The numbers in the code (`premium_cosmetics.dart`,
 `ship_coins.dart`, `strike_command_offer.dart`, `store_screen.dart`,
@@ -65,9 +65,12 @@ Uzbekistan, Vanuatu, Venezuela, Vietnam, Yemen, Zambia, Zimbabwe.
 1. Only change products that exist there; list any that are missing for the owner.
 2. For each in-app purchase: change the price with the United States as the base at the
    full price, let Apple fill in the rest, then change the countries of the two groups.
-   Apple sells in fewer countries than Google: skip the ones it doesn't have.
+   Apple sells in fewer countries than Google: skip the ones it doesn't have
+   (11 of the 40% list: Bangladesh, Central African Republic, Comoros, Djibouti, Eritrea,
+   Ethiopia, Guinea, Haiti, Samoa, Somalia, Togo).
 3. Apple has fixed price points. If one is missing, take the nearest **lower** one and
-   write it down here.
+   write it down here. **Apple has no $0.19** (0.00, 0.29, 0.39 ...): the 40%
+   group of `exhaust_ion` and `cup_scout` is at 0.29 instead (owner's decision, 2027-01-01). Every other price in the list exists.
 4. Subscriptions: do the same for both plans, for new subscribers. Nobody was subscribed
    in November 2026; if someone is now, ask the owner before touching their price. Keep
    the free trials (3 days monthly, 7 days annual).
