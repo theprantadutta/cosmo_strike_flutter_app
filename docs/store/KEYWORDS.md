@@ -29,6 +29,23 @@ type it, not how many.
 | Germany | weltraum shooter; weltraum spiele; retro spiele |
 | India | space shooter games offline; old keypad phone games; पुराना गेम |
 
+### App Store, checked 2026-12-30 (AppTweak, store = App Store)
+| Market | Suggestions that fit this game |
+|---|---|
+| USA | space shooter (+ games, attack, alien, galaxy, retro); retro games (+ arcade, classic arcade, offline); space games (+ offline, free); arcade shooter; old phone games |
+| Brazil | jogo de nave (+ espacial); jogos antigos (+ gratis, offline) |
+| Mexico | juegos de naves (+ espaciales) |
+| Indonesia | game pesawat (+ tempur, offline, tempur offline) |
+| Turkey | uzay oyunu / oyunları; uzay gemisi oyunu; uzay savaş oyunları; uzaylı oyunu |
+| Vietnam | bắn máy bay (+ chiến đấu, offline); game / trò chơi bắn máy bay |
+| Russia | космический корабль; космический шутер |
+| Saudi Arabia | لعبة فضاء; العاب بدون نت |
+| Germany | weltraum spiele; weltraum-arcade; weltraum-shooter; retro spiele; 8-bit-retro-spiele |
+| India | space shooter (+ games, alien, galaxy, attack) |
+
+Apple suggests far fewer long phrases than Google Play, and many are names of other
+apps, which we never use.
+
 ## Rules
 - Search in the language and country of the listing. A translated English keyword
   is often not what people type there (see Vietnam).
@@ -50,8 +67,7 @@ type it, not how many.
 6. Add new findings to the table above, with the date.
 
 ## App Store: what is different
-The words above come from **Google Play only**. Before entering the drafts in
-`app_store_listing.json`, check them again for the App Store:
+To check words again for the App Store:
 - In AppTweak choose the App Store and the country. Or type the word into the App Store's
   own search on a device set to that country and read its suggestions.
 - Apple has a hidden keyword field: 100 characters per language, commas, no spaces after

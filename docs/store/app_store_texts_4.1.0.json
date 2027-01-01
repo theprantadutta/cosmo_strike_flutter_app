@@ -1,0 +1,1703 @@
+{
+  "_note": "Ready to paste into App Store Connect for iOS 4.1.0. Names, subtitles and keywords come unchanged from app_store_listing.json, descriptions from play_listing.json. The owner must OK it before it is entered. Limits: name 30, subtitle 30, keywords 100, promotional text 170, description 4000, what's new 4000; purchases: display name 30, description 45. English preview: app_store_texts_4.1.0_preview.md",
+  "version": "4.1.0",
+  "support_url": "https://cosmostrike.pranta.dev/support",
+  "marketing_url": "https://cosmostrike.pranta.dev/marketing",
+  "privacy_url": "https://legal.pranta.dev/privacy/html?projectName=cosmo_strike",
+  "copyright": "2026 Pranta Dutta",
+  "review_notes": "This is the same app as before (same bundle ID and Apple ID 6824382793), now under a new name. Until version 3.7.3 it was called Cosmo Strike; from 4.1.0 it is called Space Shooter Classic.\n\nWHAT IS NEW\nThe game has a completely new, original design made by us: pixel art, logo, icon, menus and sounds. Everything is drawn like a lit phone LCD, and the player can change the backlight colour of the whole game. There are four ways to steer (drag, D-pad, joystick, keypad), easier first levels and ten languages.\n\nNO ACCOUNT NEEDED\nNo account is needed to play or to buy, so there is no demo login. The app opens on the Home screen as a guest. Signing in (for example with Apple) is optional and only backs up progress. An account can be deleted in Settings > Pilot > Delete Account.\n\nHOW TO FIND THE PURCHASES\nThe game runs in landscape. Both entries are in the bar at the bottom of the Home screen.\n1. Subscription: tap \"All Access\". The monthly and annual plans, Restore Purchases, Terms of Use and Privacy Policy are on that screen. The same offer is the first tab in the Armory.\n2. One-time purchases: tap \"Armory\". The tabs on the left are Credits, Liveries, Exhausts, Backlights, Gear and Cup Passes. Fleet Kits are in the Liveries tab. Ace Trio and Squadron Bundle appear in the Cup Passes tab when the App Store returns them. The Gear tab only uses credits earned or bought in the game.\n3. Restore Purchases is also in Settings > All Access.\n\nProduct IDs and the content of every purchase are unchanged. Only names, descriptions and looks are new, so earlier purchases still work.\n\nOTHER NOTES\nLater levels are downloaded for free as data (level layouts and pictures, never code) and then work offline. The game shows ads; the subscription removes them. Players who accepted an older privacy policy are asked once to accept the updated one.",
+  "languages": {
+    "en-US": {
+      "name": "Space Shooter Classic: Retro",
+      "subtitle": "Old phone pixel arcade game",
+      "keywords": "offline,galaxy,alien,ship,boss,8bit,lcd,keypad,nostalgia,shmup,bullet,laser,spaceship,no wifi,90s",
+      "promotional_text": "A whole new look: every ship and boss in big pixels on a glowing old-phone screen. Nine backlights, keypad controls and over 20 levels. Plays offline, no account needed.",
+      "description": "Remember the little shooter on your old phone? Green screen, chunky pixels, one more try before bed. Space Shooter Classic brings that feeling back, with an all-new fight behind the glass: a retro space shooter with classic arcade action, pixel art and a boss in every level.\n\nAN OLD SCREEN, LIT UP AGAIN\nEvery ship, boss and menu is drawn in big pixels on a glowing LCD, with beeps to match. Pick your backlight: olive Handset, amber Afterburn, grey Graphite and more. It changes the whole game, not just the background.\n\nPLAY IT LIKE YOU USED TO\n• Keypad: 2, 4, 6 and 8 to steer, 5 to fire\n• D-pad or joystick\n• Or just drag your finger and let auto-fire do the rest\n\nEASY TO START, HARD TO PUT DOWN\nOver 20 handmade levels start gently and get tougher as you go. Enemy waves sweep in on set paths, every level ends with a boss, and every boss warns you before it strikes.\n\nFLY CLOSE, SCORE BIG\n• Chain kills for up to ×4 score\n• Graze bullets to charge Overdrive, a 5-second piercing beam\n• Wipe out a whole formation for a bonus\n• Pick one of three upgrades after every level\n\nSOMETHING NEW EVERY DAY\n• Daily Run: one run a day, the same for every pilot\n• Daily Directives and Weekly Ops to clear for rewards\n• 8 modes, from relaxed Cruise to one-hit Knife Edge\n• 72 Commendations, Sector Cups, and global, weekly and squadron Standings\n\nMAKE THE SHIP YOURS\nSpend the credits you earn on permanent Hangar upgrades. Change the pattern on your hull and the trail behind your engine in the Armory.\n\nPLAYS OFFLINE\nNo WiFi and no account needed. Play this space shooter offline anywhere, and sign in any time to back up your progress. Later levels download free as you advance, then play offline too.\n\nFree to play, with ads and optional in-app purchases. The optional All Access subscription (monthly or annual) removes ads, unlocks every Backlight, Livery and Exhaust, pays 1.5× credits and opens the All Access lane of the Frontline season. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period, and can be managed or cancelled in your App Store account settings.\n\nTerms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPrivacy Policy: https://legal.pranta.dev/privacy/html?projectName=cosmo_strike\n\nPlayable in English, German, Spanish, Portuguese, Indonesian, Turkish, Vietnamese, Russian, Hindi and Arabic.\n\nPress 5 to start.",
+      "whats_new": "Cosmo Strike is now Space Shooter Classic!\n• A whole new look: big pixels on an old phone screen, with nine backlights\n• New ways to fly: keypad (2, 4, 6, 8), D-pad, joystick or drag\n• Much gentler first levels, and it's clearer what to grab and what to dodge\n• Many new boss attacks, and no two fights play out the same\n• Every attack can be dodged now, with a short breather after each hit\n• The game now speaks 10 languages\n• Liveries, exhausts and backlights (they used to be called Sectors) have new looks and new names\nYour progress and purchases are all still here."
+    },
+    "pt-BR": {
+      "name": "Space Shooter Classic: Nave",
+      "subtitle": "Jogo antigo de nave em pixel",
+      "keywords": "navinha,retro,espacial,jogos,antigos,offline,sem internet,arcade,tiro,espaço,celular,nostalgia,alien",
+      "promotional_text": "Visual novo: naves e chefes em pixels grandes, na tela acesa de um celular antigo. Nove luzes, controle por teclado e mais de 20 fases. Joga offline e sem conta.",
+      "description": "Lembra do joguinho de nave do seu celular antigo? Tela verde, pixels grandes, só mais uma partida antes de dormir. Space Shooter Classic traz essa sensação de volta, com uma batalha totalmente nova atrás do vidro: um jogo de nave espacial retrô, com ação de arcade clássico, pixel art e um chefe em cada fase.\n\nUMA TELA ANTIGA, ACESA DE NOVO\nCada nave, chefe e menu é desenhado em pixels grandes em um LCD iluminado, com bipes para combinar. Escolha a luz da tela: Celular verde-oliva, Afterburn âmbar, Grafite cinza e outras. Ela muda o jogo inteiro, não só o fundo.\n\nJOGUE COMO ANTIGAMENTE\n• Teclado: 2, 4, 6 e 8 para mover, 5 para atirar\n• Direcional ou joystick\n• Ou só arraste o dedo e deixe o tiro automático trabalhar\n\nFÁCIL DE COMEÇAR, DIFÍCIL DE LARGAR\nMais de 20 fases feitas à mão começam leves e vão ficando mais difíceis. Ondas de inimigos chegam em rotas definidas, toda fase termina com um chefe, e todo chefe avisa antes de atacar.\n\nVOE PERTO, PONTUE ALTO\n• Encadeie abates e multiplique os pontos por até ×4\n• Passe raspando nos tiros para carregar o Overdrive, um feixe perfurante de 5 segundos\n• Destrua uma formação inteira e ganhe um bônus\n• Escolha uma de três melhorias depois de cada fase\n\nALGO NOVO TODO DIA\n• Daily Run: uma partida por dia, igual para todos os pilotos\n• Diretrizes diárias e Ops semanais com recompensas\n• 8 modos, do tranquilo Cruise ao Knife Edge, em que um acerto encerra tudo\n• 72 medalhas, Copas do Setor e rankings globais, semanais e de esquadrão\n\nDEIXE A NAVE COM A SUA CARA\nUse os créditos que ganhar em melhorias permanentes no Hangar. Mude o desenho do casco e o rastro do motor no Arsenal.\n\nFUNCIONA OFFLINE\nNão precisa de Wi-Fi nem de conta. É um jogo de nave offline: jogue sem internet onde quiser e entre quando quiser para salvar seu progresso na nuvem. As fases seguintes são baixadas de graça conforme você avança e depois também funcionam offline.\n\nGrátis para jogar, com anúncios e compras opcionais no app. A assinatura opcional All Access (mensal ou anual) remove os anúncios, libera todas as luzes, pinturas e rastros, paga 1,5× créditos e abre a trilha All Access da temporada Frontline. As assinaturas são renovadas automaticamente, a menos que sejam canceladas pelo menos 24 horas antes do fim do período atual, e podem ser gerenciadas ou canceladas nos ajustes da sua conta da App Store.\n\nTermos de Uso (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPolítica de Privacidade: https://legal.pranta.dev/privacy/html?projectName=cosmo_strike\n\nJogo totalmente em português.\n\nAperte 5 para começar.",
+      "whats_new": "Cosmo Strike agora é Space Shooter Classic!\n• Visual totalmente novo: pixels grandes em uma tela de celular antigo, com nove luzes\n• Novos controles: teclado (2, 4, 6, 8), direcional, joystick ou arraste\n• Primeiras fases bem mais fáceis, e mais claro o que pegar e do que desviar\n• Muitos ataques novos: nenhuma luta é igual à outra\n• Agora dá para desviar de todos os ataques, com um respiro após cada dano\n• O jogo agora está em 10 idiomas\n• Pinturas, rastros e luzes (que antes se chamavam Sectors) têm visual e nomes novos\nSeu progresso e suas compras continuam aqui."
+    },
+    "es-MX": {
+      "name": "Space Shooter Classic: Naves",
+      "subtitle": "Juego retro como en tu celular",
+      "keywords": "espaciales,sin internet,antiguos,arcade,90,pixel,offline,disparos,espacio,nostalgia,alien,jefes",
+      "promotional_text": "Nuevo aspecto: naves y jefes en píxeles grandes, en la pantalla iluminada de un celular antiguo. Nueve luces, control con teclado, más de 20 niveles. Juega sin conexión.",
+      "description": "¿Recuerdas el jueguito de naves de tu viejo celular? Pantalla verde, píxeles grandes, un intento más antes de dormir. Space Shooter Classic trae de vuelta esa sensación, con una batalla totalmente nueva detrás del vidrio: un juego de naves espaciales retro, con acción arcade clásica, pixel art y un jefe en cada nivel.\n\nUNA PANTALLA ANTIGUA, ENCENDIDA OTRA VEZ\nCada nave, jefe y menú está dibujado con píxeles grandes en una pantalla LCD iluminada, con pitidos a juego. Elige la luz: Celular verde oliva, Afterburn ámbar, Grafito gris y más. Cambia todo el juego, no solo el fondo.\n\nJUEGA COMO ANTES\n• Teclado: 2, 4, 6 y 8 para moverte, 5 para disparar\n• Cruceta o joystick\n• O solo arrastra el dedo y deja que el disparo automático haga el resto\n\nFÁCIL DE EMPEZAR, DIFÍCIL DE SOLTAR\nMás de 20 niveles hechos a mano que empiezan suaves y se ponen más difíciles. Las oleadas enemigas llegan por rutas definidas, cada nivel termina con un jefe, y cada jefe avisa antes de atacar.\n\nVUELA CERCA, SUMA MÁS\n• Encadena derribos y multiplica tus puntos hasta ×4\n• Roza las balas para cargar el Overdrive, un rayo perforante de 5 segundos\n• Destruye una formación completa y gana un bono\n• Elige una de tres mejoras después de cada nivel\n\nALGO NUEVO CADA DÍA\n• Daily Run: una partida al día, igual para todos los pilotos\n• Directivas diarias y Ops semanales con recompensas\n• 8 modos, del tranquilo Cruise a Knife Edge, donde un solo golpe acaba la partida\n• 72 medallas, Copas de sector y clasificaciones globales, semanales y de escuadrón\n\nHAZ TUYA LA NAVE\nGasta los créditos que ganes en mejoras permanentes en el Hangar. Cambia el diseño del casco y la estela del motor en la Armería.\n\nFUNCIONA SIN INTERNET\nNo necesitas Wi-Fi ni cuenta. Es un juego de naves sin internet: juega sin conexión donde quieras e inicia sesión cuando quieras para respaldar tu progreso. Los niveles siguientes se descargan gratis a medida que avanzas y luego también se juegan sin conexión.\n\nGratis, con anuncios y compras opcionales en la app. La suscripción opcional All Access (mensual o anual) quita los anuncios, desbloquea todas las luces, pinturas y estelas, paga 1.5× créditos y abre el carril All Access de la temporada Frontline. Las suscripciones se renuevan automáticamente a menos que las canceles al menos 24 horas antes de que termine el período actual, y puedes administrarlas o cancelarlas en los ajustes de tu cuenta de App Store.\n\nTérminos de uso (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPolítica de privacidad: https://legal.pranta.dev/privacy/html?projectName=cosmo_strike\n\nJuego totalmente en español.\n\nPresiona 5 para comenzar.",
+      "whats_new": "¡Cosmo Strike ahora es Space Shooter Classic!\n• Aspecto totalmente nuevo: píxeles grandes en una pantalla de celular antiguo, con nueve luces\n• Nuevos controles: teclado (2, 4, 6, 8), cruceta, joystick o arrastre\n• Primeros niveles mucho más fáciles, y más claro qué recoger y qué esquivar\n• Muchos ataques nuevos: ningún combate es igual a otro\n• Ahora todos los ataques se pueden esquivar, con un respiro tras cada golpe\n• El juego ahora está en 10 idiomas\n• Las pinturas, estelas y luces (que antes se llamaban Sectors) tienen nuevo aspecto y nuevos nombres\nTu progreso y tus compras siguen aquí."
+    },
+    "id": {
+      "name": "Space Shooter Classic: Pesawat",
+      "subtitle": "Game jadul tembak luar angkasa",
+      "keywords": "offline,tempur,retro,nostalgia,piksel,hp lama,arcade,tembakan,alien,bos,tanpa internet,antariksa",
+      "promotional_text": "Tampilan baru: pesawat dan bos dalam piksel besar di layar HP jadul yang menyala. Sembilan lampu latar, kontrol keypad, lebih dari 20 level. Bisa offline, tanpa akun.",
+      "description": "Ingat game tembak-tembakan pesawat di HP jadulmu? Layar hijau, piksel besar, satu ronde lagi sebelum tidur. Space Shooter Classic menghadirkan lagi rasa itu, dengan pertempuran yang benar-benar baru di balik layarnya: game pesawat luar angkasa bergaya jadul untuk nostalgia, dengan aksi arcade klasik, pixel art, dan bos di setiap level.\n\nLAYAR LAMA, MENYALA LAGI\nSetiap pesawat, bos, dan menu digambar dengan piksel besar di layar LCD yang menyala, lengkap dengan bunyi bip. Pilih lampu layarmu: HP Jadul hijau zaitun, Afterburn kuning ambar, Grafit abu-abu, dan lainnya. Seluruh game ikut berubah, bukan cuma latarnya.\n\nMAIN SEPERTI DULU\n• Keypad: 2, 4, 6, dan 8 untuk bergerak, 5 untuk menembak\n• D-pad atau joystick\n• Atau cukup geser jarimu dan biarkan tembakan otomatis bekerja\n\nMUDAH DIMULAI, SUSAH BERHENTI\nLebih dari 20 level buatan tangan yang mulai ringan lalu makin menantang. Gelombang musuh datang lewat jalur tertentu, setiap level berakhir dengan bos, dan setiap bos memberi tanda sebelum menyerang.\n\nTERBANG DEKAT, SKOR BESAR\n• Rangkai kill untuk skor hingga ×4\n• Lewati peluru dari jarak tipis untuk mengisi Overdrive, sinar penembus selama 5 detik\n• Habisi satu formasi penuh untuk bonus\n• Pilih satu dari tiga upgrade setelah setiap level\n\nADA YANG BARU SETIAP HARI\n• Daily Run: satu ronde per hari, sama untuk semua pilot\n• Perintah harian dan Ops mingguan berhadiah\n• 8 mode, dari Cruise yang santai sampai Knife Edge yang tamat dalam sekali kena\n• 72 medali, Piala sektor, serta peringkat global, mingguan, dan skuadron\n\nJADIKAN PESAWAT ITU MILIKMU\nPakai kredit yang kamu dapat untuk upgrade permanen di Hanggar. Ganti pola badan pesawat dan jejak mesin di Arsenal.\n\nBISA OFFLINE\nTidak perlu WiFi atau akun. Game tembak pesawat offline ini bisa dimainkan di mana saja, dan masuk kapan saja untuk mencadangkan progresmu. Level berikutnya diunduh gratis seiring kemajuanmu, lalu bisa dimainkan offline juga.\n\nGratis dimainkan, dengan iklan dan pembelian opsional dalam aplikasi. Langganan opsional All Access (bulanan atau tahunan) menghapus iklan, membuka semua lampu latar, corak, dan semburan, memberi kredit 1,5×, dan membuka jalur All Access di musim Frontline. Langganan diperpanjang otomatis kecuali dibatalkan setidaknya 24 jam sebelum periode berjalan berakhir, dan dapat dikelola atau dibatalkan di pengaturan akun App Store.\n\nKetentuan Penggunaan (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nKebijakan Privasi: https://legal.pranta.dev/privacy/html?projectName=cosmo_strike\n\nSepenuhnya berbahasa Indonesia.\n\nTekan 5 untuk mulai.",
+      "whats_new": "Cosmo Strike sekarang jadi Space Shooter Classic!\n• Tampilan baru total: piksel besar di layar HP jadul, dengan sembilan lampu latar\n• Kontrol baru: keypad (2, 4, 6, 8), D-pad, joystick, atau geser\n• Level awal jauh lebih mudah, dan lebih jelas mana yang diambil dan mana yang dihindari\n• Banyak serangan bos baru, tiap pertarungan terasa beda\n• Semua serangan kini bisa dihindari, dengan jeda singkat setelah terkena\n• Game kini tersedia dalam 10 bahasa\n• Corak, semburan, dan lampu latar (dulu bernama Sectors) punya tampilan dan nama baru\nProgres dan pembelianmu tetap aman."
+    },
+    "hi": {
+      "name": "Space Shooter Classic: Retro",
+      "subtitle": "पुराने फ़ोन वाला पिक्सेल गेम",
+      "keywords": "offline,old,keypad,phone,games,पुराना,स्पेस,शूटर,जहाज़,बिना इंटरनेट,arcade,pixel,alien,boss",
+      "promotional_text": "बिल्कुल नया लुक: पुराने फ़ोन की चमकती स्क्रीन पर बड़े पिक्सेल वाले जहाज़ और बॉस। नौ बैकलाइट, कीपैड कंट्रोल और 20 से ज़्यादा लेवल। ऑफ़लाइन खेलें, अकाउंट ज़रूरी नहीं।",
+      "description": "अपने पुराने फ़ोन का वो छोटा सा शूटर गेम याद है? हरी स्क्रीन, बड़े-बड़े पिक्सेल, और सोने से पहले बस एक बार और। Space Shooter Classic वही एहसास वापस लाता है, और स्क्रीन के पीछे लड़ाई बिल्कुल नई है: एक रेट्रो स्पेस शूटर गेम, जिसमें क्लासिक आर्केड एक्शन, पिक्सेल आर्ट और हर लेवल में एक बॉस है।\n\nपुरानी स्क्रीन, फिर से रोशन\nहर जहाज़, बॉस और मेन्यू चमकती LCD स्क्रीन पर बड़े पिक्सेल में बना है, और साथ में वैसी ही बीप की आवाज़ें। अपनी बैकलाइट चुनें: जैतूनी हरा हैंडसेट, पीला-नारंगी Afterburn, स्लेटी ग्रेफाइट और भी कई। इससे सिर्फ़ बैकग्राउंड नहीं, पूरा गेम बदल जाता है।\n\nवैसे ही खेलें जैसे पहले खेलते थे\n• कीपैड: चलाने के लिए 2, 4, 6 और 8, फ़ायर के लिए 5\n• D-pad या जॉयस्टिक\n• या बस उंगली घसीटें, फ़ायरिंग अपने आप होती रहेगी\n\nशुरू करना आसान, छोड़ना मुश्किल\nहाथ से बनाए गए 20 से ज़्यादा लेवल, जो आसान शुरू होते हैं और धीरे-धीरे कठिन होते जाते हैं। दुश्मन तय रास्तों से झुंड में आते हैं, हर लेवल के अंत में एक बॉस है, और हर बॉस हमला करने से पहले इशारा देता है।\n\nपास से उड़ें, ज़्यादा स्कोर बनाएं\n• लगातार दुश्मन गिराएं और ×4 तक स्कोर पाएं\n• गोलियों के बिल्कुल पास से निकलकर Overdrive चार्ज करें, 5 सेकंड की आर-पार जाने वाली बीम\n• पूरा झुंड खत्म करने पर बोनस\n• हर लेवल के बाद तीन में से एक अपग्रेड चुनें\n\nहर दिन कुछ नया\n• Daily Run: दिन में एक रन, सभी पायलटों के लिए एक जैसा\n• इनाम वाले डेली टास्क और वीकली मिशन\n• 8 मोड, आराम वाले Cruise से लेकर एक ही चोट में खत्म होने वाले Knife Edge तक\n• 72 मेडल, सेक्टर कप, और ग्लोबल, साप्ताहिक और स्क्वाड्रन रैंकिंग\n\nजहाज़ को अपना बनाएं\nकमाए हुए क्रेडिट से हैंगर में स्थायी अपग्रेड लें। आर्मरी में जहाज़ का डिज़ाइन और इंजन की लकीर बदलें।\n\nऑफ़लाइन चलता है\nवाई-फ़ाई या अकाउंट की ज़रूरत नहीं। यह ऑफ़लाइन गेम कहीं भी बिना इंटरनेट के खेलें, और अपनी प्रोग्रेस का बैकअप लेने के लिए कभी भी साइन इन करें। आगे बढ़ने पर बाद के लेवल मुफ़्त में डाउनलोड होते हैं, फिर वे भी ऑफ़लाइन चलते हैं।\n\nखेलना मुफ़्त है, साथ में विज्ञापन और वैकल्पिक इन-ऐप खरीदारी है। वैकल्पिक All Access सब्सक्रिप्शन (मासिक या सालाना) विज्ञापन हटाता है, सभी बैकलाइट, पेंट और एग्जॉस्ट खोलता है, 1.5× क्रेडिट देता है और Frontline सीज़न की All Access लेन खोलता है। सब्सक्रिप्शन अपने आप रिन्यू होता है, जब तक कि इसे मौजूदा अवधि खत्म होने से कम से कम 24 घंटे पहले रद्द न किया जाए। इसे App Store की अकाउंट सेटिंग्स में मैनेज या रद्द किया जा सकता है।\n\nउपयोग की शर्तें (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nगोपनीयता नीति: https://legal.pranta.dev/privacy/html?projectName=cosmo_strike\n\nपूरा गेम हिन्दी में।\n\nशुरू करने के लिए 5 दबाएं।",
+      "whats_new": "Cosmo Strike अब Space Shooter Classic है!\n• बिल्कुल नया लुक: पुराने फ़ोन की स्क्रीन पर बड़े पिक्सेल, नौ बैकलाइट के साथ\n• उड़ाने के नए तरीके: कीपैड (2, 4, 6, 8), D-pad, जॉयस्टिक या ड्रैग\n• शुरुआती लेवल काफ़ी आसान, और साफ़ दिखता है क्या लेना है और किससे बचना है\n• बॉस के कई नए हमले, हर लड़ाई अलग\n• अब हर हमले से बचा जा सकता है, और चोट लगने के बाद थोड़ा समय मिलता है\n• गेम अब 10 भाषाओं में है\n• पेंट, एग्जॉस्ट और बैकलाइट (जिनका नाम पहले Sectors था) अब नए लुक और नए नामों के साथ\nआपकी प्रोग्रेस और खरीदारी सुरक्षित है।"
+    },
+    "tr": {
+      "name": "Space Shooter Classic: Uzay",
+      "subtitle": "Eski telefondaki gemi oyunu",
+      "keywords": "savaş,gemisi,internetsiz,retro,piksel,tuşlu,nostalji,uzaylı,arcade,offline,lazer,oyunları",
+      "promotional_text": "Yeni görünüm: ışıklı eski telefon ekranında iri pikselli gemiler ve bosslar. Dokuz ekran ışığı, tuş takımıyla kontrol, 20'den fazla bölüm. İnternetsiz ve hesapsız oyna.",
+      "description": "Eski telefonundaki o küçük uzay oyununu hatırlıyor musun? Yeşil ekran, iri pikseller, uyumadan önce son bir el. Space Shooter Classic o hissi geri getiriyor, camın arkasında ise yepyeni bir savaş var: klasik arcade aksiyonu, piksel grafikleri ve her bölümde bir bossuyla retro bir uzay gemisi oyunu.\n\nESKİ EKRAN YENİDEN IŞILDIYOR\nHer gemi, boss ve menü, ışıklı bir LCD ekranda iri piksellerle çizildi, sesleri de ona uygun bipler. Ekran ışığını seç: zeytin yeşili Telefon, kehribar Afterburn, gri Grafit ve daha fazlası. Yalnızca arka plan değil, bütün oyun değişir.\n\nESKİDEN OYNADIĞIN GİBİ OYNA\n• Tuş takımı: yön için 2, 4, 6 ve 8, ateş için 5\n• Yön tuşları veya joystick\n• Ya da parmağını sürükle, gerisini otomatik ateş halletsin\n\nBAŞLAMASI KOLAY, BIRAKMASI ZOR\nElle hazırlanmış 20'den fazla bölüm hafif başlar, ilerledikçe zorlaşır. Düşman dalgaları belirli yollardan gelir, her bölüm bir bossla biter ve her boss saldırmadan önce uyarır.\n\nYAKIN UÇ, ÇOK PUAN AL\n• Art arda düşür, ×4'e kadar puan kazan\n• Mermileri sıyırıp geçerek Overdrive'ı doldur: 5 saniyelik delici ışın\n• Bütün bir filoyu yok edip bonus al\n• Her bölümden sonra üç geliştirmeden birini seç\n\nHER GÜN YENİ BİR ŞEY\n• Daily Run: günde bir uçuş, bütün pilotlar için aynı\n• Ödüllü Günlük Emirler ve Haftalık Görev\n• Sakin Cruise'dan tek vuruşta biten Knife Edge'e 8 mod\n• 72 madalya, Sektör Kupaları ve genel, haftalık ve filo sıralamaları\n\nGEMİYİ KENDİNE GÖRE YAP\nKazandığın kredileri Hangar'da kalıcı geliştirmelere harca. Cephanelik'te gövde desenini ve motor izini değiştir.\n\nİNTERNETSİZ OYNANIR\nWi-Fi veya hesap gerekmez. Bu uzay savaşı oyununu internetsiz, istediğin yerde oyna; ilerlemeni yedeklemek için istediğin zaman giriş yap. Sonraki bölümler sen ilerledikçe ücretsiz indirilir, sonra onlar da internetsiz oynanır.\n\nOynaması ücretsizdir; reklam ve isteğe bağlı uygulama içi satın alma içerir. İsteğe bağlı All Access aboneliği (aylık veya yıllık) reklamları kaldırır, bütün ekran ışıklarını, desenleri ve egzozları açar, 1,5× kredi verir ve Frontline sezonunun All Access yolunu açar. Abonelikler, geçerli dönemin bitiminden en az 24 saat önce iptal edilmedikçe otomatik olarak yenilenir; App Store hesap ayarlarından yönetilebilir veya iptal edilebilir.\n\nKullanım Koşulları (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nGizlilik Politikası: https://legal.pranta.dev/privacy/html?projectName=cosmo_strike\n\nOyunun tamamı Türkçe.\n\nBaşlamak için 5'e bas.",
+      "whats_new": "Cosmo Strike artık Space Shooter Classic!\n• Yepyeni görünüm: eski telefon ekranında iri pikseller ve dokuz ekran ışığı\n• Yeni kontroller: tuş takımı (2, 4, 6, 8), D-pad, joystick veya sürükleme\n• İlk bölümler çok daha kolay, neyi alıp neden kaçacağın daha belli\n• Birçok yeni boss saldırısı, her savaş farklı\n• Artık her saldırıdan kaçılabilir, her isabetten sonra kısa bir nefes payı var\n• Oyun artık 10 dilde\n• Desenler, egzozlar ve ekran ışıkları (eski adıyla Sectors) yeni görünümler ve yeni adlar aldı\nİlerlemen ve satın aldıkların yerinde duruyor."
+    },
+    "vi": {
+      "name": "Space Shooter Classic: Retro",
+      "subtitle": "Bắn máy bay như điện thoại cũ",
+      "keywords": "game,chiến đấu,trò chơi,offline,không gian,cổ điển,pixel,vũ trụ,trùm,không cần mạng,tuổi thơ,arcade",
+      "promotional_text": "Diện mạo mới: phi thuyền và trùm bằng điểm ảnh to trên màn hình điện thoại xưa phát sáng. Chín đèn nền, lái bằng phím số, hơn 20 màn. Chơi offline, không cần tài khoản.",
+      "description": "Bạn còn nhớ trò bắn máy bay trên chiếc điện thoại cũ không? Màn hình xanh, điểm ảnh to, chơi thêm một ván nữa rồi mới ngủ. Space Shooter Classic mang cảm giác đó trở lại, với trận chiến hoàn toàn mới sau lớp kính: một game bắn máy bay không gian phong cách cổ điển, lối chơi arcade, đồ họa pixel và mỗi màn một con trùm.\n\nMÀN HÌNH CŨ, SÁNG LẠI LẦN NỮA\nMọi phi thuyền, trùm và menu đều được vẽ bằng điểm ảnh lớn trên màn hình LCD phát sáng, kèm tiếng bíp quen thuộc. Chọn đèn nền của bạn: Máy Cổ xanh ô liu, Afterburn hổ phách, Than Chì xám và nhiều loại khác. Cả trò chơi đổi theo, không chỉ phông nền.\n\nCHƠI NHƯ NGÀY XƯA\n• Bàn phím số: 2, 4, 6, 8 để lái, 5 để bắn\n• Phím điều hướng hoặc cần điều khiển\n• Hoặc chỉ cần kéo ngón tay và để chế độ tự bắn lo phần còn lại\n\nDỄ BẮT ĐẦU, KHÓ BỎ XUỐNG\nHơn 20 màn được làm thủ công, khởi đầu nhẹ nhàng rồi khó dần. Từng đợt địch bay vào theo đường định sẵn, màn nào cũng kết thúc bằng một con trùm, và trùm nào cũng báo trước khi ra đòn.\n\nBAY SÁT, ĐIỂM CAO\n• Hạ địch liên tiếp để nhân điểm tới ×4\n• Lướt sát làn đạn để nạp Overdrive, tia xuyên phá kéo dài 5 giây\n• Diệt trọn một đội hình để nhận thưởng\n• Chọn một trong ba nâng cấp sau mỗi màn\n\nMỖI NGÀY MỘT ĐIỀU MỚI\n• Daily Run: mỗi ngày một lượt, giống nhau cho mọi phi công\n• Chỉ thị ngày và Nhiệm vụ tuần có phần thưởng\n• 8 chế độ, từ Cruise thư giãn đến Knife Edge trúng một đòn là hết\n• 72 huân chương, Cúp khu vực cùng bảng xếp hạng toàn cầu, hằng tuần và phi đội\n\nPHI THUYỀN CỦA RIÊNG BẠN\nDùng tín dụng kiếm được để nâng cấp vĩnh viễn trong Xưởng tàu. Đổi hoa văn thân tàu và vệt lửa động cơ trong Kho vũ khí.\n\nCHƠI KHÔNG CẦN MẠNG\nKhông cần WiFi hay tài khoản. Đây là game bắn máy bay offline, chơi ở đâu cũng được, và đăng nhập bất cứ lúc nào để sao lưu tiến trình. Các màn về sau được tải miễn phí khi bạn tiến xa hơn, rồi cũng chơi được offline.\n\nChơi miễn phí, có quảng cáo và các giao dịch mua tùy chọn trong ứng dụng. Gói đăng ký tùy chọn All Access (theo tháng hoặc năm) loại bỏ quảng cáo, mở mọi đèn nền, họa tiết và luồng xả, trả 1,5× tín dụng và mở nhánh All Access của mùa Frontline. Gói đăng ký tự động gia hạn trừ khi được hủy ít nhất 24 giờ trước khi kỳ hiện tại kết thúc; bạn có thể quản lý hoặc hủy trong phần cài đặt tài khoản App Store.\n\nĐiều khoản sử dụng (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nChính sách quyền riêng tư: https://legal.pranta.dev/privacy/html?projectName=cosmo_strike\n\nTrò chơi hoàn toàn bằng tiếng Việt.\n\nNhấn 5 để bắt đầu.",
+      "whats_new": "Cosmo Strike nay là Space Shooter Classic!\n• Diện mạo mới hoàn toàn: điểm ảnh to trên màn hình điện thoại xưa, với chín màu đèn nền\n• Cách điều khiển mới: phím số (2, 4, 6, 8), D-pad, joystick hoặc kéo\n• Những màn đầu dễ hơn nhiều, dễ nhận ra thứ nên nhặt và thứ nên tránh\n• Nhiều đòn tấn công mới của trùm, không trận nào giống trận nào\n• Mọi đòn đều né được, và có chút thời gian hồi sau mỗi lần trúng đạn\n• Game nay có 10 ngôn ngữ\n• Họa tiết, luồng xả và đèn nền (trước đây gọi là Sectors) có diện mạo và tên mới\nTiến trình và các món đã mua của bạn vẫn còn nguyên."
+    },
+    "ru": {
+      "name": "Space Shooter Classic: Космос",
+      "subtitle": "Ретро-шутер как на кнопочном",
+      "keywords": "космический,без интернета,стрелялки,корабль,пиксель,старый телефон,аркада,ностальгия,офлайн,босс",
+      "promotional_text": "Новый вид: корабли и боссы крупными пикселями на светящемся экране старого телефона. Девять подсветок, управление клавишами, более 20 уровней. Без интернета и аккаунта.",
+      "description": "Помните маленький космический шутер на старом телефоне? Зелёный экран, крупные пиксели и ещё одна попытка перед сном. Space Shooter Classic возвращает это чувство, а бой за стеклом совершенно новый: это космический шутер в стиле ретро, с классическим аркадным действием, пиксельной графикой и боссом на каждом уровне.\n\nСТАРЫЙ ЭКРАН СНОВА СВЕТИТСЯ\nКаждый корабль, босс и меню нарисованы крупными пикселями на светящемся ЖК-экране, и звуки под стать. Выберите подсветку: оливковую «Трубка», янтарную Afterburn, серую «Графит» и другие. Меняется вся игра, а не только фон.\n\nИГРАЙТЕ КАК РАНЬШЕ\n• Клавиатура: 2, 4, 6 и 8 для движения, 5 для огня\n• Крестовина или джойстик\n• Или просто ведите пальцем, а стрелять будет автоогонь\n\nЛЕГКО НАЧАТЬ, ТРУДНО ОТОРВАТЬСЯ\nБолее 20 уровней ручной работы начинаются спокойно и становятся всё сложнее. Волны врагов идут по заданным маршрутам, каждый уровень завершается боссом, и каждый босс предупреждает об атаке.\n\nЛЕТИТЕ БЛИЖЕ, НАБИРАЙТЕ БОЛЬШЕ\n• Сбивайте врагов подряд и умножайте очки до ×4\n• Проходите впритирку к пулям, чтобы зарядить Overdrive: пробивающий луч на 5 секунд\n• Уничтожьте весь строй и получите бонус\n• После каждого уровня выбирайте одно из трёх улучшений\n\nКАЖДЫЙ ДЕНЬ ЧТО-ТО НОВОЕ\n• Daily Run: один полёт в день, одинаковый для всех пилотов\n• Задания дня и операции недели с наградами\n• 8 режимов, от спокойного Cruise до Knife Edge, где хватает одного попадания\n• 72 медали, кубки сектора, а также общий, недельный и командный рейтинги\n\nСДЕЛАЙТЕ КОРАБЛЬ СВОИМ\nТратьте заработанные кредиты на постоянные улучшения в Ангаре. Меняйте рисунок корпуса и след двигателя в Арсенале.\n\nРАБОТАЕТ БЕЗ СЕТИ\nWi-Fi и аккаунт не нужны. Играйте в эту космическую стрелялку без интернета где угодно и входите когда угодно, чтобы сохранить прогресс в облаке. Следующие уровни бесплатно загружаются по мере прохождения, а потом тоже работают без сети.\n\nИгра бесплатная, с рекламой и необязательными покупками. Необязательная подписка All Access (на месяц или год) убирает рекламу, открывает все подсветки, раскраски и шлейфы, даёт 1,5× кредитов и открывает линию All Access в сезоне Frontline. Подписка продлевается автоматически, если не отменить её минимум за 24 часа до конца текущего периода. Управлять подпиской и отменить её можно в настройках учётной записи App Store.\n\nУсловия использования (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nПолитика конфиденциальности: https://legal.pranta.dev/privacy/html?projectName=cosmo_strike\n\nИгра полностью на русском языке.\n\nНажмите 5, чтобы начать.",
+      "whats_new": "Cosmo Strike теперь Space Shooter Classic!\n• Совсем новый вид: крупные пиксели на экране старого телефона и девять подсветок\n• Новое управление: клавиши (2, 4, 6, 8), крестовина, джойстик или касание\n• Первые уровни стали намного легче, и сразу видно, что брать, а от чего уклоняться\n• Много новых атак: каждый бой проходит по-своему\n• От любой атаки можно уклониться, а после попадания есть передышка\n• Игра теперь на 10 языках\n• У раскрасок, шлейфов и подсветок (раньше они назывались Sectors) новый вид и новые названия\nВаш прогресс и покупки на месте."
+    },
+    "ar-SA": {
+      "name": "Space Shooter Classic: فضاء",
+      "subtitle": "لعبة قديمة مثل هاتفك القديم",
+      "keywords": "بدون نت,العاب,طائرات,سفينة,كلاسيكية,بكسل,اطلاق نار,ريترو,زمان,اوفلاين,كائنات,زعيم,ليزر",
+      "promotional_text": "مظهر جديد بالكامل: سفن وزعماء ببكسلات كبيرة على شاشة هاتف قديم مضيئة. تسع إضاءات، وتحكم بلوحة الأرقام، وأكثر من 20 مستوى. العب بدون نت وبدون حساب.",
+      "description": "هل تتذكر لعبة إطلاق النار الصغيرة على هاتفك القديم؟ شاشة خضراء، وبكسلات كبيرة، ومحاولة أخيرة قبل النوم. تعيد لك Space Shooter Classic ذلك الشعور، مع معركة جديدة تمامًا خلف الزجاج: لعبة طائرات فضاء بأسلوب الألعاب القديمة، بحركة أركيد كلاسيكية ورسوم بكسل وزعيم في كل مستوى.\n\nشاشة قديمة تضيء من جديد\nكل سفينة وزعيم وقائمة مرسومة ببكسلات كبيرة على شاشة LCD مضيئة، مع أصوات صفير تناسبها. اختر إضاءة الشاشة: «الهاتف» الزيتونية، أو Afterburn الكهرمانية، أو «غرافيت» الرمادية، وغيرها. تتغير اللعبة كلها وليس الخلفية فقط.\n\nالعب كما كنت تلعب\n• لوحة الأرقام: 2 و4 و6 و8 للحركة، و5 لإطلاق النار\n• أزرار الاتجاهات أو عصا التحكم\n• أو اسحب إصبعك فقط ودع الإطلاق التلقائي يتولى الباقي\n\nسهلة البداية، صعبة الترك\nأكثر من 20 مستوى مصممًا يدويًا، تبدأ بهدوء ثم تزداد صعوبة. تأتي موجات الأعداء في مسارات محددة، وينتهي كل مستوى بزعيم، وكل زعيم ينبهك قبل أن يهاجم.\n\nحلّق قريبًا واجمع نقاطًا أكثر\n• أسقط الأعداء تباعًا لتضاعف نقاطك حتى ×4\n• مرّ بمحاذاة الرصاص لتشحن Overdrive، وهو شعاع خارق لمدة 5 ثوانٍ\n• دمّر تشكيلًا كاملًا لتحصل على مكافأة\n• اختر ترقية واحدة من ثلاث بعد كل مستوى\n\nشيء جديد كل يوم\n• Daily Run: جولة واحدة في اليوم، وهي نفسها لكل الطيارين\n• المهام اليومية وعمليات الأسبوع مع مكافآت\n• 8 أوضاع، من Cruise الهادئ إلى Knife Edge الذي ينتهي بإصابة واحدة\n• 72 وسامًا، وكؤوس القطاع، وترتيب عالمي وأسبوعي وترتيب للسرب\n\nاجعل السفينة سفينتك\nأنفق الرصيد الذي تكسبه على ترقيات دائمة في الحظيرة. وغيّر نقش الهيكل وأثر المحرك في الترسانة.\n\nتعمل بلا إنترنت\nلا تحتاج إلى واي فاي أو حساب. العب لعبة الفضاء هذه بدون نت في أي مكان، وسجّل الدخول متى شئت لحفظ تقدمك. تُنزَّل المستويات اللاحقة مجانًا كلما تقدمت، ثم تعمل هي أيضًا دون إنترنت.\n\nاللعب مجاني، مع إعلانات ومشتريات اختيارية داخل التطبيق. يزيل اشتراك All Access الاختياري (شهري أو سنوي) الإعلانات، ويفتح كل الإضاءات والطلاءات والعوادم، ويمنح 1.5× من الرصيد، ويفتح مسار All Access في موسم Frontline. تتجدد الاشتراكات تلقائيًا ما لم تُلغَ قبل 24 ساعة على الأقل من نهاية الفترة الحالية، ويمكن إدارتها أو إلغاؤها من إعدادات حسابك في App Store.\n\nشروط الاستخدام (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nسياسة الخصوصية: https://legal.pranta.dev/privacy/html?projectName=cosmo_strike\n\nاللعبة كاملة باللغة العربية.\n\nاضغط 5 للبدء.",
+      "whats_new": "أصبحت Cosmo Strike الآن Space Shooter Classic!\n• مظهر جديد بالكامل: بكسلات كبيرة على شاشة هاتف قديم مع تسع إضاءات\n• طرق تحكم جديدة: لوحة أرقام (2 و4 و6 و8) أو أسهم أو عصا أو سحب\n• مستويات أولى أسهل بكثير، وأوضح ما تلتقطه وما تتجنبه\n• هجمات جديدة كثيرة، ولا معركة تشبه الأخرى\n• يمكن تفادي كل هجوم الآن، مع استراحة قصيرة بعد كل إصابة\n• اللعبة متاحة الآن بـ10 لغات\n• الطلاءات والعوادم والإضاءات (كان اسمها Sectors) بمظهر جديد وأسماء جديدة\nتقدمك ومشترياتك كما هي."
+    },
+    "de-DE": {
+      "name": "Space Shooter Classic: Retro",
+      "subtitle": "Pixel-Weltraumspiel wie früher",
+      "keywords": "weltraum,spiele,offline,ohne internet,arcade,raumschiff,ballern,handy,alt,nostalgie,alien,boss,laser",
+      "promotional_text": "Neuer Look: Schiffe und Bosse in dicken Pixeln auf einem leuchtenden alten Handydisplay. Neun Displaylichter, Tastenfeld-Steuerung, über 20 Level. Offline und ohne Konto.",
+      "description": "Erinnerst du dich an den kleinen Shooter auf deinem alten Handy? Grünes Display, dicke Pixel, noch eine Runde vor dem Schlafen. Space Shooter Classic holt dieses Gefühl zurück, mit einem ganz neuen Kampf hinter dem Glas: ein Weltraum-Shooter im Retro-Stil, mit klassischer Arcade-Action, Pixel-Grafik und einem Boss in jedem Level.\n\nEIN ALTES DISPLAY LEUCHTET WIEDER\nJedes Schiff, jeder Boss und jedes Menü ist in großen Pixeln auf ein leuchtendes LCD gezeichnet, dazu passende Pieptöne. Wähl deine Displayfarbe: olivgrün, bernstein, grau und mehr. Sie verändert das ganze Spiel, nicht nur den Hintergrund.\n\nSPIEL WIE FRÜHER\n• Tastenfeld: 2, 4, 6 und 8 zum Steuern, 5 zum Feuern\n• Steuerkreuz oder Joystick\n• Oder zieh einfach mit dem Finger, das Feuern läuft automatisch\n\nLEICHT ANGEFANGEN, SCHWER WEGGELEGT\nÜber 20 handgemachte Level starten sanft und werden immer härter. Gegnerwellen kommen auf festen Bahnen, jedes Level endet mit einem Boss, und jeder Boss warnt dich, bevor er zuschlägt.\n\nFLIEG NAH RAN, HOL MEHR PUNKTE\n• Abschüsse in Serie bringen bis zu ×4 Punkte\n• Streif Geschosse, um Overdrive aufzuladen: 5 Sekunden Strahl, der alles durchschlägt\n• Schalte eine ganze Formation aus und kassiere einen Bonus\n• Wähl nach jedem Level eines von drei Upgrades\n\nJEDEN TAG ETWAS NEUES\n• Daily Run: ein Flug pro Tag, für alle Piloten gleich\n• Tagesbefehle und Wochen-Ops mit Belohnungen\n• 8 Modi, vom entspannten Cruise bis Knife Edge, wo ein Treffer alles beendet\n• 72 Orden, Sektor-Cups und Ranglisten: weltweit, wöchentlich und in deiner Staffel\n\nMACH DAS SCHIFF ZU DEINEM\nSteck verdiente Credits in dauerhafte Upgrades. Ändere das Muster auf dem Rumpf und die Spur hinter dem Antrieb.\n\nLÄUFT OFFLINE\nKein WLAN und kein Konto nötig. Spiel dieses Weltraum-Spiel offline, wo du willst, und melde dich an, wann du willst, um deinen Fortschritt zu sichern. Spätere Level werden kostenlos geladen, während du vorankommst, und laufen danach auch offline.\n\nKostenlos spielbar, mit Werbung und optionalen In-App-Käufen. Das optionale Abo All Access (monatlich oder jährlich) entfernt Werbung, schaltet alle Displaylichter, Lackierungen und Schweife frei, zahlt 1,5× Credits und öffnet die All-Access-Spur der Frontline-Saison. Abos verlängern sich automatisch, wenn du sie nicht mindestens 24 Stunden vor Ende des laufenden Zeitraums kündigst. Verwalten und kündigen kannst du sie in den Account-Einstellungen im App Store.\n\nNutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nDatenschutzerklärung: https://legal.pranta.dev/privacy/html?projectName=cosmo_strike\n\nDas ganze Spiel ist auf Deutsch.\n\nDrück 5 zum Starten.",
+      "whats_new": "Cosmo Strike heißt jetzt Space Shooter Classic!\n• Ganz neuer Look: dicke Pixel auf altem Handydisplay, mit neun Displaylichtern\n• Neue Steuerung: Tastenfeld (2, 4, 6, 8), D-Pad, Joystick oder Ziehen\n• Viel leichtere erste Level, und klarer, was du einsammelst und was du meidest\n• Viele neue Bossangriffe, kein Kampf gleicht dem anderen\n• Jedem Angriff kannst du ausweichen, nach jedem Treffer gibt es eine kurze Pause\n• Das Spiel gibt es jetzt in 10 Sprachen\n• Lackierungen, Schweife und Displaylichter (früher Sectors) haben neue Looks und neue Namen\nDein Fortschritt und deine Käufe bleiben erhalten."
+    }
+  },
+  "in_app_purchases": {
+    "com.pranta.cosmostrike.credits_cache": {
+      "type": "consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Credit Cache",
+          "description": "120 credits for ship upgrades and gear."
+        },
+        "pt-BR": {
+          "display_name": "Bolsa de créditos",
+          "description": "120 créditos para melhorias e itens."
+        },
+        "es-MX": {
+          "display_name": "Bolsa de créditos",
+          "description": "120 créditos para mejoras y equipo."
+        },
+        "id": {
+          "display_name": "Kantong Kredit",
+          "description": "120 kredit untuk upgrade dan perlengkapan."
+        },
+        "hi": {
+          "display_name": "क्रेडिट पैक",
+          "description": "अपग्रेड और गियर के लिए 120 क्रेडिट।"
+        },
+        "tr": {
+          "display_name": "Kredi Kesesi",
+          "description": "Geliştirme ve ekipman için 120 kredi."
+        },
+        "vi": {
+          "display_name": "Túi Tín Dụng",
+          "description": "120 tín dụng để nâng cấp và mua trang bị."
+        },
+        "ru": {
+          "display_name": "Пачка кредитов",
+          "description": "120 кредитов на улучшения и снаряжение."
+        },
+        "ar-SA": {
+          "display_name": "حزمة رصيد",
+          "description": "120 من الرصيد للترقيات والعتاد."
+        },
+        "de-DE": {
+          "display_name": "Credit-Depot",
+          "description": "120 Credits für Upgrades und Gear."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.credits_crate": {
+      "type": "consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Credit Crate",
+          "description": "600 credits plus 50 bonus credits."
+        },
+        "pt-BR": {
+          "display_name": "Caixa de créditos",
+          "description": "600 créditos e mais 50 de bônus."
+        },
+        "es-MX": {
+          "display_name": "Caja de créditos",
+          "description": "600 créditos y 50 más de regalo."
+        },
+        "id": {
+          "display_name": "Peti Kredit",
+          "description": "600 kredit plus bonus 50 kredit."
+        },
+        "hi": {
+          "display_name": "क्रेडिट क्रेट",
+          "description": "600 क्रेडिट और साथ में 50 बोनस क्रेडिट।"
+        },
+        "tr": {
+          "display_name": "Kredi Sandığı",
+          "description": "600 kredi ve 50 bonus kredi."
+        },
+        "vi": {
+          "display_name": "Thùng Tín Dụng",
+          "description": "600 tín dụng, tặng thêm 50."
+        },
+        "ru": {
+          "display_name": "Ящик кредитов",
+          "description": "600 кредитов и ещё 50 в подарок."
+        },
+        "ar-SA": {
+          "display_name": "صندوق رصيد",
+          "description": "600 من الرصيد و50 إضافية هدية."
+        },
+        "de-DE": {
+          "display_name": "Credit-Kiste",
+          "description": "600 Credits plus 50 Bonus-Credits."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.credits_vault": {
+      "type": "consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Credit Vault",
+          "description": "1,300 credits plus 200 bonus credits."
+        },
+        "pt-BR": {
+          "display_name": "Cofre de créditos",
+          "description": "1.300 créditos e mais 200 de bônus."
+        },
+        "es-MX": {
+          "display_name": "Bóveda de créditos",
+          "description": "1,300 créditos y 200 más de regalo."
+        },
+        "id": {
+          "display_name": "Brankas Kredit",
+          "description": "1.300 kredit plus bonus 200 kredit."
+        },
+        "hi": {
+          "display_name": "क्रेडिट वॉल्ट",
+          "description": "1,300 क्रेडिट और साथ में 200 बोनस क्रेडिट।"
+        },
+        "tr": {
+          "display_name": "Kredi Kasası",
+          "description": "1.300 kredi ve 200 bonus kredi."
+        },
+        "vi": {
+          "display_name": "Két Tín Dụng",
+          "description": "1.300 tín dụng, tặng thêm 200."
+        },
+        "ru": {
+          "display_name": "Сейф кредитов",
+          "description": "1300 кредитов и ещё 200 в подарок."
+        },
+        "ar-SA": {
+          "display_name": "خزنة رصيد",
+          "description": "1300 من الرصيد و200 إضافية هدية."
+        },
+        "de-DE": {
+          "display_name": "Credit-Tresor",
+          "description": "1.300 Credits plus 200 Bonus-Credits."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.credits_reserve": {
+      "type": "consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Fleet Reserve",
+          "description": "2,800 credits plus 600 bonus credits."
+        },
+        "pt-BR": {
+          "display_name": "Reserva da frota",
+          "description": "2.800 créditos e mais 600 de bônus."
+        },
+        "es-MX": {
+          "display_name": "Reserva de la flota",
+          "description": "2,800 créditos y 600 más de regalo."
+        },
+        "id": {
+          "display_name": "Cadangan Armada",
+          "description": "2.800 kredit plus bonus 600 kredit."
+        },
+        "hi": {
+          "display_name": "फ्लीट रिजर्व",
+          "description": "2,800 क्रेडिट और साथ में 600 बोनस क्रेडिट।"
+        },
+        "tr": {
+          "display_name": "Donanma Rezervi",
+          "description": "2.800 kredi ve 600 bonus kredi."
+        },
+        "vi": {
+          "display_name": "Quỹ Hạm Đội",
+          "description": "2.800 tín dụng, tặng thêm 600."
+        },
+        "ru": {
+          "display_name": "Резерв флота",
+          "description": "2800 кредитов и ещё 600 в подарок."
+        },
+        "ar-SA": {
+          "display_name": "احتياطي الأسطول",
+          "description": "2800 من الرصيد و600 إضافية هدية."
+        },
+        "de-DE": {
+          "display_name": "Flottenreserve",
+          "description": "2.800 Credits plus 600 Bonus-Credits."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.livery_aurum": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Racing Stripe Livery",
+          "description": "Two light stripes down the hull."
+        },
+        "pt-BR": {
+          "display_name": "Pintura: Faixa veloz",
+          "description": "Duas faixas claras ao longo do casco."
+        },
+        "es-MX": {
+          "display_name": "Pintura: Franja veloz",
+          "description": "Dos franjas claras a lo largo del casco."
+        },
+        "id": {
+          "display_name": "Corak: Garis Balap",
+          "description": "Dua garis terang di sepanjang lambung."
+        },
+        "hi": {
+          "display_name": "पेंट: रेसिंग स्ट्राइप",
+          "description": "बॉडी पर दो हल्की धारियां।"
+        },
+        "tr": {
+          "display_name": "Desen: Yarış Şeridi",
+          "description": "Gövde boyunca iki açık şerit."
+        },
+        "vi": {
+          "display_name": "Họa tiết: Sọc Đua",
+          "description": "Hai sọc sáng chạy dọc thân tàu."
+        },
+        "ru": {
+          "display_name": "Раскраска: Полосы",
+          "description": "Две светлые полосы вдоль корпуса."
+        },
+        "ar-SA": {
+          "display_name": "طلاء: خط السباق",
+          "description": "خطان فاتحان على طول الهيكل."
+        },
+        "de-DE": {
+          "display_name": "Lackierung: Rennstreifen",
+          "description": "Zwei helle Streifen längs über den Rumpf."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.livery_vanta": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Outline Livery",
+          "description": "A hollow hull. Only the edge is inked."
+        },
+        "pt-BR": {
+          "display_name": "Pintura: Contorno",
+          "description": "Um casco oco. Só a borda leva tinta."
+        },
+        "es-MX": {
+          "display_name": "Pintura: Contorno",
+          "description": "Un casco hueco. Solo el borde lleva tinta."
+        },
+        "id": {
+          "display_name": "Corak: Kontur",
+          "description": "Lambung kosong. Hanya tepinya yang bertinta."
+        },
+        "hi": {
+          "display_name": "पेंट: आउटलाइन",
+          "description": "खोखली बॉडी। सिर्फ किनारे पर स्याही।"
+        },
+        "tr": {
+          "display_name": "Desen: Kontur",
+          "description": "İçi boş gövde. Yalnızca kenarı boyalı."
+        },
+        "vi": {
+          "display_name": "Họa tiết: Viền",
+          "description": "Thân rỗng. Chỉ viền được tô mực."
+        },
+        "ru": {
+          "display_name": "Раскраска: Контур",
+          "description": "Полый корпус. Прорисован только край."
+        },
+        "ar-SA": {
+          "display_name": "طلاء: إطار",
+          "description": "هيكل مفرغ. الحافة وحدها مرسومة."
+        },
+        "de-DE": {
+          "display_name": "Lackierung: Umriss",
+          "description": "Ein hohler Rumpf. Nur der Rand hat Farbe."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.livery_redline": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Chevron Livery",
+          "description": "Light arrowheads pointing the way you fly."
+        },
+        "pt-BR": {
+          "display_name": "Pintura: Divisa",
+          "description": "Pontas de flecha claras para onde você voa."
+        },
+        "es-MX": {
+          "display_name": "Pintura: Galón",
+          "description": "Puntas de flecha claras hacia donde vuelas."
+        },
+        "id": {
+          "display_name": "Corak: Chevron",
+          "description": "Mata panah terang ke arah terbangmu."
+        },
+        "hi": {
+          "display_name": "पेंट: तीर",
+          "description": "उड़ान की दिशा दिखाते हल्के तीर।"
+        },
+        "tr": {
+          "display_name": "Desen: Ok Başı",
+          "description": "Uçtuğun yönü gösteren açık renk oklar."
+        },
+        "vi": {
+          "display_name": "Họa tiết: Chữ V",
+          "description": "Mũi tên sáng chỉ về hướng bạn bay."
+        },
+        "ru": {
+          "display_name": "Раскраска: Шеврон",
+          "description": "Светлые стрелки по ходу полёта."
+        },
+        "ar-SA": {
+          "display_name": "طلاء: شيفرون",
+          "description": "أسهم فاتحة تشير إلى اتجاه طيرانك."
+        },
+        "de-DE": {
+          "display_name": "Lackierung: Winkel",
+          "description": "Helle Pfeilspitzen in Flugrichtung."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.livery_glacier": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Mesh Livery",
+          "description": "Fine checker plating."
+        },
+        "pt-BR": {
+          "display_name": "Pintura: Malha",
+          "description": "Placas de xadrez fino."
+        },
+        "es-MX": {
+          "display_name": "Pintura: Malla",
+          "description": "Placas de cuadros finos."
+        },
+        "id": {
+          "display_name": "Corak: Jaring",
+          "description": "Pelat kotak-kotak halus."
+        },
+        "hi": {
+          "display_name": "पेंट: जाली",
+          "description": "बारीक चेक वाली प्लेटिंग।"
+        },
+        "tr": {
+          "display_name": "Desen: Örgü",
+          "description": "İnce damalı kaplama."
+        },
+        "vi": {
+          "display_name": "Họa tiết: Lưới",
+          "description": "Giáp ca rô mịn."
+        },
+        "ru": {
+          "display_name": "Раскраска: Сетка",
+          "description": "Мелкая клетка по обшивке."
+        },
+        "ar-SA": {
+          "display_name": "طلاء: شبكة",
+          "description": "تصفيح بمربعات دقيقة."
+        },
+        "de-DE": {
+          "display_name": "Lackierung: Gitter",
+          "description": "Feines Schachbrettmuster."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.livery_ionic": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Scanner Livery",
+          "description": "A light bar sweeps the hull, tail to nose."
+        },
+        "pt-BR": {
+          "display_name": "Pintura: Scanner",
+          "description": "Uma barra de luz varre o casco inteiro."
+        },
+        "es-MX": {
+          "display_name": "Pintura: Escáner",
+          "description": "Una barra de luz recorre todo el casco."
+        },
+        "id": {
+          "display_name": "Corak: Pemindai",
+          "description": "Garis cahaya menyapu seluruh lambung."
+        },
+        "hi": {
+          "display_name": "पेंट: स्कैनर",
+          "description": "रोशनी की पट्टी, पूंछ से नोक तक।"
+        },
+        "tr": {
+          "display_name": "Desen: Tarayıcı",
+          "description": "Bir ışık çubuğu gövdeyi boydan boya tarar."
+        },
+        "vi": {
+          "display_name": "Họa tiết: Máy Quét",
+          "description": "Vạch sáng quét thân tàu, từ đuôi đến mũi."
+        },
+        "ru": {
+          "display_name": "Раскраска: Сканер",
+          "description": "Полоса света бежит от хвоста к носу."
+        },
+        "ar-SA": {
+          "display_name": "طلاء: ماسح",
+          "description": "شريط ضوء يمسح الهيكل من الذيل إلى المقدمة."
+        },
+        "de-DE": {
+          "display_name": "Lackierung: Scanner",
+          "description": "Ein Lichtbalken wandert vom Heck zum Bug."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.livery_solstice": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Two-Tone Livery",
+          "description": "Dark nose, half-ink tail."
+        },
+        "pt-BR": {
+          "display_name": "Pintura: Dois tons",
+          "description": "Nariz escuro, cauda em meia tinta."
+        },
+        "es-MX": {
+          "display_name": "Pintura: Bitono",
+          "description": "Nariz oscura, cola a media tinta."
+        },
+        "id": {
+          "display_name": "Corak: Dua Nada",
+          "description": "Hidung gelap, ekor setengah tinta."
+        },
+        "hi": {
+          "display_name": "पेंट: टू-टोन",
+          "description": "नोक गहरी, पूंछ आधी स्याही में।"
+        },
+        "tr": {
+          "display_name": "Desen: İki Ton",
+          "description": "Koyu burun, yarı tonlu kuyruk."
+        },
+        "vi": {
+          "display_name": "Họa tiết: Hai Tông",
+          "description": "Mũi tối, đuôi nửa mực."
+        },
+        "ru": {
+          "display_name": "Раскраска: Два тона",
+          "description": "Тёмный нос, хвост в полтона."
+        },
+        "ar-SA": {
+          "display_name": "طلاء: لونان",
+          "description": "مقدمة داكنة وذيل نصف مظلل."
+        },
+        "de-DE": {
+          "display_name": "Lackierung: Zweifarbig",
+          "description": "Dunkler Bug, halb getöntes Heck."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.livery_viridian": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Scales Livery",
+          "description": "Layered bands from nose to tail."
+        },
+        "pt-BR": {
+          "display_name": "Pintura: Escamas",
+          "description": "Faixas em camadas do nariz à cauda."
+        },
+        "es-MX": {
+          "display_name": "Pintura: Escamas",
+          "description": "Bandas en capas de la nariz a la cola."
+        },
+        "id": {
+          "display_name": "Corak: Sisik",
+          "description": "Pita berlapis dari hidung ke ekor."
+        },
+        "hi": {
+          "display_name": "पेंट: शल्क",
+          "description": "नोक से पूंछ तक परतदार पट्टियां।"
+        },
+        "tr": {
+          "display_name": "Desen: Pullar",
+          "description": "Burundan kuyruğa kat kat bantlar."
+        },
+        "vi": {
+          "display_name": "Họa tiết: Vảy",
+          "description": "Các dải xếp lớp từ mũi đến đuôi."
+        },
+        "ru": {
+          "display_name": "Раскраска: Чешуя",
+          "description": "Слои полос от носа до хвоста."
+        },
+        "ar-SA": {
+          "display_name": "طلاء: حراشف",
+          "description": "أشرطة متراكبة من المقدمة إلى الذيل."
+        },
+        "de-DE": {
+          "display_name": "Lackierung: Schuppen",
+          "description": "Schichten vom Bug bis zum Heck."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.livery_prism": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Shimmer Livery",
+          "description": "Three shades always moving along the hull."
+        },
+        "pt-BR": {
+          "display_name": "Pintura: Cintilante",
+          "description": "Três tons sempre correndo pelo casco."
+        },
+        "es-MX": {
+          "display_name": "Pintura: Destello",
+          "description": "Tres tonos que no dejan de recorrer el casco."
+        },
+        "id": {
+          "display_name": "Corak: Kilau",
+          "description": "Tiga rona terus mengalir di lambung."
+        },
+        "hi": {
+          "display_name": "पेंट: झिलमिल",
+          "description": "तीन शेड बॉडी पर लगातार चलते हुए।"
+        },
+        "tr": {
+          "display_name": "Desen: Işıltı",
+          "description": "Üç ton gövde boyunca akar, hiç durmaz."
+        },
+        "vi": {
+          "display_name": "Họa tiết: Lấp Lánh",
+          "description": "Ba sắc độ không ngừng chạy dọc thân tàu."
+        },
+        "ru": {
+          "display_name": "Раскраска: Мерцание",
+          "description": "Три оттенка бегут по корпусу без остановки."
+        },
+        "ar-SA": {
+          "display_name": "طلاء: وميض",
+          "description": "ثلاث درجات تجري على الهيكل بلا توقف."
+        },
+        "de-DE": {
+          "display_name": "Lackierung: Schimmer",
+          "description": "Drei Töne wandern ständig über den Rumpf."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.exhaust_ion": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Ion Line Exhaust",
+          "description": "One thin line that flickers at full burn."
+        },
+        "pt-BR": {
+          "display_name": "Rastro: Linha iônica",
+          "description": "Uma linha fina que pisca na potência máxima."
+        },
+        "es-MX": {
+          "display_name": "Estela: Línea iónica",
+          "description": "Una línea fina que parpadea a toda potencia."
+        },
+        "id": {
+          "display_name": "Semburan: Garis Ion",
+          "description": "Satu garis tipis yang berkedip."
+        },
+        "hi": {
+          "display_name": "एग्जॉस्ट: आयन लाइन",
+          "description": "एक पतली लाइन, फुल स्पीड पर टिमटिमाती।"
+        },
+        "tr": {
+          "display_name": "Egzoz: İyon Çizgisi",
+          "description": "Tam güçte titreyen ince bir çizgi."
+        },
+        "vi": {
+          "display_name": "Luồng xả: Vệt Ion",
+          "description": "Một vệt mảnh, chập chờn khi tăng hết ga."
+        },
+        "ru": {
+          "display_name": "Шлейф: Ионная нить",
+          "description": "Тонкая нить, дрожит на полном ходу."
+        },
+        "ar-SA": {
+          "display_name": "عادم: خط أيوني",
+          "description": "خط رفيع يرتعش عند أقصى سرعة."
+        },
+        "de-DE": {
+          "display_name": "Schweif: Ionenlinie",
+          "description": "Eine dünne Linie, die bei Vollschub flackert."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.exhaust_plasma": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Heavy Plume Exhaust",
+          "description": "A fat, rolling plume."
+        },
+        "pt-BR": {
+          "display_name": "Rastro: Chama densa",
+          "description": "Uma chama grossa e ondulante."
+        },
+        "es-MX": {
+          "display_name": "Estela: Llama densa",
+          "description": "Una llama gruesa y ondulante."
+        },
+        "id": {
+          "display_name": "Semburan: Kepulan Tebal",
+          "description": "Kepulan gemuk yang bergulung."
+        },
+        "hi": {
+          "display_name": "एग्जॉस्ट: भारी लपट",
+          "description": "मोटी, लहराती लपट।"
+        },
+        "tr": {
+          "display_name": "Egzoz: Koca Alev",
+          "description": "Kalın, kabaran bir alev."
+        },
+        "vi": {
+          "display_name": "Luồng xả: Khói Dày",
+          "description": "Cột khói dày cuồn cuộn."
+        },
+        "ru": {
+          "display_name": "Шлейф: Мощный факел",
+          "description": "Толстый клубящийся факел."
+        },
+        "ar-SA": {
+          "display_name": "عادم: لهب كثيف",
+          "description": "لهب كثيف متدحرج."
+        },
+        "de-DE": {
+          "display_name": "Schweif: Dicke Fahne",
+          "description": "Eine fette, wallende Fahne."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.exhaust_ember": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Sparks Exhaust",
+          "description": "Loose sparks that fall away behind you."
+        },
+        "pt-BR": {
+          "display_name": "Rastro: Faíscas",
+          "description": "Faíscas soltas que caem atrás de você."
+        },
+        "es-MX": {
+          "display_name": "Estela: Chispas",
+          "description": "Chispas sueltas que caen detrás de ti."
+        },
+        "id": {
+          "display_name": "Semburan: Percikan",
+          "description": "Percikan lepas yang jatuh di belakangmu."
+        },
+        "hi": {
+          "display_name": "एग्जॉस्ट: चिंगारी",
+          "description": "पीछे झड़ती खुली चिंगारियां।"
+        },
+        "tr": {
+          "display_name": "Egzoz: Kıvılcım",
+          "description": "Arkanda dökülen serseri kıvılcımlar."
+        },
+        "vi": {
+          "display_name": "Luồng xả: Tia Lửa",
+          "description": "Tia lửa rơi rải rác phía sau bạn."
+        },
+        "ru": {
+          "display_name": "Шлейф: Искры",
+          "description": "Искры, что осыпаются позади."
+        },
+        "ar-SA": {
+          "display_name": "عادم: شرر",
+          "description": "شرر متناثر يتساقط خلفك."
+        },
+        "de-DE": {
+          "display_name": "Schweif: Funken",
+          "description": "Lose Funken, die hinter dir verglühen."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.exhaust_comet": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Comet Tail Exhaust",
+          "description": "The longest tail, breaking up at the end."
+        },
+        "pt-BR": {
+          "display_name": "Rastro: Cauda de cometa",
+          "description": "A cauda mais longa, que se desfaz no fim."
+        },
+        "es-MX": {
+          "display_name": "Estela: Cola de cometa",
+          "description": "La cola más larga, que se deshace al final."
+        },
+        "id": {
+          "display_name": "Semburan: Ekor Komet",
+          "description": "Ekor terpanjang, pecah di ujungnya."
+        },
+        "hi": {
+          "display_name": "एग्जॉस्ट: धूमकेतु पूंछ",
+          "description": "सबसे लंबी पूंछ, आखिर में बिखरती।"
+        },
+        "tr": {
+          "display_name": "Egzoz: Kuyruklu Yıldız",
+          "description": "En uzun kuyruk, ucunda dağılır."
+        },
+        "vi": {
+          "display_name": "Luồng xả: Đuôi Sao Chổi",
+          "description": "Cái đuôi dài nhất, vỡ dần ở cuối."
+        },
+        "ru": {
+          "display_name": "Шлейф: Хвост кометы",
+          "description": "Самый длинный хвост, рассыпается на конце."
+        },
+        "ar-SA": {
+          "display_name": "عادم: ذيل المذنب",
+          "description": "أطول ذيل، ويتفتت عند نهايته."
+        },
+        "de-DE": {
+          "display_name": "Schweif: Kometenschweif",
+          "description": "Der längste Schweif, am Ende zerfällt er."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.exhaust_pulse": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Pulse Rings Exhaust",
+          "description": "Rings that grow as they leave the engine."
+        },
+        "pt-BR": {
+          "display_name": "Rastro: Anéis de pulso",
+          "description": "Anéis que crescem ao sair do motor."
+        },
+        "es-MX": {
+          "display_name": "Estela: Anillos de pulso",
+          "description": "Anillos que crecen al salir del motor."
+        },
+        "id": {
+          "display_name": "Semburan: Cincin Denyut",
+          "description": "Cincin yang membesar saat meninggalkan mesin."
+        },
+        "hi": {
+          "display_name": "एग्जॉस्ट: पल्स रिंग",
+          "description": "इंजन से निकलकर बड़े होते छल्ले।"
+        },
+        "tr": {
+          "display_name": "Egzoz: Nabız Halkaları",
+          "description": "Motordan çıktıkça büyüyen halkalar."
+        },
+        "vi": {
+          "display_name": "Luồng xả: Vòng Xung",
+          "description": "Những vòng tròn lớn dần khi rời động cơ."
+        },
+        "ru": {
+          "display_name": "Шлейф: Кольца",
+          "description": "Кольца растут, улетая от двигателя."
+        },
+        "ar-SA": {
+          "display_name": "عادم: حلقات نابضة",
+          "description": "حلقات تكبر وهي تغادر المحرك."
+        },
+        "de-DE": {
+          "display_name": "Schweif: Pulsringe",
+          "description": "Ringe, die hinter dem Triebwerk wachsen."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.exhaust_quantum": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Afterimage Exhaust",
+          "description": "Copies of your ship left hanging behind."
+        },
+        "pt-BR": {
+          "display_name": "Rastro: Eco visual",
+          "description": "Cópias da sua nave que ficam para trás."
+        },
+        "es-MX": {
+          "display_name": "Estela: Eco visual",
+          "description": "Copias de tu nave que quedan flotando atrás."
+        },
+        "id": {
+          "display_name": "Semburan: Bayangan",
+          "description": "Salinan kapalmu tertinggal di belakang."
+        },
+        "hi": {
+          "display_name": "एग्जॉस्ट: परछाई",
+          "description": "पीछे छूटती आपके जहाज़ की परछाइयां।"
+        },
+        "tr": {
+          "display_name": "Egzoz: Ardıl Görüntü",
+          "description": "Geminin kopyaları arkanda asılı kalır."
+        },
+        "vi": {
+          "display_name": "Luồng xả: Dư Ảnh",
+          "description": "Bản sao con tàu lơ lửng phía sau."
+        },
+        "ru": {
+          "display_name": "Шлейф: След-двойник",
+          "description": "Копии корабля, зависшие позади."
+        },
+        "ar-SA": {
+          "display_name": "عادم: طيف لاحق",
+          "description": "نسخ من سفينتك تبقى معلقة خلفك."
+        },
+        "de-DE": {
+          "display_name": "Schweif: Nachbild",
+          "description": "Kopien deines Schiffs schweben hinter dir."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.exhaust_nova": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Nova Stream Exhaust",
+          "description": "Two strands winding round each other."
+        },
+        "pt-BR": {
+          "display_name": "Rastro: Fluxo nova",
+          "description": "Dois fios que se enrolam um no outro."
+        },
+        "es-MX": {
+          "display_name": "Estela: Flujo nova",
+          "description": "Dos hilos que se enroscan entre sí."
+        },
+        "id": {
+          "display_name": "Semburan: Arus Nova",
+          "description": "Dua untai yang saling melilit."
+        },
+        "hi": {
+          "display_name": "एग्जॉस्ट: नोवा स्ट्रीम",
+          "description": "एक-दूसरे से लिपटती दो लड़ियां।"
+        },
+        "tr": {
+          "display_name": "Egzoz: Nova Akımı",
+          "description": "Birbirine dolanan iki tel."
+        },
+        "vi": {
+          "display_name": "Luồng xả: Dòng Nova",
+          "description": "Hai dải xoắn lấy nhau."
+        },
+        "ru": {
+          "display_name": "Шлейф: Поток новы",
+          "description": "Две нити, что вьются друг вокруг друга."
+        },
+        "ar-SA": {
+          "display_name": "عادم: تيار نوفا",
+          "description": "خيطان يلتفان حول بعضهما."
+        },
+        "de-DE": {
+          "display_name": "Schweif: Nova-Strom",
+          "description": "Zwei Stränge, die sich umeinander winden."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.sector_aurora": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Aurora Green Backlight",
+          "description": "Glowing green pixels on a black screen."
+        },
+        "pt-BR": {
+          "display_name": "Luz: Verde aurora",
+          "description": "Pixels verdes brilhando em tela preta."
+        },
+        "es-MX": {
+          "display_name": "Luz: Verde aurora",
+          "description": "Píxeles verdes que brillan en pantalla negra."
+        },
+        "id": {
+          "display_name": "Lampu latar: Hijau Aurora",
+          "description": "Piksel hijau menyala di layar hitam."
+        },
+        "hi": {
+          "display_name": "बैकलाइट: ऑरोरा ग्रीन",
+          "description": "काली स्क्रीन पर चमकते हरे पिक्सेल।"
+        },
+        "tr": {
+          "display_name": "Ekran ışığı: Aurora Yeşili",
+          "description": "Siyah ekranda parlayan yeşil pikseller."
+        },
+        "vi": {
+          "display_name": "Đèn nền: Lục Cực Quang",
+          "description": "Điểm ảnh xanh lục phát sáng trên nền đen."
+        },
+        "ru": {
+          "display_name": "Подсветка: Зелёное сияние",
+          "description": "Светящиеся зелёные пиксели на чёрном."
+        },
+        "ar-SA": {
+          "display_name": "إضاءة: أخضر الشفق",
+          "description": "بكسلات خضراء متوهجة على شاشة سوداء."
+        },
+        "de-DE": {
+          "display_name": "Displaylicht: Polarlichtgrün",
+          "description": "Leuchtend grüne Pixel auf schwarzem Display."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.sector_solar": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Solar Orange Backlight",
+          "description": "Brown pixels on a bright orange screen."
+        },
+        "pt-BR": {
+          "display_name": "Luz: Laranja solar",
+          "description": "Pixels marrons em tela laranja viva."
+        },
+        "es-MX": {
+          "display_name": "Luz: Naranja solar",
+          "description": "Píxeles cafés en pantalla naranja brillante."
+        },
+        "id": {
+          "display_name": "Lampu latar: Oranye Surya",
+          "description": "Piksel cokelat di layar oranye terang."
+        },
+        "hi": {
+          "display_name": "बैकलाइट: सोलर ऑरेंज",
+          "description": "चमकीली नारंगी स्क्रीन पर भूरे पिक्सेल।"
+        },
+        "tr": {
+          "display_name": "Ekran ışığı: Güneş Turuncusu",
+          "description": "Parlak turuncu ekranda kahverengi pikseller."
+        },
+        "vi": {
+          "display_name": "Đèn nền: Cam Mặt Trời",
+          "description": "Điểm ảnh nâu trên nền cam rực."
+        },
+        "ru": {
+          "display_name": "Подсветка: Рыжее солнце",
+          "description": "Коричневые пиксели на ярко-оранжевом."
+        },
+        "ar-SA": {
+          "display_name": "إضاءة: برتقالي شمسي",
+          "description": "بكسلات بنية على شاشة برتقالية زاهية."
+        },
+        "de-DE": {
+          "display_name": "Displaylicht: Sonnenorange",
+          "description": "Braune Pixel auf leuchtend orangem Display."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.sector_abyss": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Abyss Blue Backlight",
+          "description": "Pale pixels on a deep blue screen."
+        },
+        "pt-BR": {
+          "display_name": "Luz: Azul abismo",
+          "description": "Pixels claros em tela azul-escura."
+        },
+        "es-MX": {
+          "display_name": "Luz: Azul abismo",
+          "description": "Píxeles claros en pantalla azul profundo."
+        },
+        "id": {
+          "display_name": "Lampu latar: Biru Palung",
+          "description": "Piksel pucat di layar biru tua."
+        },
+        "hi": {
+          "display_name": "बैकलाइट: एबिस ब्लू",
+          "description": "गहरी नीली स्क्रीन पर हल्के पिक्सेल।"
+        },
+        "tr": {
+          "display_name": "Ekran ışığı: Derin Mavi",
+          "description": "Koyu mavi ekranda açık renk pikseller."
+        },
+        "vi": {
+          "display_name": "Đèn nền: Lam Vực Sâu",
+          "description": "Điểm ảnh nhạt trên nền xanh thẳm."
+        },
+        "ru": {
+          "display_name": "Подсветка: Синяя бездна",
+          "description": "Светлые пиксели на тёмно-синем экране."
+        },
+        "ar-SA": {
+          "display_name": "إضاءة: أزرق الأعماق",
+          "description": "بكسلات فاتحة على شاشة زرقاء داكنة."
+        },
+        "de-DE": {
+          "display_name": "Displaylicht: Tiefseeblau",
+          "description": "Helle Pixel auf tiefblauem Display."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.sector_ion": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Ion Ice Backlight",
+          "description": "Navy pixels on an ice-blue screen."
+        },
+        "pt-BR": {
+          "display_name": "Luz: Gelo iônico",
+          "description": "Pixels azul-marinho em tela azul-gelo."
+        },
+        "es-MX": {
+          "display_name": "Luz: Hielo iónico",
+          "description": "Píxeles azul marino en pantalla azul hielo."
+        },
+        "id": {
+          "display_name": "Lampu latar: Es Ion",
+          "description": "Piksel biru dongker di layar biru es."
+        },
+        "hi": {
+          "display_name": "बैकलाइट: आयन आइस",
+          "description": "बर्फ़ीली नीली स्क्रीन पर गहरे नीले पिक्सेल।"
+        },
+        "tr": {
+          "display_name": "Ekran ışığı: İyon Buzu",
+          "description": "Buz mavisi ekranda lacivert pikseller."
+        },
+        "vi": {
+          "display_name": "Đèn nền: Băng Ion",
+          "description": "Điểm ảnh xanh đậm trên nền xanh băng."
+        },
+        "ru": {
+          "display_name": "Подсветка: Ионный лёд",
+          "description": "Тёмно-синие пиксели на льдисто-голубом."
+        },
+        "ar-SA": {
+          "display_name": "إضاءة: جليد أيوني",
+          "description": "بكسلات كحلية على شاشة زرقاء ثلجية."
+        },
+        "de-DE": {
+          "display_name": "Displaylicht: Ioneneis",
+          "description": "Dunkelblaue Pixel auf eisblauem Display."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.sector_crimson": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Crimson Red Backlight",
+          "description": "Red pixels on a black screen."
+        },
+        "pt-BR": {
+          "display_name": "Luz: Carmesim",
+          "description": "Pixels vermelhos em tela preta."
+        },
+        "es-MX": {
+          "display_name": "Luz: Rojo carmesí",
+          "description": "Píxeles rojos en pantalla negra."
+        },
+        "id": {
+          "display_name": "Lampu latar: Merah Padam",
+          "description": "Piksel merah di layar hitam."
+        },
+        "hi": {
+          "display_name": "बैकलाइट: क्रिमसन रेड",
+          "description": "काली स्क्रीन पर लाल पिक्सेल।"
+        },
+        "tr": {
+          "display_name": "Ekran ışığı: Kızıl",
+          "description": "Siyah ekranda kırmızı pikseller."
+        },
+        "vi": {
+          "display_name": "Đèn nền: Đỏ Thẫm",
+          "description": "Điểm ảnh đỏ trên nền đen."
+        },
+        "ru": {
+          "display_name": "Подсветка: Багровый",
+          "description": "Красные пиксели на чёрном экране."
+        },
+        "ar-SA": {
+          "display_name": "إضاءة: أحمر قرمزي",
+          "description": "بكسلات حمراء على شاشة سوداء."
+        },
+        "de-DE": {
+          "display_name": "Displaylicht: Purpurrot",
+          "description": "Rote Pixel auf schwarzem Display."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.sector_atlas": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Backlight Collection",
+          "description": "All five premium backlights in one pack."
+        },
+        "pt-BR": {
+          "display_name": "Coleção de luzes",
+          "description": "As cinco luzes premium em um só pacote."
+        },
+        "es-MX": {
+          "display_name": "Colección de luces",
+          "description": "Las cinco luces premium en un paquete."
+        },
+        "id": {
+          "display_name": "Koleksi lampu latar",
+          "description": "Kelima lampu latar premium dalam satu paket."
+        },
+        "hi": {
+          "display_name": "बैकलाइट कलेक्शन",
+          "description": "पांचों प्रीमियम बैकलाइट एक ही पैक में।"
+        },
+        "tr": {
+          "display_name": "Ekran Işığı Koleksiyonu",
+          "description": "Beş premium ekran ışığı tek pakette."
+        },
+        "vi": {
+          "display_name": "Bộ sưu tập đèn nền",
+          "description": "Cả năm đèn nền premium trong một gói."
+        },
+        "ru": {
+          "display_name": "Набор подсветок",
+          "description": "Все пять премиум-подсветок в одном наборе."
+        },
+        "ar-SA": {
+          "display_name": "مجموعة الإضاءات",
+          "description": "الإضاءات المميزة الخمس في حزمة واحدة."
+        },
+        "de-DE": {
+          "display_name": "Displaylicht-Sammlung",
+          "description": "Alle fünf Premium-Displaylichter im Paket."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.kit_recruit": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Recruit Kit",
+          "description": "Racing Stripe, Outline, Ion Line and Sparks."
+        },
+        "pt-BR": {
+          "display_name": "Kit Recruta",
+          "description": "Faixa veloz, Contorno, Linha iônica, Faíscas"
+        },
+        "es-MX": {
+          "display_name": "Kit Recluta",
+          "description": "Franja veloz, Contorno, Línea iónica, Chispas"
+        },
+        "id": {
+          "display_name": "Paket Rekrut",
+          "description": "Garis Balap, Kontur, Garis Ion, dan Percikan."
+        },
+        "hi": {
+          "display_name": "रिक्रूट किट",
+          "description": "रेसिंग स्ट्राइप, आउटलाइन, आयन लाइन, चिंगारी"
+        },
+        "tr": {
+          "display_name": "Acemi Kiti",
+          "description": "Yarış Şeridi, Kontur, İyon Çizgisi, Kıvılcım"
+        },
+        "vi": {
+          "display_name": "Bộ Tân Binh",
+          "description": "Sọc Đua, Viền, Vệt Ion và Tia Lửa."
+        },
+        "ru": {
+          "display_name": "Комплект новичка",
+          "description": "Полосы, Контур, Ионная нить и Искры."
+        },
+        "ar-SA": {
+          "display_name": "طقم المجند",
+          "description": "خط السباق وإطار وخط أيوني وشرر."
+        },
+        "de-DE": {
+          "display_name": "Rekruten-Kit",
+          "description": "Rennstreifen, Umriss, Ionenlinie und Funken."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.kit_vanguard": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Vanguard Kit",
+          "description": "Four liveries and three exhausts in one kit."
+        },
+        "pt-BR": {
+          "display_name": "Kit Vanguarda",
+          "description": "Quatro pinturas e três rastros em um kit."
+        },
+        "es-MX": {
+          "display_name": "Kit Vanguardia",
+          "description": "Cuatro pinturas y tres estelas en un kit."
+        },
+        "id": {
+          "display_name": "Paket Pelopor",
+          "description": "Paket berisi empat corak dan tiga semburan."
+        },
+        "hi": {
+          "display_name": "वैनगार्ड किट",
+          "description": "एक किट में चार पेंट और तीन एग्जॉस्ट।"
+        },
+        "tr": {
+          "display_name": "Öncü Kiti",
+          "description": "Tek kitte dört desen ve üç egzoz."
+        },
+        "vi": {
+          "display_name": "Bộ Tiên Phong",
+          "description": "Bốn họa tiết và ba luồng xả trong một bộ."
+        },
+        "ru": {
+          "display_name": "Комплект авангарда",
+          "description": "Четыре раскраски и три шлейфа в комплекте."
+        },
+        "ar-SA": {
+          "display_name": "طقم الطليعة",
+          "description": "أربعة طلاءات وثلاثة عوادم في طقم واحد."
+        },
+        "de-DE": {
+          "display_name": "Vorhut-Kit",
+          "description": "Vier Lackierungen und drei Schweife im Kit."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.kit_flagship": {
+      "type": "non_consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Flagship Kit",
+          "description": "Every livery and every exhaust in the Armory."
+        },
+        "pt-BR": {
+          "display_name": "Kit Capitânia",
+          "description": "Todas as pinturas e rastros do Arsenal."
+        },
+        "es-MX": {
+          "display_name": "Kit Insignia",
+          "description": "Todas las pinturas y estelas de la Armería."
+        },
+        "id": {
+          "display_name": "Paket Kapal Utama",
+          "description": "Semua corak dan semburan di Arsenal."
+        },
+        "hi": {
+          "display_name": "फ्लैगशिप किट",
+          "description": "आर्मरी का हर पेंट और हर एग्जॉस्ट।"
+        },
+        "tr": {
+          "display_name": "Amiral Kiti",
+          "description": "Cephanelikteki tüm desenler ve egzozlar."
+        },
+        "vi": {
+          "display_name": "Bộ Kỳ Hạm",
+          "description": "Mọi họa tiết và luồng xả trong Kho vũ khí."
+        },
+        "ru": {
+          "display_name": "Комплект флагмана",
+          "description": "Все раскраски и все шлейфы Арсенала."
+        },
+        "ar-SA": {
+          "display_name": "طقم القيادة",
+          "description": "كل طلاء وكل عادم في الترسانة."
+        },
+        "de-DE": {
+          "display_name": "Flaggschiff-Kit",
+          "description": "Jede Lackierung und jeder Schweif im Arsenal."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.cup_scout": {
+      "type": "consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Scout Cup Pass",
+          "description": "One entry to a Sector Cup, Scout class."
+        },
+        "pt-BR": {
+          "display_name": "Passe de Copa Batedor",
+          "description": "Uma entrada em Copa do Setor, classe Batedor."
+        },
+        "es-MX": {
+          "display_name": "Pase de Copa Vigía",
+          "description": "Una entrada a Copa de sector, clase Vigía."
+        },
+        "id": {
+          "display_name": "Tiket piala Pengintai",
+          "description": "Satu kali ikut Piala sektor kelas Pengintai."
+        },
+        "hi": {
+          "display_name": "स्काउट कप पास",
+          "description": "स्काउट क्लास के सेक्टर कप में एक एंट्री।"
+        },
+        "tr": {
+          "display_name": "Gözcü Kupa Bileti",
+          "description": "Gözcü sınıfı Sektör Kupasına bir giriş."
+        },
+        "vi": {
+          "display_name": "Vé Cúp Trinh sát",
+          "description": "Một lượt vào Cúp khu vực hạng Trinh sát."
+        },
+        "ru": {
+          "display_name": "Пропуск Скаут",
+          "description": "Один вход в Кубок сектора, класс «Скаут»."
+        },
+        "ar-SA": {
+          "display_name": "تصريح الكشاف",
+          "description": "مشاركة واحدة في كأس القطاع، فئة الكشاف."
+        },
+        "de-DE": {
+          "display_name": "Späher-Cup-Pass",
+          "description": "Eine Sektor-Cup-Teilnahme, Klasse Späher."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.cup_strike": {
+      "type": "consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Strike Cup Pass",
+          "description": "One entry to a Sector Cup, Strike class."
+        },
+        "pt-BR": {
+          "display_name": "Passe de Copa Ataque",
+          "description": "Uma entrada em Copa do Setor, classe Ataque."
+        },
+        "es-MX": {
+          "display_name": "Pase de Copa Asalto",
+          "description": "Una entrada a Copa de sector, clase Asalto."
+        },
+        "id": {
+          "display_name": "Tiket piala Serbu",
+          "description": "Satu kali ikut Piala sektor kelas Serbu."
+        },
+        "hi": {
+          "display_name": "स्ट्राइक कप पास",
+          "description": "स्ट्राइक क्लास के सेक्टर कप में एक एंट्री।"
+        },
+        "tr": {
+          "display_name": "Akıncı Kupa Bileti",
+          "description": "Akıncı sınıfı Sektör Kupasına bir giriş."
+        },
+        "vi": {
+          "display_name": "Vé Cúp Xung kích",
+          "description": "Một lượt vào Cúp khu vực hạng Xung kích."
+        },
+        "ru": {
+          "display_name": "Пропуск Страйк",
+          "description": "Один вход в Кубок сектора, класс «Страйк»."
+        },
+        "ar-SA": {
+          "display_name": "تصريح الضربة",
+          "description": "مشاركة واحدة في كأس القطاع، فئة الضربة."
+        },
+        "de-DE": {
+          "display_name": "Angriffs-Cup-Pass",
+          "description": "Eine Sektor-Cup-Teilnahme, Klasse Angriff."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.cup_ace": {
+      "type": "consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Ace Cup Pass",
+          "description": "One entry to a Sector Cup, Ace class."
+        },
+        "pt-BR": {
+          "display_name": "Passe de Copa Ás",
+          "description": "Uma entrada em Copa do Setor, classe Ás."
+        },
+        "es-MX": {
+          "display_name": "Pase de Copa As",
+          "description": "Una entrada a Copa de sector, clase As."
+        },
+        "id": {
+          "display_name": "Tiket piala Jagoan",
+          "description": "Satu kali ikut Piala sektor kelas Jagoan."
+        },
+        "hi": {
+          "display_name": "एस कप पास",
+          "description": "एस क्लास के सेक्टर कप में एक एंट्री।"
+        },
+        "tr": {
+          "display_name": "As Kupa Bileti",
+          "description": "As sınıfı Sektör Kupasına bir giriş."
+        },
+        "vi": {
+          "display_name": "Vé Cúp Tinh anh",
+          "description": "Một lượt vào Cúp khu vực hạng Tinh anh."
+        },
+        "ru": {
+          "display_name": "Пропуск Ас",
+          "description": "Один вход в Кубок сектора, класс «Ас»."
+        },
+        "ar-SA": {
+          "display_name": "تصريح الآس",
+          "description": "مشاركة واحدة في كأس القطاع، فئة الآس."
+        },
+        "de-DE": {
+          "display_name": "Ass-Cup-Pass",
+          "description": "Eine Sektor-Cup-Teilnahme, Klasse Ass."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.cup_ace_trio": {
+      "type": "consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Ace Trio",
+          "description": "Three entries to Sector Cups, Ace class."
+        },
+        "pt-BR": {
+          "display_name": "Trio de Ases",
+          "description": "Três entradas em Copas do Setor, classe Ás."
+        },
+        "es-MX": {
+          "display_name": "Trío de Ases",
+          "description": "Tres entradas a Copas de sector, clase As."
+        },
+        "id": {
+          "display_name": "Trio Jagoan",
+          "description": "Tiga kali ikut Piala sektor kelas Jagoan."
+        },
+        "hi": {
+          "display_name": "एस तिकड़ी",
+          "description": "एस क्लास के सेक्टर कप में तीन एंट्री।"
+        },
+        "tr": {
+          "display_name": "As Üçlüsü",
+          "description": "As sınıfı Sektör Kupalarına üç giriş."
+        },
+        "vi": {
+          "display_name": "Ba Tinh Anh",
+          "description": "Ba lượt vào Cúp khu vực hạng Tinh anh."
+        },
+        "ru": {
+          "display_name": "Трио асов",
+          "description": "Три входа в Кубки сектора, класс «Ас»."
+        },
+        "ar-SA": {
+          "display_name": "ثلاثية الآس",
+          "description": "ثلاث مشاركات في كأس القطاع، فئة الآس."
+        },
+        "de-DE": {
+          "display_name": "Ass-Trio",
+          "description": "Drei Sektor-Cup-Teilnahmen, Klasse Ass."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.cup_squadron": {
+      "type": "consumable",
+      "languages": {
+        "en-US": {
+          "display_name": "Squadron Bundle",
+          "description": "Five Ace and five Strike Sector Cup entries."
+        },
+        "pt-BR": {
+          "display_name": "Pacote Esquadrão",
+          "description": "5 entradas Ás e 5 Ataque em Copas do Setor."
+        },
+        "es-MX": {
+          "display_name": "Paquete Escuadrón",
+          "description": "5 entradas As y 5 Asalto a Copas de sector."
+        },
+        "id": {
+          "display_name": "Paket skuadron",
+          "description": "5 tiket Jagoan dan 5 Serbu, Piala sektor."
+        },
+        "hi": {
+          "display_name": "स्क्वाड्रन बंडल",
+          "description": "सेक्टर कप की 5 एस और 5 स्ट्राइक एंट्री।"
+        },
+        "tr": {
+          "display_name": "Filo Paketi",
+          "description": "Sektör Kupası için 5 As ve 5 Akıncı girişi."
+        },
+        "vi": {
+          "display_name": "Gói Phi Đội",
+          "description": "Cúp khu vực: 5 lượt Tinh anh, 5 Xung kích."
+        },
+        "ru": {
+          "display_name": "Набор эскадрильи",
+          "description": "Кубки сектора: 5 входов «Ас» и 5 «Страйк»."
+        },
+        "ar-SA": {
+          "display_name": "حزمة السرب",
+          "description": "كأس القطاع: 5 مشاركات آس و5 ضربة."
+        },
+        "de-DE": {
+          "display_name": "Staffelpaket",
+          "description": "Sektor-Cups: 5-mal Ass und 5-mal Angriff."
+        }
+      }
+    }
+  },
+  "subscription_group": {
+    "_note": "Group display name is the same in every language. App name shown with it: use the app name of that language.",
+    "languages": {
+      "en-US": {
+        "display_name": "All Access"
+      },
+      "pt-BR": {
+        "display_name": "All Access"
+      },
+      "es-MX": {
+        "display_name": "All Access"
+      },
+      "id": {
+        "display_name": "All Access"
+      },
+      "hi": {
+        "display_name": "All Access"
+      },
+      "tr": {
+        "display_name": "All Access"
+      },
+      "vi": {
+        "display_name": "All Access"
+      },
+      "ru": {
+        "display_name": "All Access"
+      },
+      "ar-SA": {
+        "display_name": "All Access"
+      },
+      "de-DE": {
+        "display_name": "All Access"
+      }
+    }
+  },
+  "subscriptions": {
+    "com.pranta.cosmostrike.command_monthly": {
+      "languages": {
+        "en-US": {
+          "display_name": "All Access Monthly",
+          "description": "No ads, 1.5× credits, all liveries and more."
+        },
+        "pt-BR": {
+          "display_name": "All Access mensal",
+          "description": "Sem anúncios, 1,5× créditos, pinturas e mais."
+        },
+        "es-MX": {
+          "display_name": "All Access mensual",
+          "description": "Sin anuncios, 1.5× créditos, pinturas y más."
+        },
+        "id": {
+          "display_name": "All Access Bulanan",
+          "description": "Tanpa iklan, kredit 1,5×, semua corak, dll."
+        },
+        "hi": {
+          "display_name": "All Access मंथली",
+          "description": "ऐड नहीं, 1.5× क्रेडिट, सभी पेंट और बैकलाइट।"
+        },
+        "tr": {
+          "display_name": "All Access Aylık",
+          "description": "Reklamsız, 1,5× kredi, tüm desenler, dahası."
+        },
+        "vi": {
+          "display_name": "All Access theo tháng",
+          "description": "Không quảng cáo, 1,5× tín dụng, mọi họa tiết."
+        },
+        "ru": {
+          "display_name": "All Access на месяц",
+          "description": "Без рекламы, 1,5× кредитов, все раскраски."
+        },
+        "ar-SA": {
+          "display_name": "All Access شهري",
+          "description": "بلا إعلانات، رصيد ×1.5، كل الطلاءات وأكثر."
+        },
+        "de-DE": {
+          "display_name": "All Access Monatsabo",
+          "description": "Werbefrei, 1,5× Credits, alle Lackierungen."
+        }
+      }
+    },
+    "com.pranta.cosmostrike.command_annual": {
+      "languages": {
+        "en-US": {
+          "display_name": "All Access Annual",
+          "description": "No ads, 1.5× credits, all liveries and more."
+        },
+        "pt-BR": {
+          "display_name": "All Access anual",
+          "description": "Sem anúncios, 1,5× créditos, pinturas e mais."
+        },
+        "es-MX": {
+          "display_name": "All Access anual",
+          "description": "Sin anuncios, 1.5× créditos, pinturas y más."
+        },
+        "id": {
+          "display_name": "All Access Tahunan",
+          "description": "Tanpa iklan, kredit 1,5×, semua corak, dll."
+        },
+        "hi": {
+          "display_name": "All Access सालाना",
+          "description": "ऐड नहीं, 1.5× क्रेडिट, सभी पेंट और बैकलाइट।"
+        },
+        "tr": {
+          "display_name": "All Access Yıllık",
+          "description": "Reklamsız, 1,5× kredi, tüm desenler, dahası."
+        },
+        "vi": {
+          "display_name": "All Access theo năm",
+          "description": "Không quảng cáo, 1,5× tín dụng, mọi họa tiết."
+        },
+        "ru": {
+          "display_name": "All Access на год",
+          "description": "Без рекламы, 1,5× кредитов, все раскраски."
+        },
+        "ar-SA": {
+          "display_name": "All Access سنوي",
+          "description": "بلا إعلانات، رصيد ×1.5، كل الطلاءات وأكثر."
+        },
+        "de-DE": {
+          "display_name": "All Access Jahresabo",
+          "description": "Werbefrei, 1,5× Credits, alle Lackierungen."
+        }
+      }
+    }
+  }
+}
